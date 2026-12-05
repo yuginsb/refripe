@@ -1,10 +1,6 @@
-// OWNER: TRANSACTIONS (docs/APP-AGENTS.md). Placeholder until implemented.
-import { EmptyState, Screen } from '@/ui';
+// OWNER: TRANSACTIONS (docs/APP-AGENTS.md).
+import { OrdersListScreen } from '@/features/transactions/OrdersListScreen';
 
-export default function Placeholder() {
-  return (
-    <Screen>
-      <EmptyState icon="construct-outline" title="Mes ventes" message="Bientôt disponible" />
-    </Screen>
-  );
+export default function Ventes() {
+  return <OrdersListScreen role="seller" />;
 }

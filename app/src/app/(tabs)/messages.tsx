@@ -1,10 +1,2 @@
-// OWNER: TRANSACTIONS (docs/APP-AGENTS.md). Placeholder until implemented.
-import { EmptyState, Screen } from '@/ui';
-
-export default function Placeholder() {
-  return (
-    <Screen>
-      <EmptyState icon="construct-outline" title="Messages" message="Bientôt disponible" />
-    </Screen>
-  );
-}
+// OWNER: TRANSACTIONS (docs/APP-AGENTS.md).
+export { MessagesScreen as default } from '@/features/messages/MessagesScreen';

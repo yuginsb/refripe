@@ -1,0 +1,317 @@
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { repo } from '@/api';
+import type { ChatMessage, Conversation, Listing, OfferRound, OfferThread, Profile } from '@/api/types';
+import { useSession } from '@/auth/AuthProvider';
+import { notify } from '@/lib/confirm';
+import { hourMinute } from '@/lib/dates';
+import { fcfa } from '@/lib/money';
+import { useTheme } from '@/theme/ThemeProvider';
+import { fonts, radius, space } from '@/theme/tokens';
+import { Button, ErrorState, Icon, Loading, Photo, Text, useToast } from '@/ui';
+
+import { acceptedAmount, buyerOfferCount, canMakeOffer, dayLabel, lastRound, MAX_OFFERS } from '../transactions/logic';
+import { pickPhotos } from '../transactions/photos';
+
+type Item =
+  | { type: 'day'; key: string; label: string }
+  | { type: 'msg'; key: string; at: string; m: ChatMessage }
+  | { type: 'offer'; key: string; at: string; r: OfferRound; index: number };
+
+const QUICK = ['On se voit où ?', 'Encore dispo ?'];
+
+export function ConversationScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const toast = useToast();
+  const { c } = useTheme();
+  const { userId: me, config } = useSession();
+
+  const [conv, setConv] = useState<Conversation | null>(null);
+  const [other, setOther] = useState<Profile | null>(null);
+  const [listing, setListing] = useState<Listing | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [thread, setThread] = useState<OfferThread | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const insets = useSafeAreaInsets();
+
+  const iAmSeller = !!listing && listing.sellerId === me;
+
+  const loadThread = useCallback(async (l: Listing | null, otherId: string) => {
+    if (!l) return setThread(null);
+    if (l.sellerId === me) {
+      const all = await repo.offerThreads('seller');
+      setThread(all.find((t) => t.listingId === l.id && t.buyerId === otherId) ?? null);
+    } else if (l.sellerId === otherId) {
+      setThread(await repo.offerThread(l.id));
+    } else setThread(null);
+  }, [me]);
+
+  const load = useCallback(async () => {
+    try {
+      const all = await repo.conversations();
+      const cv = all.find((x) => x.id === id);
+      if (!cv) throw new Error('Conversation introuvable.');
+      setConv(cv);
+      const [p, msgs, l] = await Promise.all([
+        repo.profile(cv.otherUserId).catch(() => null),
+        repo.messages(cv.id),
+        cv.listingId ? repo.listing(cv.listingId).catch(() => null) : Promise.resolve(null),
+      ]);
+      setOther(p); setMessages(msgs); setListing(l);
+      await loadThread(l, cv.otherUserId);
+      setError(null);
+      repo.markRead(cv.id).catch(() => {});
+    } catch (e) { setError(e); } finally { setLoaded(true); }
+  }, [id, loadThread]);
+
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  // New messages (realtime on Supabase, simulated replies in demo).
+  useEffect(() => {
+    if (!id) return;
+    return repo.subscribe(id, (m) => {
+      setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
+      repo.markRead(id).catch(() => {});
+    });
+  }, [id]);
+
+  // Offers have no realtime channel: refresh while an answer is expected.
+  useEffect(() => {
+    if (!conv || !thread || thread.status !== 'pending') return;
+    const t = setInterval(() => {
+      loadThread(listing, conv.otherUserId).catch(() => {});
+      if (listing) repo.listing(listing.id).then(setListing).catch(() => {});
+    }, 5000);
+    return () => clearInterval(t);
+  }, [conv, thread, listing, loadThread]);
+
+  const items = useMemo<Item[]>(() => {
+    const raw: Exclude<Item, { type: 'day' }>[] = [
+      ...messages.map((m) => ({ type: 'msg' as const, key: `m${m.id}`, at: m.sentAt, m })),
+      ...(thread?.rounds ?? []).map((r, i) => ({ type: 'offer' as const, key: `o${i}`, at: r.at, r, index: i })),
+    ].sort((a, b) => a.at.localeCompare(b.at));
+    const out: Item[] = [];
+    let last = '';
+    for (const it of raw) {
+      const d = dayLabel(it.at);
+      if (d !== last) { out.push({ type: 'day', key: `d${it.key}`, label: d }); last = d; }
+      out.push(it);
+    }
+    return out;
+  }, [messages, thread]);
+
+  useEffect(() => { setTimeout(() => scroll.current?.scrollToEnd({ animated: false }), 50); }, [items.length]);
+
+  const send = async (body: string) => {
+    if (!body.trim() || !conv) return;
+    setSending(true);
+    try {
+      const m = await repo.send(conv.id, body);
+      setMessages((prev) => [...prev, m]);
+      setText('');
+    } catch (e) { notify('Message non envoyé', e instanceof Error ? e.message : undefined); } finally { setSending(false); }
+  };
+
+  const sendPhoto = async () => {
+    if (!conv) return;
+    try {
+      const [uri] = await pickPhotos(1);
+      if (!uri) return;
+      setSending(true);
+      const m = await repo.sendPhoto(conv.id, uri);
+      setMessages((prev) => [...prev, m]);
+    } catch (e) { notify('Photo non envoyée', e instanceof Error ? e.message : undefined); } finally { setSending(false); }
+  };
+
+  const respond = async (action: 'accept' | 'refuse') => {
+    if (!thread) return;
+    setBusy(action);
+    try {
+      setThread(await repo.respondToOffer(thread.id, action));
+      if (listing) setListing(await repo.listing(listing.id).catch(() => listing));
+      toast(action === 'accept' ? 'Offre acceptée' : 'Offre refusée');
+    } catch (e) { notify('Oups', e instanceof Error ? e.message : undefined); } finally { setBusy(null); }
+  };
+
+  const goOffer = (counter = false) => {
+    if (!listing) return;
+    router.push({ pathname: '/offre/[listingId]', params: counter && thread ? { listingId: listing.id, threadId: thread.id } : { listingId: listing.id } });
+  };
+  const goPay = () => listing && router.push({ pathname: '/paiement/[listingId]', params: { listingId: listing.id } });
+
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: c.paper }}><Stack.Screen options={{ title: '' }} /><Loading /></View>;
+  if (error || !conv) return <View style={{ flex: 1, backgroundColor: c.paper }}><Stack.Screen options={{ title: '' }} /><ErrorState error={error} onRetry={load} /></View>;
+
+  const agreed = acceptedAmount(thread);
+  const reservedForMe = !!listing?.reservedFor && listing.reservedFor === me && !!listing.reservedUntil && new Date(listing.reservedUntil) > new Date();
+  const reservedForOther = !!listing?.reservedFor && listing.reservedFor !== me && !!listing.reservedUntil && new Date(listing.reservedUntil) > new Date();
+  const canBuy = !!listing && !iAmSeller && listing.status === 'active' && !reservedForOther;
+  const offerOpen = !!listing && !iAmSeller && listing.negotiable && listing.status === 'active' && canMakeOffer(thread);
+  const other1 = other?.firstName || other?.username || '';
+  const lastIdx = (thread?.rounds.length ?? 0) - 1;
+
+  const renderOffer = (r: OfferRound, index: number) => {
+    const mine = (r.by === 'seller') === iAmSeller;
+    const isLast = index === lastIdx && thread?.status !== undefined;
+    const pending = thread?.status === 'pending' && isLast;
+    let title: string;
+    if (r.action === 'offer') title = mine ? 'Ton offre' : `Offre de ${other1}`;
+    else if (r.action === 'counter') title = mine ? 'Ta contre-offre' : 'Contre-offre';
+    else if (r.action === 'accept') title = 'Offre acceptée';
+    else title = 'Offre refusée';
+    const tint = r.action === 'accept' ? c.moneyTint : r.action === 'refuse' ? c.dangerTint : c.accentTint;
+    const fg = r.action === 'accept' ? c.money : r.action === 'refuse' ? c.danger : c.accentText;
+    const sellerActs = pending && iAmSeller && r.by === 'buyer';
+    const buyerActs = pending && !iAmSeller && r.action === 'counter';
+    const showBuy = isLast && thread?.status === 'accepted' && !iAmSeller && canBuy && r.action === 'accept';
+    const alignRight = r.action === 'accept' || r.action === 'refuse' ? null : mine;
+    return (
+      <View style={[styles.offer, { borderColor: fg, backgroundColor: c.card, alignSelf: alignRight === null ? 'center' : alignRight ? 'flex-end' : 'flex-start' }]} testID={`offer.bubble.${index}`}>
+        <View style={[styles.offerHead, { backgroundColor: tint }]}>
+          <Icon name={r.action === 'accept' ? 'checkmark-circle' : r.action === 'refuse' ? 'close-circle' : 'pricetag'} size={16} color={fg} />
+          <Text variant="subheadline" style={{ color: fg, fontFamily: fonts.semibold }}>{title} · {fcfa(r.amount)}</Text>
+        </View>
+        {sellerActs ? (
+          <View style={styles.offerBody}>
+            <View style={styles.actions}>
+              <Button small title="Accepter" kind="primary" loading={busy === 'accept'} onPress={() => respond('accept')} testID="offer.accept" style={{ flex: 1 }} />
+              <Button small title="Refuser" kind="secondary" loading={busy === 'refuse'} onPress={() => respond('refuse')} testID="offer.refuse" style={{ flex: 1 }} />
+            </View>
+            {buyerOfferCount(thread) < MAX_OFFERS ? <Button small title="Proposer un prix" kind="ghost" onPress={() => goOffer(true)} testID="offer.counter" /> : null}
+          </View>
+        ) : null}
+        {buyerActs ? (
+          <View style={styles.offerBody}>
+            <Text variant="footnote" tone="dim">Réservée {config?.reservationHours ?? 2} h si tu acceptes</Text>
+            <View style={styles.actions}>
+              <Button small title="Accepter" kind="primary" loading={busy === 'accept'} onPress={() => respond('accept')} testID="offer.acceptCounter" style={{ flex: 1 }} />
+              {canMakeOffer(thread) ? <Button small title="Proposer" kind="secondary" onPress={() => goOffer()} style={{ flex: 1 }} /> : null}
+            </View>
+          </View>
+        ) : null}
+        {pending && !sellerActs && !buyerActs ? (
+          <View style={styles.offerBody}><Text variant="footnote" tone="dim">{iAmSeller ? `En attente de ${other1}` : 'En attente de la vendeuse'}</Text></View>
+        ) : null}
+        {showBuy ? (
+          <View style={styles.offerBody}>
+            <Button small title={`Acheter à ${fcfa(r.amount)}`} onPress={goPay} testID="offer.buy" />
+          </View>
+        ) : null}
+      </View>
+    );
+  };
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
+      <Stack.Screen options={{
+        title: other?.username ?? '',
+        headerTitle: () => (
+          <Pressable accessibilityRole="button" accessibilityLabel={`Profil de ${other?.username ?? ''}`} onPress={() => router.push({ pathname: '/membre/[id]', params: { id: conv.otherUserId } })} style={{ paddingVertical: 6 }}>
+            <Text variant="headline">{other?.username ?? ''}</Text>
+          </Pressable>
+        ),
+      }} />
+      {listing ? (
+        <View style={[styles.listingCard, { borderBottomColor: c.line }]}>
+          <View style={styles.max}>
+            <Pressable style={styles.listingRow} accessibilityRole="button" onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: listing.id } })}>
+              <Photo photo={listing.photos[0]} id={listing.id} style={styles.listingThumb} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="headline" numberOfLines={1}>{listing.title}</Text>
+                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'baseline' }}>
+                  <Text variant="price" tone={agreed && !iAmSeller ? 'money' : 'default'}>{fcfa(agreed && !iAmSeller ? agreed : listing.price)}</Text>
+                  {agreed && !iAmSeller ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.price)}</Text> : null}
+                </View>
+                {reservedForMe && !iAmSeller ? <Text variant="footnote" tone="money">Réservée pour toi</Text> : null}
+                {listing.status === 'sold' ? <Text variant="footnote" tone="dim">Vendue</Text> : listing.status === 'reserved' || reservedForOther ? <Text variant="footnote" tone="dim">Réservée</Text> : null}
+              </View>
+              {canBuy ? <Button small title="Acheter" onPress={goPay} testID="conversation.buy" /> : null}
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.max, { padding: space.gutter, gap: 6 }]} keyboardShouldPersistTaps="handled">
+        {items.length === 0 ? <Text variant="callout" tone="dim" center style={{ marginTop: 40 }}>Dis bonjour à {other1 || 'ce membre'}.</Text> : null}
+        {items.map((it) => {
+          if (it.type === 'day') return <Text key={it.key} variant="caption" tone="dim" center style={{ marginVertical: 8 }}>{it.label}</Text>;
+          if (it.type === 'offer') return <View key={it.key} style={{ marginVertical: 4 }}>{renderOffer(it.r, it.index)}</View>;
+          const mine = it.m.senderId === me;
+          return (
+            <View key={it.key} style={[styles.bubble, { alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? c.blueTint : c.paperDim, borderBottomRightRadius: mine ? 4 : radius.xl, borderBottomLeftRadius: mine ? radius.xl : 4 }]}>
+              {it.m.photo ? <Photo photo={it.m.photo} id={it.m.id} style={styles.msgPhoto} alt="Photo envoyée" /> : null}
+              {it.m.text ? <Text variant="body">{it.m.text}</Text> : null}
+              <Text variant="caption" tone="dim" style={{ alignSelf: 'flex-end' }}>{hourMinute(it.m.sentAt)}</Text>
+            </View>
+          );
+        })}
+      </ScrollView>
+
+      <View style={[styles.bottom, { borderTopColor: c.line, backgroundColor: c.paper, paddingBottom: 10 + insets.bottom }]}>
+        <View style={styles.max}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quick} keyboardShouldPersistTaps="handled">
+            {offerOpen ? (
+              <Pressable testID="conversation.makeOffer" accessibilityRole="button" onPress={() => goOffer()} style={[styles.quickChip, { backgroundColor: c.accentTint }]}>
+                <Icon name="pricetag-outline" size={15} color={c.accentText} />
+                <Text variant="callout" tone="accent" style={{ fontFamily: fonts.semibold }}>Faire une offre</Text>
+              </Pressable>
+            ) : null}
+            {QUICK.map((q) => (
+              <Pressable key={q} accessibilityRole="button" onPress={() => send(q)} style={[styles.quickChip, { borderColor: c.lineStrong, borderWidth: 1 }]}>
+                <Text variant="callout">{q}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+          <View style={styles.composer}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Envoyer une photo" onPress={sendPhoto} style={styles.iconBtn} testID="conversation.photo">
+              <Icon name="image-outline" size={24} color={c.textDim} />
+            </Pressable>
+            <TextInput
+              testID="conversation.input"
+              value={text}
+              onChangeText={setText}
+              placeholder="Message"
+              placeholderTextColor={c.textDim}
+              multiline
+              onSubmitEditing={() => send(text)}
+              style={[styles.input, { backgroundColor: c.paperDim, color: c.text, fontFamily: fonts.regular }]}
+            />
+            <Pressable accessibilityRole="button" accessibilityLabel="Envoyer" disabled={!text.trim() || sending} onPress={() => send(text)} testID="conversation.send"
+              style={[styles.sendBtn, { backgroundColor: text.trim() ? c.accent : c.paperDim }]}>
+              <Icon name="arrow-up" size={20} color={text.trim() ? c.onAccent : c.textDim} />
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  max: { width: '100%', maxWidth: 640, alignSelf: 'center' },
+  listingCard: { paddingHorizontal: space.gutter, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  listingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  listingThumb: { width: 52, height: 52, borderRadius: radius.md },
+  bubble: { maxWidth: '80%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.xl, gap: 4 },
+  msgPhoto: { width: 200, height: 220, borderRadius: radius.lg },
+  offer: { width: '82%', maxWidth: 340, borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
+  offerHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  offerBody: { padding: 10, gap: 8 },
+  actions: { flexDirection: 'row', gap: 8 },
+  bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.gutter, paddingTop: 8, paddingBottom: 10 },
+  quick: { gap: 8, paddingBottom: 8 },
+  quickChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontSize: 15 },
+  sendBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+});
