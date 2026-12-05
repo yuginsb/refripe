@@ -62,8 +62,6 @@ function RootStack() {
         <Stack.Protected guard={status === 'ready'}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="filtres" options={{ presentation: 'modal', title: 'Filtres' }} />
-          <Stack.Screen name="annonce/[id]" options={{ headerShown: false }} />
-          <Stack.Screen name="membre/[id]" options={{ title: '' }} />
           <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
           <Stack.Screen name="conversation/[id]" options={{ title: '' }} />
           <Stack.Screen name="offre/[listingId]" options={{ presentation: 'modal', title: 'Faire une offre' }} />
@@ -78,6 +76,11 @@ function RootStack() {
           <Stack.Screen name="modifier-profil" options={{ title: 'Modifier le profil' }} />
           <Stack.Screen name="bloques" options={{ title: 'Membres bloqués' }} />
           <Stack.Screen name="mes-annonces" options={{ title: 'Mon dressing' }} />
+        </Stack.Protected>
+        {/* Public pages (shared on WhatsApp): readable without an account; actions ask to sign in. */}
+        <Stack.Protected guard={status === 'ready' || status === 'signedOut'}>
+          <Stack.Screen name="annonce/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="membre/[id]" options={{ title: '' }} />
         </Stack.Protected>
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" options={{ title: 'Introuvable' }} />
