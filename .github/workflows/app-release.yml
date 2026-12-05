@@ -22,8 +22,8 @@ jobs:
   ios:
     name: iPhone → TestFlight
     if: github.event.inputs.platform == '' || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'ios'
-    # Expo SDK 58 needs Xcode 27 (iOS 27 SDK); macos-15 images stop at Xcode 26.
-    runs-on: macos-26
+    # Expo SDK 58 needs Xcode 27 (iOS 27 SDK): GitHub's dedicated Xcode 27 image (arm64).
+    runs-on: xcode-27
     timeout-minutes: 90
     defaults:
       run:
