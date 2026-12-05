@@ -32,5 +32,6 @@ export function Field({ label, hint, error, suffix, style, ref, ...rest }: Field
 
 const styles = StyleSheet.create({
   box: { minHeight: 48, borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: { flex: 1, fontSize: 15, paddingVertical: 12 },
+  // outlineStyle: no browser focus ring inside the rounded box (web only; ignored on native).
+  input: { flex: 1, fontSize: 15, paddingVertical: 12, outlineStyle: 'none' } as object,
 });

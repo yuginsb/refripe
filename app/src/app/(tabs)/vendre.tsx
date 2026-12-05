@@ -1,10 +1,6 @@
-// OWNER: COMPTE (docs/APP-AGENTS.md). Placeholder until implemented.
-import { EmptyState, Screen } from '@/ui';
+// OWNER: COMPTE (docs/APP-AGENTS.md). Vendre: 3-step sell flow with a saved draft.
+import { SellFlow } from '@/features/selling/SellFlow';
 
-export default function Placeholder() {
-  return (
-    <Screen>
-      <EmptyState icon="construct-outline" title="Vendre" message="Bientôt disponible" />
-    </Screen>
-  );
+export default function Vendre() {
+  return <SellFlow />;
 }

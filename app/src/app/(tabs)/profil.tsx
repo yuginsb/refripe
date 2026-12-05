@@ -1,10 +1,6 @@
-// OWNER: COMPTE (docs/APP-AGENTS.md). Placeholder until implemented.
-import { EmptyState, Screen } from '@/ui';
+// OWNER: COMPTE (docs/APP-AGENTS.md).
+import { ProfileScreen } from '@/features/profile/ProfileScreen';
 
-export default function Placeholder() {
-  return (
-    <Screen>
-      <EmptyState icon="construct-outline" title="Profil" message="Bientôt disponible" />
-    </Screen>
-  );
+export default function Route() {
+  return <ProfileScreen />;
 }
