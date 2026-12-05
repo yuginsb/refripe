@@ -1,0 +1,90 @@
+import { RepoError, type AccountRepo } from '../repository';
+import type { Preferences, Profile } from '../types';
+import { supabase } from '@/lib/supabase';
+import { PROFILE_COLUMNS, mapProfile, rpc, throwIf, uid } from './shared';
+
+export function supabaseAccount(): AccountRepo {
+  return {
+    async currentUserId() {
+      const { data } = await supabase().auth.getSession();
+      return data.session?.user.id ?? null;
+    },
+    async myProfile() {
+      const me = await uid().catch(() => null);
+      if (!me) return null;
+      const { data, error } = await supabase().from('profiles').select(PROFILE_COLUMNS).eq('id', me).maybeSingle();
+      throwIf(error);
+      return data ? mapProfile(data) : null;
+    },
+    async completeSignup(input) {
+      const data = await rpc<Record<string, unknown>>('complete_signup', {
+        p_username: input.username, p_first_name: input.firstName, p_city: input.city,
+        p_district: input.district, p_is_adult: input.isAdultConfirmed,
+      }).catch((e: Error) => {
+        if (/username|duplicate|unique/i.test(e.message)) throw new RepoError('Ce pseudo est déjà pris.', 'username_taken');
+        throw e;
+      });
+      return mapProfile(data);
+    },
+    async updateProfile(patch) {
+      const me = await uid();
+      const row: Record<string, unknown> = {};
+      if (patch.username !== undefined) row.username = patch.username;
+      if (patch.firstName !== undefined) row.first_name = patch.firstName;
+      if (patch.city !== undefined) row.city = patch.city;
+      if (patch.district !== undefined) row.district = patch.district;
+      const { data, error } = await supabase().from('profiles').update(row).eq('id', me).select(PROFILE_COLUMNS).single();
+      throwIf(error);
+      return mapProfile(data as Record<string, unknown>);
+    },
+    async loadPreferences(): Promise<Preferences> {
+      const me = await uid();
+      const { data, error } = await supabase().from('preferences').select('categories,sizes,onboarding_completed').eq('user_id', me).maybeSingle();
+      throwIf(error);
+      return {
+        categories: (data?.categories as Preferences['categories']) ?? [],
+        sizes: (data?.sizes as Preferences['sizes']) ?? {},
+        onboardingCompleted: !!data?.onboarding_completed,
+      };
+    },
+    async savePreferences(p) {
+      const me = await uid();
+      const { error } = await supabase().from('preferences').upsert({
+        user_id: me, categories: p.categories, sizes: p.sizes, onboarding_completed: p.onboardingCompleted,
+      });
+      throwIf(error);
+    },
+    async setPaymentPhone(phone) { await rpc('set_payment_phone', { p_phone: phone }); },
+    async hasPaymentPhone() { return !!(await rpc<boolean>('has_payment_phone')); },
+    async blockedUserIds() {
+      const me = await uid();
+      const { data, error } = await supabase().from('blocks').select('blocked_id').eq('blocker_id', me);
+      throwIf(error);
+      return (data ?? []).map((r) => r.blocked_id as string);
+    },
+    async block(userId) {
+      const me = await uid();
+      const { error } = await supabase().from('blocks').upsert({ blocker_id: me, blocked_id: userId });
+      throwIf(error);
+    },
+    async unblock(userId) {
+      const me = await uid();
+      const { error } = await supabase().from('blocks').delete().eq('blocker_id', me).eq('blocked_id', userId);
+      throwIf(error);
+    },
+    async report(target, reason, details) {
+      const me = await uid();
+      const { error } = await supabase().from('reports').insert({
+        reporter_id: me, listing_id: target.listingId ?? null, reported_user_id: target.userId ?? null, reason, details,
+      });
+      throwIf(error);
+    },
+    async deleteAccount() {
+      const { error } = await supabase().functions.invoke('delete-account', { method: 'POST' });
+      throwIf(error);
+      await supabase().auth.signOut();
+    },
+  };
+}
+
+export type { Profile };

@@ -1,0 +1,102 @@
+// Data access CONTRACT. Two implementations, same behaviour:
+//   • src/api/supabase/* — the real backend (Supabase, see supabase/migrations)
+//   • src/api/demo/*     — in-memory data (EXPO_PUBLIC_DEMO=1, unit tests, screenshots)
+// Screens never import supabase directly: they call `repo` from src/api/index.ts.
+// Each domain lives in its own file in both folders (catalog, offers, orders, messages, account, selling).
+
+import type {
+  AppConfig, AppNotification, ChatMessage, Conversation, DeliveryMethod, DisputeReason, FCFA,
+  FilterFacets, Listing, ListingDraft, ListingFilters, ListingStats, OfferThread, Order, OrderRole,
+  OrderStatus, PaymentMethod, PaymentSession, Preferences, Profile, ReportReason, Review,
+  SellerSummary, SignupInput, UUID,
+} from './types';
+
+export class RepoError extends Error {
+  constructor(message: string, readonly code: string = 'error') {
+    super(message);
+  }
+}
+
+export interface AccountRepo {
+  /** Current user id, or null when signed out. */
+  currentUserId(): Promise<UUID | null>;
+  /** My profile, or null if the account exists but the profile isn't completed yet (new user). */
+  myProfile(): Promise<Profile | null>;
+  completeSignup(input: SignupInput): Promise<Profile>;
+  updateProfile(patch: Partial<Pick<Profile, 'username' | 'firstName' | 'city' | 'district'>>): Promise<Profile>;
+  loadPreferences(): Promise<Preferences>;
+  savePreferences(prefs: Preferences): Promise<void>;
+  /** Phone used for Wave / Orange Money, asked at first payment. */
+  setPaymentPhone(phone: string): Promise<void>;
+  hasPaymentPhone(): Promise<boolean>;
+  blockedUserIds(): Promise<UUID[]>;
+  block(userId: UUID): Promise<void>;
+  unblock(userId: UUID): Promise<void>;
+  report(target: { listingId?: UUID; userId?: UUID }, reason: ReportReason, details: string): Promise<void>;
+  deleteAccount(): Promise<void>;
+}
+
+export interface CatalogRepo {
+  config(): Promise<AppConfig>;
+  feed(filters: ListingFilters, page?: { limit: number; offset: number }): Promise<Listing[]>;
+  facets(filters: ListingFilters): Promise<FilterFacets>;
+  listing(id: UUID): Promise<Listing>;
+  listingsBySeller(sellerId: UUID): Promise<Listing[]>;
+  profile(id: UUID): Promise<Profile>;
+  profiles(ids: UUID[]): Promise<Record<UUID, Profile>>;
+  recordView(listingId: UUID): Promise<void>;
+  favoriteIds(): Promise<UUID[]>;
+  setFavorite(listingId: UUID, on: boolean): Promise<void>;
+  favorites(): Promise<Listing[]>;
+  reviews(userId: UUID): Promise<Review[]>;
+}
+
+export interface OffersRepo {
+  /** My thread as buyer on this listing, if any. */
+  offerThread(listingId: UUID): Promise<OfferThread | null>;
+  offerThreads(role: OrderRole): Promise<OfferThread[]>;
+  makeOffer(listingId: UUID, amount: FCFA): Promise<OfferThread>;
+  /** Seller answers (accept / refuse / counter); buyer accepts a counter with action 'accept'. */
+  respondToOffer(threadId: UUID, action: 'accept' | 'refuse' | 'counter', amount?: FCFA): Promise<OfferThread>;
+}
+
+export interface OrdersRepo {
+  createOrder(listingId: UUID, delivery: DeliveryMethod, payment: PaymentMethod): Promise<Order>;
+  /** Starts (or resumes) payment of a PAYMENT_PENDING order; then poll order(id) until it leaves PAYMENT_PENDING. */
+  startPayment(orderId: UUID): Promise<PaymentSession>;
+  orders(role: OrderRole): Promise<Order[]>;
+  order(id: UUID): Promise<Order>;
+  /** Seller: AWAITING_SHIPMENT → SHIPPED. Buyer: BUYER_VALIDATION → COMPLETED. Buyer: PAYMENT_PENDING → CANCELLED. */
+  advanceOrder(id: UUID, to: OrderStatus): Promise<Order>;
+  /** Seller / relay / courier types the buyer's 4-digit code → DELIVERED (escrow release in escrowHours). */
+  confirmHandoff(orderId: UUID, code: string): Promise<Order>;
+  /** Buyer, within the escrow window: freezes the payout. Photos are local URIs, uploaded by the repo. */
+  openDispute(orderId: UUID, reason: DisputeReason, details: string, photoUris: string[]): Promise<Order>;
+  submitReview(orderId: UUID, rating: number, comment: string): Promise<Review>;
+}
+
+export interface MessagesRepo {
+  conversations(): Promise<Conversation[]>;
+  messages(conversationId: UUID): Promise<ChatMessage[]>;
+  send(conversationId: UUID, text: string): Promise<ChatMessage>;
+  sendPhoto(conversationId: UUID, photoUri: string): Promise<ChatMessage>;
+  /** Get or create the conversation with a member, optionally about a listing. */
+  conversationWith(userId: UUID, listingId: UUID | null): Promise<Conversation>;
+  markRead(conversationId: UUID): Promise<void>;
+  /** Called on every new message in this conversation (realtime on Supabase, timer in demo). Returns unsubscribe. */
+  subscribe(conversationId: UUID, onMessage: (m: ChatMessage) => void): () => void;
+  notifications(): Promise<AppNotification[]>;
+  markNotificationsRead(): Promise<void>;
+}
+
+export interface SellingRepo {
+  /** Uploads the photos then creates the listing (status active). Enforces config.minPhotos. */
+  publish(draft: ListingDraft): Promise<Listing>;
+  updatePrice(listingId: UUID, price: FCFA): Promise<Listing>;
+  removeListing(listingId: UUID): Promise<void>;
+  myListings(): Promise<Listing[]>;
+  listingStats(): Promise<ListingStats[]>;
+  sellerSummary(): Promise<SellerSummary>;
+}
+
+export type Repository = AccountRepo & CatalogRepo & OffersRepo & OrdersRepo & MessagesRepo & SellingRepo;

@@ -1,0 +1,261 @@
+// Domain model shared by every screen (CONTRACT — rename nothing without updating all features).
+// Mirrors the Supabase schema (supabase/migrations) and the former Swift app (ReFripe/Core/Models.swift).
+// Money is always an integer amount in FCFA (XOF has no minor unit). Dates are ISO strings.
+
+export type FCFA = number;
+export type UUID = string;
+export type ISODate = string;
+
+export type Gender = 'femme' | 'homme' | 'enfant' | 'bebe';
+export type ItemCondition = 'new_with_tags' | 'excellent' | 'very_good' | 'good' | 'fair';
+export type SizeType = 'haut' | 'pantalon' | 'chaussures' | 'enfant' | 'unique';
+export type ItemType =
+  | 'robe' | 'pagne' | 'ensemble' | 'haut' | 'chemise' | 'pantalon'
+  | 'jean' | 'jupe' | 'chaussures' | 'sac' | 'accessoire' | 'autre';
+export type DeliveryMethod = 'relais' | 'main_propre' | 'yango';
+export type PaymentMethod = 'wave' | 'orange_money';
+export type ListingStatus = 'active' | 'reserved' | 'sold' | 'removed';
+/** v4: declared at publication, shown under the condition on the listing page. */
+export type DefectLevel = 'none' | 'minor' | 'visible';
+
+/** A photo: a remote URL (Supabase Storage / absolute) or a bundled demo asset key ("listing-3"). */
+export type Photo = { url: string } | { asset: string };
+
+export interface Listing {
+  id: UUID;
+  sellerId: UUID;
+  title: string;
+  description: string;
+  price: FCFA;
+  oldPrice: FCFA | null;          // set when the price dropped → "Prix en baisse"
+  itemType: ItemType;
+  sizeType: SizeType;
+  sizeValue: string;              // raw value used by filters: "M", "42", "4 ans", "" for unique
+  sizeLabel: string;              // display: "Taille M", "Pointure 42", "Taille unique"
+  gender: Gender;
+  condition: ItemCondition;
+  defectLevel: DefectLevel;       // v4
+  defectComment: string | null;
+  brand: string;
+  color: string;
+  city: string;
+  district: string;
+  photos: Photo[];
+  views: number;
+  favoritesCount: number;
+  negotiable: boolean;
+  /** Seller's private floor — only ever present on MY listings. */
+  minOffer: FCFA | null;
+  deliveryMethods: DeliveryMethod[];
+  status: ListingStatus;
+  createdAt: ISODate;
+  reservedUntil: ISODate | null;  // only `reservedFor` may buy until then (2 h after an accepted offer)
+  reservedFor: UUID | null;
+}
+
+export interface Profile {
+  id: UUID;
+  username: string;
+  firstName: string;
+  city: string;
+  district: string;
+  avatarUrl: string | null;
+  verified: boolean;
+  rating: number;                 // 0…5
+  reviewCount: number;
+  salesCount: number;
+  responseTimeMinutes: number | null;
+  memberSince: ISODate;
+}
+
+export interface Preferences {
+  categories: Gender[];
+  sizes: Partial<Record<SizeType, string>>;   // { haut: 'M', pantalon: '38', chaussures: '40' }
+  onboardingCompleted: boolean;
+}
+
+/** Server-side commercial settings (table app_settings), editable without redeploying. */
+export interface AppConfig {
+  commissionRate: number;         // 0.10 = 10 %
+  minPhotos: number;              // 2
+  maxPhotos: number;              // 8
+  escrowHours: number;            // 72
+  reservationHours: number;       // 2
+  deliveryFees: Record<DeliveryMethod, FCFA>;   // main_propre 0, relais 1000, yango 2500
+}
+
+export type ListingSort = 'recent' | 'price_asc' | 'price_desc' | 'popular';
+
+export interface ListingFilters {
+  query: string;
+  gender: Gender | null;          // null = "Tout"
+  itemTypes: ItemType[];
+  sizes: string[];                // values compared with Listing.sizeValue
+  districts: string[];
+  priceMax: FCFA | null;          // null = no limit
+  conditions: ItemCondition[];
+  negotiableOnly: boolean;
+  sort: ListingSort;
+}
+
+/** Counts per option, each computed with every OTHER active filter applied (so options never lead to zero silently). */
+export interface FilterFacets {
+  total: number;
+  itemTypes: Partial<Record<ItemType, number>>;
+  sizes: Record<string, number>;
+  districts: Record<string, number>;
+  conditions: Partial<Record<ItemCondition, number>>;
+}
+
+// Negotiation (max 3 buyer offers)
+export type OfferParty = 'buyer' | 'seller';
+export type OfferAction = 'offer' | 'counter' | 'accept' | 'refuse';
+export type OfferStatus = 'pending' | 'accepted' | 'refused' | 'expired';
+export interface OfferRound { by: OfferParty; amount: FCFA; action: OfferAction; at: ISODate }
+export interface OfferThread {
+  id: UUID;
+  listingId: UUID;
+  buyerId: UUID;
+  sellerId: UUID;
+  rounds: OfferRound[];
+  status: OfferStatus;
+  updatedAt: ISODate;
+}
+
+// Orders (escrow lifecycle)
+export type OrderStatus =
+  | 'PAYMENT_PENDING' | 'PAID' | 'AWAITING_SHIPMENT' | 'SHIPPED' | 'DELIVERED'
+  | 'BUYER_VALIDATION' | 'COMPLETED' | 'CANCELLED' | 'DISPUTED' | 'RETURN_PENDING' | 'REFUNDED';
+export type DisputeReason = 'not_received' | 'not_as_described' | 'damaged' | 'other';
+
+export interface Order {
+  id: UUID;
+  listingId: UUID;
+  listingTitle: string;
+  listingPhoto: Photo | null;
+  sellerId: UUID;
+  buyerId: UUID;
+  buyerName: string;
+  itemPrice: FCFA;                // negotiated price if an offer was accepted
+  deliveryFee: FCFA;
+  delivery: DeliveryMethod;
+  payment: PaymentMethod;
+  status: OrderStatus;
+  history: { status: OrderStatus; at: ISODate }[];
+  createdAt: ISODate;
+  /** v4: frozen at creation from app_settings. */
+  commissionRate: number;
+  commissionAmount: FCFA;
+  sellerNet: FCFA;
+  handoffCode: string | null;     // buyer only, once shipped
+  escrowReleaseAt: ISODate | null;
+  paymentReference: string | null;
+  dispute: { reason: DisputeReason; details: string; photos: Photo[]; openedAt: ISODate } | null;
+}
+export type OrderRole = 'buyer' | 'seller';
+
+export interface PaymentSession {
+  orderId: UUID;
+  method: PaymentMethod;
+  amount: FCFA;
+  checkoutUrl: string | null;
+  ussdCode: string | null;
+  maskedPhone: string | null;
+  sandbox: boolean;
+}
+
+// Messaging
+export interface Conversation {
+  id: UUID;
+  listingId: UUID | null;
+  otherUserId: UUID;
+  lastMessage: string;
+  lastMessageAt: ISODate;
+  unreadCount: number;
+}
+export interface ChatMessage {
+  id: UUID;
+  conversationId: UUID;
+  senderId: UUID;
+  text: string;
+  sentAt: ISODate;
+  photo: Photo | null;
+}
+
+export type NotificationKind =
+  | 'counter_offer' | 'price_drop' | 'new_in_size' | 'message' | 'streak' | 'order_update'
+  | 'offer_received' | 'offer_accepted' | 'offer_refused' | 'new_sale';
+export interface AppNotification {
+  id: UUID;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  createdAt: ISODate;
+  read: boolean;
+  listingId: UUID | null;
+  orderId: UUID | null;
+  conversationId: UUID | null;
+}
+
+export interface Review {
+  id: UUID;
+  orderId: UUID;
+  reviewerId: UUID;
+  revieweeId: UUID;
+  rating: number;                 // 1…5
+  comment: string;
+  createdAt: ISODate;
+}
+export type ReportReason = 'counterfeit' | 'prohibited' | 'misleading' | 'offensive' | 'scam' | 'other';
+
+// v4 seller statistics (per listing + summary), replacing the old aggregate/gamified dashboard.
+export interface ListingStats {
+  listingId: UUID;
+  title: string;
+  photo: Photo | null;
+  price: FCFA;
+  status: ListingStatus;
+  daysOnline: number;
+  views: number;
+  favorites: number;
+  conversations: number;
+  offers: number;
+  /** One rule-based tip, or null. e.g. "Beaucoup de vues, aucune offre : baisse de 10 % ou ajoute des photos." */
+  tip: string | null;
+}
+export interface SellerSummary {
+  activeListings: number;
+  salesThisMonth: number;
+  netRevenueThisMonth: FCFA;
+  medianDaysToFirstSale: number | null;
+  sellThroughRate: number | null;   // 0…1, sold / published over 30 days
+}
+
+// Sell flow
+export interface LocalPhoto { uri: string; width: number; height: number; base64?: string | null }
+export interface ListingDraft {
+  photos: LocalPhoto[];
+  itemType: ItemType | null;
+  gender: Gender | null;
+  sizeType: SizeType | null;
+  sizeValue: string | null;
+  condition: ItemCondition | null;
+  defectLevel: DefectLevel;
+  defectComment: string;
+  brand: string;
+  color: string;
+  title: string;
+  description: string;
+  price: FCFA | null;
+  negotiable: boolean;
+  minOffer: FCFA | null;
+  deliveryMethods: DeliveryMethod[];
+}
+
+export interface SignupInput {
+  firstName: string;
+  username: string;
+  city: 'Abidjan' | 'Dakar';
+  district: string;
+  isAdultConfirmed: boolean;
+}
