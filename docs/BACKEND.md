@@ -13,12 +13,17 @@ supabase/
     20261011000004_triggers.sql       compteurs, baisse de prix, notifications, journal des commandes
     20261011000005_storage.sql        bucket listing-photos + policies
     20261011000006_cron.sql           pg_cron : séquestre 72 h, impayés, offres 48 h, drops, séries
+    20261103000001_v3.sql             v3 : réservation, code de remise, avis, blocage, suppression (§ 9)
+    20261205000001_v4.sql             v4 : réglages, commission, recherche, litiges, stats, comptes (§ 10)
   functions/
     _shared/{http,payments,supabase}.ts   PaymentProvider (sandbox, Wave, Orange Money), HMAC
     payment-init/index.ts             création de la session de paiement (JWT requis)
     payment-webhook/index.ts          notifications prestataires (signature, idempotent)
+    delete-account/index.ts           suppression de compte (v3)
     .env.example                      variables des fonctions
   seed.sql                            6 profils, 9 annonces, commandes/offres/messages de démo
+  templates/*.html                    e-mails OTP (code à 6 chiffres, v4)
+  tests/                              stubs Supabase + scénario SQL v4 + run_local.sh (§ 10)
 ```
 
 Toutes les règles métier vivent en SQL. Les montants sont des `integer` en FCFA (XOF n'a pas de centimes).
@@ -459,3 +464,65 @@ Règles : `docs/DESIGN-v3.md`. Validée sur PostgreSQL 16 (schémas `auth` / `st
 ### Mode démo (`DemoRepository`)
 
 Mêmes règles, avec horloge injectable (`DemoRepository(clock:paymentDelay:shipDelay:)`) : paiement `PAID` ~4 s après `startPayment` (plus de paiement automatique à `createOrder`), vendeuse simulée qui expédie un achat ~8 s après paiement (code visible par l'acheteuse), `minOffer` retiré des annonces des autres. Seule différence : la suppression de compte n'y est jamais refusée.
+
+## 10. v4 (migration `20261205000001_v4.sql`)
+
+Contrat exact : `docs/API-v4.md` (app Expo iOS / Android / web). Les règles v3 restent valables.
+
+### Réglages (`public.app_settings`)
+
+| Clé | Défaut | Utilisée par |
+|---|---|---|
+| `commission_rate` | 0.10 | trigger `orders_set_commission` (taux figé sur chaque commande) |
+| `min_photos` / `max_photos` | 2 / 8 | trigger `listings_check_content` (`max_photos` ne peut pas dépasser 8 : contrainte de table) |
+| `escrow_hours` | 72 | `transition_order` (`escrow_release_at`), `release_escrow`, textes de notification |
+| `reservation_hours` | 2 | trigger `offer_threads_reserve`, notification « Article réservé pour toi N h. » |
+| `delivery_fee_hand` / `_relay` / `_courier` | 0 / 1000 / 2500 | `private.delivery_fee` (`main_propre` / `relais` / `yango`) |
+
+Lecture : `select` pour anon + authenticated, aucune écriture côté client (Table Editor ou service_role). `private.setting_num(key)` lève `Réglage manquant : <key>` (hint `setting_missing`). `public.app_config()` (anon) renvoie l'objet du contrat, avec `delivery_fees` indexé par `delivery_method`. Une modification s'applique aux commandes, réservations et remises **suivantes**.
+
+### Commission vendeuse
+
+`orders.commission_rate numeric(5,4)`, `commission_amount`, `seller_net` (lisibles par les deux parties ; `handoff_code` toujours exclu). `commission = floor(item_price × rate + 0.5)`, `seller_net = item_price − commission` (4 500 → 450 / 4 050 ; 4 505 → 451 / 4 054). La livraison n'entre pas dans la commission ; `confirm_payment` attend toujours `item_price + delivery_fee`. Les commandes existantes ont été recalculées à 10 %. Les trois colonnes sont figées après l'insertion (trigger). Montants nets utilisés dans : notification `new_sale` (« Tu recevras X FCFA (frais ReFripe déduits) »), « Fonds libérés » (`seller_net`), `seller_stats.revenue`, `seller_summary.net_revenue_this_month`.
+
+### Annonces
+
+- `defect_level` (`none | minor | visible`, défaut `none`) ; si ≠ `none`, `defect_comment` ≥ 3 caractères (check + message `defect_comment: …`, hint `defect_comment_required`).
+- Photos : `photos_count: 2 photos minimum` / `photos_count: 8 photos maximum` (hint `photos_count`, nombres tirés des réglages). Contrôle à l'insertion d'une annonce active, quand `photos` change, ou quand une annonce `sold` / `removed` redevient `active`. Le retour `reserved → active` après une commande annulée n'est pas bloqué (annonces publiées avant la v4 avec une seule photo).
+- `listings_public` : + `defect_level` (en fin de liste) ; `item_type` et `size_value` y étaient déjà.
+- `seed.sql` : chaque annonce a désormais 2 photos et la remise passe par `confirm_handoff` (le seed v3 appelait encore `advance_order(…, 'DELIVERED')`, refusé depuis la v3).
+
+### Recherche et facettes
+
+- Extension `unaccent` (schéma `extensions`) ; `private.normalize_text(t)` = minuscules sans accents.
+- `private.search_synonyms(word, item_type)` : wax → pagne, robe, ensemble ; pagne → pagne ; bazin, boubou → robe, ensemble ; tissu → pagne ; basket(s), sandale → chaussures.
+- `search_listings(...)` / `search_facets(...)` (anon + authenticated, security definer) : annonces `active` et `reserved`, sans les miennes ni celles des membres bloqués (via `listings_public`). `p_query` est découpé en mots (≥ 2 caractères) ; **chaque** mot doit apparaître dans titre + marque + couleur + description, ou correspondre au type (nom du type ou synonyme). `null` ou tableau vide = pas de filtre ; tailles et quartiers comparés sans tenir compte de la casse. Tri `recent` (défaut), `price_asc`, `price_desc`, `popular` (`favorites_count × 3 + views_count`), puis `created_at desc`, `id`. `p_limit` borné à 1..100.
+- Facettes : chaque dimension est comptée avec tous les autres filtres ; seules les valeurs présentes (> 0) apparaissent, `{}` sinon.
+
+### Litiges
+
+`dispute_reason`, table `disputes` (1 par commande, lecture par l'acheteuse et la vendeuse, écriture uniquement via `open_dispute`, résolution par la médiation : `resolved_at`, `resolution`). `open_dispute(order, reason, details, photos)` : acheteuse, statut `DELIVERED` / `BUYER_VALIDATION`, avant `escrow_release_at`, ≤ 3 photos sous `<uid>/<order_id>/` → commande `DISPUTED` (notifications v3 « Litige ouvert »). Bucket **privé** `dispute-photos` : upload par l'acheteuse dans `<uid>/<order_id>/…` (commande dont elle est l'acheteuse), lecture par les deux parties (URL signées). `release_escrow` ignore toute commande `DISPUTED` ou ayant un litige non résolu.
+
+### Statistiques vendeuse
+
+- `my_listing_stats()` : mes annonces non retirées, les plus récentes d'abord ; `offers` = nombre d'acheteuses ayant fait une offre (`offer_threads`), `conversations` = conversations liées à l'annonce. `tip` (le premier qui s'applique, annonces `active` seulement) selon les 4 règles du contrat.
+- `seller_summary()` : ventes et revenus nets = commandes `COMPLETED` dont la clôture (`status_changed_at`) tombe dans le mois en cours (UTC) ; médiane = jours entre la publication et la première commande payée (1 décimale) ; taux d'écoulement = annonces publiées il y a ≥ 30 jours ayant une commande payée / toutes ces annonces (2 décimales) ; `null` sans données.
+
+### Comptes
+
+- `complete_signup` renvoie maintenant la ligne `profiles` (mêmes clés que le jsonb v3, + `phone`, `updated_at`, `deleted_at`) ; aucun téléphone requis (repris de `auth.users.phone` pour les comptes SMS).
+- `set_payment_phone(p_phone)` : espaces / points / tirets tolérés, préfixe `00` accepté ; stocké `+225XXXXXXXXXX` ou `+221XXXXXXXXX`, sinon `invalid_phone`. `has_payment_phone()`.
+- `create_order` n'a jamais exigé de téléphone ; `payment-init` renvoie `masked_phone: null` sans numéro.
+- `config.toml` (local) : e-mail OTP 6 chiffres (gabarits `supabase/templates/*.html` avec `{{ .Token }}`), `site_url = https://refripe.expo.app`, redirections `https://refripe.expo.app/**` et `refripe://**`, Google (`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` dans `supabase/.env`), Apple (`dev.eugenebessan.refripe`). SMS conservé pour l'app Swift et le seed. Projet hébergé : mêmes réglages dans le dashboard (Authentication → Providers / URL Configuration / Email Templates).
+
+### Workflow `Backend` (`.github/workflows/backend.yml`)
+
+Sur push `main` touchant `supabase/**` ou le workflow, et à la demande. Secrets requis : `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SANDBOX_WEBHOOK_SECRET` (sinon `::error::Missing secrets: …`). Étapes : `supabase/setup-cli@v3.2.0` avec la CLI **2.122.1** (la CLI 3 vise la base locale par défaut) → `supabase link` → `supabase db push --linked --include-all --yes` → `supabase functions deploy payment-init payment-webhook delete-account --use-api` (`verify_jwt` lu dans `config.toml`) → `supabase secrets set PAYMENT_MODE=sandbox SANDBOX_WEBHOOK_SECRET=… APP_URL_SCHEME=refripe`. Pas de `supabase config push` : l'authentification se règle dans le dashboard.
+
+### Tests SQL sans Docker
+
+`supabase/tests/stubs.sql` simule les rôles et les schémas `auth` / `storage` de Supabase ; `supabase/tests/v4_scenario.sql` vérifie la v4 (réglages, commission, photos, recherche, facettes, blocages, litiges, séquestre, stats, comptes) dans une transaction annulée. PostgreSQL 16 avec `pgcrypto`, `unaccent` et `pg_cron` (`shared_preload_libraries = 'pg_cron'`, `cron.database_name = 'refripe'`) :
+
+```bash
+PGHOST=/tmp/pg PGPORT=55432 PGUSER=postgres supabase/tests/run_local.sh   # stubs → migrations → seed → scénario
+```

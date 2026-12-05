@@ -8,6 +8,9 @@
 // payment_url) avec UIApplication.open / SFSafariViewController, ou affiche `ussd_code`
 // (OM_USSD_CODE, optionnel), puis interroge la commande toutes les 3 s jusqu'à PAID.
 // `masked_phone` = numéro du compte masqué (« 07 07 •• •• 07 ») pour l'écran de confirmation.
+// v4 : comptes e-mail / Google / Apple sans numéro → `masked_phone: null` (accepté en sandbox ;
+// l'app demande le numéro via la RPC set_payment_phone). Priorité : profiles.phone, puis le
+// téléphone de connexion SMS (comptes v1–v3), sinon null.
 //
 // En sandbox (PAYMENT_MODE=sandbox, défaut), le paiement est confirmé
 // immédiatement : la commande passe PAYMENT_PENDING → PAID → AWAITING_SHIPMENT.
@@ -80,7 +83,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const extra = {
       amount,
       method: order.payment,
-      masked_phone: maskPhone(profile?.phone ?? userData.user.phone ?? null),
+      masked_phone: maskPhone(profile?.phone || userData.user.phone || null),
       ussd_code: order.payment === "orange_money" ? (optionalEnv("OM_USSD_CODE") || null) : null,
     };
 

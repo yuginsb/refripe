@@ -2,6 +2,7 @@
 -- NE PAS exécuter en production.
 --
 -- Connexion locale sans SMS : les numéros ci-dessous ont un code OTP fixe
+-- (v4 : les annonces ont 2 photos, minimum du réglage min_photos)
 -- (voir [auth.sms.test_otp] dans config.toml), ex. +225 07 00 00 00 01 / 123456.
 -- Les écritures « métier » passent par les vraies RPC en simulant auth.uid()
 -- via request.jwt.claim.sub, pour exercer triggers et machine à états.
@@ -65,47 +66,47 @@ values
    'Robe wax imprimé, motif Ankara',
    'Robe en pagne wax authentique, coupe cintrée, portée 3 fois seulement. Fermeture éclair dos en bon état. Idéale pour une cérémonie ou une sortie.',
    4500, 'haut', 'M', 'Taille M', 'femme', 'very_good', 'Wax local', 'Multicolore', '{Wax,Cérémonie,Coton}',
-   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Robe+wax}', false, true, 3500, '{relais,main_propre}', now() - interval '3 days'),
+   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Robe+wax,https://placehold.co/600x800/EDE4D8/8A7F72/png?text=Robe+wax+(dos)}', false, true, 3500, '{relais,main_propre}', now() - interval '3 days'),
   ('b0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000002',
    'Chemise vintage à carreaux',
    'Chemise en flanelle, léger bouloché sur une manche mais aucune tache. Parfaite pour un look décontracté.',
    2000, 'haut', 'L', 'Taille L', 'homme', 'good', 'Vintage', 'Bleu', '{Vintage,Homme}',
-   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Chemise}', false, false, null, '{main_propre}', now() - interval '20 days'),
+   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Chemise,https://placehold.co/600x800/EDE4D8/8A7F72/png?text=Chemise+(dos)}', false, false, null, '{main_propre}', now() - interval '20 days'),
   ('b0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000003',
    'Baskets Nike Air',
    'Semelle encore marquée, quelques traces d’usure sur le talon, cuir nettoyé récemment.',
    8000, 'chaussures', '42', 'Pointure 42', 'homme', 'good', 'Nike', 'Blanc', '{Sport,Nike}',
-   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Baskets}', true, true, 6000, '{relais,main_propre,yango}', now() - interval '6 days'),
+   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Baskets,https://placehold.co/600x800/EDE4D8/8A7F72/png?text=Baskets+(dos)}', true, true, 6000, '{relais,main_propre,yango}', now() - interval '6 days'),
   ('b0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000004',
    'Boubou traditionnel brodé',
    'Boubou brodé main, porté une seule fois pour un mariage. Tissu bazin riche.',
    12000, 'unique', 'Taille unique', 'Taille unique', 'femme', 'excellent', 'Bazin', 'Blanc', '{Bazin,Mariage}',
-   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Boubou}', false, true, 8000, '{relais,yango}', now() - interval '16 days'),
+   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Boubou,https://placehold.co/600x800/EDE4D8/8A7F72/png?text=Boubou+(dos)}', false, true, 8000, '{relais,yango}', now() - interval '16 days'),
   ('b0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000001',
    'Jean mom fit taille haute',
    'Denim épais, coupe mom fit tendance, taille haute confortable.',
    3000, 'pantalon', '38', 'Taille 38', 'femme', 'very_good', 'Sans marque précise', 'Bleu', '{Denim,Femme}',
-   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Jean}', false, false, null, '{relais,main_propre}', now() - interval '5 days'),
+   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Jean,https://placehold.co/600x800/EDE4D8/8A7F72/png?text=Jean+(dos)}', false, false, null, '{relais,main_propre}', now() - interval '5 days'),
   ('b0000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000005',
    'Sac à main cuir vintage',
    'Cuir véritable, patine du temps qui donne du caractère, fermoir en bon état.',
    6500, 'unique', 'Taille unique', 'Taille unique', 'femme', 'good', 'Vintage', 'Marron', '{Cuir,Accessoire}',
-   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Sac}', false, true, 5000, '{relais,main_propre,yango}', now() - interval '9 days'),
+   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Sac,https://placehold.co/600x800/EDE4D8/8A7F72/png?text=Sac+(dos)}', false, true, 5000, '{relais,main_propre,yango}', now() - interval '9 days'),
   ('b0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000001',
    'Robe en wax pour fille, 4 ans',
    'Petite robe en pagne wax, portée pour deux baptêmes. Coupe évasée, confortable pour jouer. Aucune tache, couleurs encore vives.',
    2500, 'enfant', '4 ans', '4 ans', 'enfant', 'very_good', 'Wax local', 'Multicolore', '{Wax,Fille}',
-   '{}', false, true, 1800, '{relais,main_propre}', now() - interval '2 days'),
+   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Robe+fille,https://placehold.co/600x800/EDE4D8/8A7F72/png?text=Robe+fille+(dos)}', false, true, 1800, '{relais,main_propre}', now() - interval '2 days'),
   ('b0000000-0000-4000-8000-000000000008', 'a0000000-0000-4000-8000-000000000002',
    'Ensemble t-shirt et short, 6 ans',
    'Ensemble coton pour garçon. Le t-shirt a légèrement passé au lavage, le short est comme neuf. Idéal pour l’école.',
    1500, 'enfant', '6 ans', '6 ans', 'enfant', 'good', 'Sans marque précise', 'Rouge', '{Coton,Garçon}',
-   '{}', false, false, null, '{main_propre}', now() - interval '1 day'),
+   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Ensemble,https://placehold.co/600x800/EDE4D8/8A7F72/png?text=Ensemble+(dos)}', false, false, null, '{main_propre}', now() - interval '1 day'),
   ('b0000000-0000-4000-8000-000000000009', 'a0000000-0000-4000-8000-000000000004',
    'Pyjama bébé et chaussons, 0-3 mois',
    'Pyjama en coton doux porté trois semaines, mon bébé a grandi trop vite. Lavé et repassé, vendu avec les chaussons assortis.',
    2000, 'enfant', '0-3 mois', '0-3 mois', 'bebe', 'excellent', 'Sans marque précise', 'Jaune', '{Coton,Bébé}',
-   '{}', false, true, 1500, '{relais,yango}', now() - interval '4 hours')
+   '{https://placehold.co/600x800/F3EDE4/8A7F72/png?text=Pyjama,https://placehold.co/600x800/EDE4D8/8A7F72/png?text=Pyjama+(dos)}', false, true, 1500, '{relais,yango}', now() - interval '4 hours')
 on conflict (id) do nothing;
 
 -- Compteurs de vues de la maquette
@@ -166,7 +167,8 @@ begin
   perform public.confirm_payment(v_order, 9000 + 2500, 'sandbox', 'seed');
   perform set_config('request.jwt.claim.sub', fatou::text, true);
   perform public.advance_order(v_order, 'SHIPPED');
-  perform public.advance_order(v_order, 'DELIVERED');  -- -> BUYER_VALIDATION
+  -- v3 : la remise se confirme avec le code de l'acheteuse (→ DELIVERED → BUYER_VALIDATION)
+  perform public.confirm_handoff(v_order, (select o.handoff_code from public.orders o where o.id = v_order));  -- -> BUYER_VALIDATION
 
   -- Ventes d'Awa : Robe wax achetée par Aïcha (à expédier)
   perform set_config('request.jwt.claim.sub', aicha::text, true);
@@ -189,7 +191,8 @@ begin
   perform public.confirm_payment(v_order, 8000 + 1000, 'sandbox', 'seed');
   perform set_config('request.jwt.claim.sub', sneak::text, true);
   perform public.advance_order(v_order, 'SHIPPED');
-  perform public.advance_order(v_order, 'DELIVERED');
+  -- v3 : la remise se confirme avec le code de l'acheteuse (→ DELIVERED → BUYER_VALIDATION)
+  perform public.confirm_handoff(v_order, (select o.handoff_code from public.orders o where o.id = v_order));
   perform set_config('request.jwt.claim.sub', awa::text, true);
   perform public.advance_order(v_order, 'COMPLETED');
 

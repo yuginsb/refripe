@@ -1,0 +1,69 @@
+name: Backend
+
+# Déploie le backend Supabase (migrations + Edge Functions + secrets) sur le projet hébergé.
+# L'authentification (e-mail, Google, Apple, URL de redirection) se règle dans le dashboard :
+# pas de `supabase config push` ici. Voir docs/BACKEND.md § 7 et § 10.
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/backend.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false   # jamais deux `db push` en parallèle
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SANDBOX_WEBHOOK_SECRET: ${{ secrets.SANDBOX_WEBHOOK_SECRET }}
+      SUPABASE_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Check required secrets
+        run: |
+          missing=""
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD SANDBOX_WEBHOOK_SECRET; do
+            if [ -z "${!name}" ]; then
+              missing="${missing:+$missing, }$name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets: $missing"
+            exit 1
+          fi
+          echo "All required secrets are set."
+
+      - uses: actions/checkout@v4
+
+      # CLI 2.x (ligne v2.stable) : `db push` vise le projet lié. La CLI 3.x vise la base
+      # locale par défaut (--remote requis) : ne pas monter de version sans adapter ce fichier.
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 2.122.1
+
+      - name: Link project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Push migrations
+        run: supabase db push --linked --include-all --password "$SUPABASE_DB_PASSWORD" --yes
+
+      # verify_jwt de chaque fonction : lu dans supabase/config.toml
+      # (payment-webhook = false, payment-init et delete-account = true).
+      - name: Deploy Edge Functions
+        run: supabase functions deploy payment-init payment-webhook delete-account --project-ref "$SUPABASE_PROJECT_REF" --use-api
+
+      - name: Set function secrets
+        run: |
+          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
+            PAYMENT_MODE=sandbox \
+            SANDBOX_WEBHOOK_SECRET="$SANDBOX_WEBHOOK_SECRET" \
+            APP_URL_SCHEME=refripe
