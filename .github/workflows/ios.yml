@@ -1,9 +1,12 @@
 name: iOS build & tests
 
+# Frozen Swift app (ReFripe/): only runs when its own files change.
 on:
   push:
     branches: [main]
+    paths: ['ReFripe/**', 'ReFripeTests/**', 'ReFripeUITests/**', 'project.yml', '.github/workflows/ios.yml']
   pull_request:
+    paths: ['ReFripe/**', 'ReFripeTests/**', 'ReFripeUITests/**', 'project.yml', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 concurrency:

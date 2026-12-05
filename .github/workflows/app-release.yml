@@ -1,0 +1,105 @@
+name: App release
+
+# Builds the iPhone and Android apps in the Expo cloud and sends them to TestFlight and Google Play.
+# Trigger: a tag like app-v0.1.0 (git tag app-v0.1.0 && git push origin app-v0.1.0), or "Run workflow".
+on:
+  push:
+    tags: ['app-v*']
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'all, ios or android'
+        default: all
+
+concurrency:
+  group: app-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  release:
+    name: Build and submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Check secrets
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          for v in EXPO_TOKEN SUPABASE_URL SUPABASE_ANON_KEY APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing"; exit 1; fi
+
+      - run: npm ci
+
+      - name: Link the Expo project
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@latest init --non-interactive --force
+
+      - name: Write keys and build settings (not committed)
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          PLAY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          printf '%s\n' "$ASC_KEY_P8" > asc-api-key.p8
+          if [ -n "$PLAY_JSON" ]; then printf '%s' "$PLAY_JSON" > google-play-service-account.json; fi
+          node -e '
+            const fs = require("fs"); const e = JSON.parse(fs.readFileSync("eas.json", "utf8"));
+            Object.assign(e.build.beta.env, {
+              EXPO_PUBLIC_SUPABASE_URL: process.env.SUPABASE_URL,
+              EXPO_PUBLIC_SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
+            });
+            Object.assign(e.submit.beta.ios, { ascApiKeyId: process.env.ASC_KEY_ID, ascApiKeyIssuerId: process.env.ASC_ISSUER_ID });
+            fs.writeFileSync("eas.json", JSON.stringify(e, null, 2));'
+
+      - name: Build and submit
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_ASC_API_KEY_PATH: ${{ github.workspace }}/app/asc-api-key.p8
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: ${{ vars.APPLE_TEAM_TYPE || 'INDIVIDUAL' }}
+          PLATFORM: ${{ github.event.inputs.platform || 'all' }}
+          HAS_PLAY: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        run: |
+          set -o pipefail
+          if [ "$PLATFORM" = "all" ] || [ "$PLATFORM" = "ios" ]; then
+            npx eas-cli@latest build --platform ios --profile beta --non-interactive --auto-submit-with-profile beta | tee ios.log
+          fi
+          if [ "$PLATFORM" = "all" ] || [ "$PLATFORM" = "android" ]; then
+            if [ "$HAS_PLAY" = "true" ]; then
+              npx eas-cli@latest build --platform android --profile beta --non-interactive --auto-submit-with-profile beta | tee android.log
+            else
+              npx eas-cli@latest build --platform android --profile beta --non-interactive | tee android.log
+              echo "Android : pas de clé Google Play, télécharge le .aab sur expo.dev → Builds et envoie-le à la main (voir la doc)." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          grep -Eho 'https://expo.dev/[^ ]*builds/[^ ]*' ios.log android.log 2>/dev/null | sort -u | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Clean up keys
+        if: always()
+        run: rm -f asc-api-key.p8 google-play-service-account.json

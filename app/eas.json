@@ -1,0 +1,40 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "beta": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "channel": "beta",
+      "ios": {
+        "resourceClass": "default"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://refripe.expo.app"
+      }
+    },
+    "demo": {
+      "extends": "beta",
+      "env": {
+        "EXPO_PUBLIC_DEMO": "1"
+      }
+    }
+  },
+  "submit": {
+    "beta": {
+      "android": {
+        "track": "alpha",
+        "releaseStatus": "completed",
+        "serviceAccountKeyPath": "./google-play-service-account.json"
+      },
+      "ios": {
+        "ascApiKeyPath": "./asc-api-key.p8"
+      }
+    }
+  }
+}
