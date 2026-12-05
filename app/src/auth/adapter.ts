@@ -18,7 +18,7 @@ export interface AuthAdapter {
   sendEmailCode(email: string): Promise<void>;
   verifyEmailCode(email: string, code: string): Promise<void>;
   signInWithGoogle(): Promise<void>;
-  /** iOS only (native sheet). */
+  /** Native sheet on iOS; Apple web sign-in elsewhere. */
   signInWithApple(): Promise<void>;
   appleAvailable(): Promise<boolean>;
   signOut(): Promise<void>;
@@ -28,6 +28,25 @@ export interface AuthAdapter {
 
 /** Where OAuth comes back: the web page itself, or refripe://auth/callback in the apps. */
 export const authRedirect = () => (Platform.OS === 'web' ? `${window.location.origin}/` : Linking.createURL('auth/callback'));
+
+/** Browser OAuth (Google everywhere, Apple on web/Android): full-page redirect on web, auth session in apps. */
+async function oauth(provider: 'google' | 'apple'): Promise<void> {
+  const name = provider === 'google' ? 'Google' : 'Apple';
+  const redirectTo = authRedirect();
+  if (Platform.OS === 'web') {
+    const { error } = await supabase().auth.signInWithOAuth({ provider, options: { redirectTo } });
+    if (error) throw new RepoError(error.message, 'oauth');
+    return; // the page goes to the provider and comes back; detectSessionInUrl finishes the sign-in
+  }
+  const { data, error } = await supabase().auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
+  if (error || !data?.url) throw new RepoError(error?.message ?? `Connexion ${name} impossible.`, 'oauth');
+  const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (res.type !== 'success') return; // cancelled
+  const code = new URL(res.url).searchParams.get('code');
+  if (!code) throw new RepoError(`Connexion ${name} interrompue.`, 'oauth');
+  const { error: e2 } = await supabase().auth.exchangeCodeForSession(code);
+  if (e2) throw new RepoError(e2.message, 'oauth');
+}
 
 function supabaseAdapter(): AuthAdapter {
   const sb = () => supabase();
@@ -40,23 +59,10 @@ function supabaseAdapter(): AuthAdapter {
       const { error } = await sb().auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' });
       if (error) throw new RepoError('Code incorrect ou expiré.', 'otp');
     },
-    async signInWithGoogle() {
-      const redirectTo = authRedirect();
-      if (Platform.OS === 'web') {
-        const { error } = await sb().auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
-        if (error) throw new RepoError(error.message, 'oauth');
-        return; // the page navigates to Google and comes back; detectSessionInUrl finishes the sign-in
-      }
-      const { data, error } = await sb().auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
-      if (error || !data?.url) throw new RepoError(error?.message ?? 'Connexion Google impossible.', 'oauth');
-      const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-      if (res.type !== 'success') return; // cancelled
-      const code = new URL(res.url).searchParams.get('code');
-      if (!code) throw new RepoError('Connexion Google interrompue.', 'oauth');
-      const { error: e2 } = await sb().auth.exchangeCodeForSession(code);
-      if (e2) throw new RepoError(e2.message, 'oauth');
-    },
+    async signInWithGoogle() { await oauth('google'); },
     async signInWithApple() {
+      // Web and Android: Apple's web sign-in through Supabase (Services ID configured in the dashboard).
+      if (Platform.OS !== 'ios') { await oauth('apple'); return; }
       const rawNonce = Crypto.randomUUID();
       const hashed = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
       try {
@@ -73,7 +79,8 @@ function supabaseAdapter(): AuthAdapter {
       }
     },
     async appleAvailable() {
-      return Platform.OS === 'ios' && (await AppleAuthentication.isAvailableAsync());
+      if (Platform.OS !== 'ios') return true;
+      return AppleAuthentication.isAvailableAsync();
     },
     async signOut() { await sb().auth.signOut(); },
     onChange(cb) {
@@ -102,7 +109,7 @@ function demoAdapter(): AuthAdapter {
     },
     async signInWithGoogle() { set(ids.awa); },
     async signInWithApple() { set(ids.awa); },
-    async appleAvailable() { return Platform.OS === 'ios'; },
+    async appleAvailable() { return true; },
     async signOut() { set(null); },
     onChange(cb) {
       listeners.add(cb);

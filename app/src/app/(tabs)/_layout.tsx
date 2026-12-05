@@ -4,12 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
-import { Icon, type IconName } from '@/ui';
+import { Icon, type IconName, useWideWeb } from '@/ui';
 
 /** Accueil · Favoris · Vendre (+) · Messages · Profil — same bar on iOS, Android and web. */
 export default function TabLayout() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const wide = useWideWeb();
   const icon = (on: IconName, off: IconName) =>
     function TabIcon({ focused, color }: { focused: boolean; color: unknown }) {
       return <Icon name={focused ? on : off} size={24} color={String(color)} />;
@@ -21,7 +22,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: c.accentText,
         tabBarInactiveTintColor: c.textDim,
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 10 },
-        tabBarStyle: {
+        tabBarStyle: wide ? { display: 'none' } : {
           backgroundColor: c.paper,
           borderTopColor: c.line,
           height: 56 + (Platform.OS === 'web' ? 8 : insets.bottom),

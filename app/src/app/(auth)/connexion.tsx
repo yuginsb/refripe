@@ -3,13 +3,14 @@ import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'rea
 
 import { auth } from '@/auth/adapter';
 import { DEMO } from '@/lib/config';
-import { APPEARANCE_LABEL, type AppearanceMode, useTheme } from '@/theme/ThemeProvider';
+import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
-import { Button, Field, Icon, type IconName, Screen, Text, Wordmark } from '@/ui';
+import { AppearanceButton, Button, Field, Icon, type IconName, Screen, Text, Wordmark, useWideWeb } from '@/ui';
 
 /** Sign-in: e-mail code, Google, Apple (iOS). Also offers the appearance choice. */
 export default function Connexion() {
   const { c } = useTheme();
+  const wide = useWideWeb();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -27,9 +28,11 @@ export default function Connexion() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={styles.topBar}>
-        <AppearanceButton />
-      </View>
+      {wide ? null : (
+        <View style={styles.topBar}>
+          <AppearanceButton testID="login.appearance" />
+        </View>
+      )}
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.hero}>
           <Wordmark size={36} />
@@ -71,10 +74,10 @@ export default function Connexion() {
         </View>
 
         <View style={{ gap: space.sm }}>
-          <OAuthButton testID="login.google" label="Continuer avec Google" logo="G" busy={busy === 'google'}
+          <OAuthButton testID="login.google" label="Continuer avec Google" logo="logo-google" busy={busy === 'google'}
             onPress={() => run('google', () => auth.signInWithGoogle())} />
           {apple ? (
-            <OAuthButton testID="login.apple" label="Continuer avec Apple" logo="" busy={busy === 'apple'}
+            <OAuthButton testID="login.apple" label="Continuer avec Apple" logo="logo-apple" busy={busy === 'apple'}
               onPress={() => run('apple', () => auth.signInWithApple())} />
           ) : null}
         </View>
@@ -84,31 +87,12 @@ export default function Connexion() {
   );
 }
 
-const NEXT: Record<AppearanceMode, AppearanceMode> = { system: 'light', light: 'dark', dark: 'system' };
-const MODE_ICON: Record<AppearanceMode, IconName> = { system: 'phone-portrait-outline', light: 'sunny-outline', dark: 'moon-outline' };
-
-/** Top-bar button: Système → Clair → Sombre, the icon shows the current choice. */
-function AppearanceButton() {
-  const { c, mode, setMode } = useTheme();
-  return (
-    <Pressable
-      testID="login.appearance"
-      accessibilityRole="button"
-      accessibilityLabel={`Apparence : ${APPEARANCE_LABEL[mode]}`}
-      onPress={() => setMode(NEXT[mode])}
-      style={({ pressed }) => [styles.modeBtn, { backgroundColor: c.paperDim, opacity: pressed ? 0.7 : 1 }]}>
-      <Icon name={MODE_ICON[mode]} size={18} />
-      <Text variant="footnote">{APPEARANCE_LABEL[mode]}</Text>
-    </Pressable>
-  );
-}
-
-function OAuthButton({ label, logo, onPress, busy, testID }: { label: string; logo: string; onPress: () => void; busy: boolean; testID: string }) {
+function OAuthButton({ label, logo, onPress, busy, testID }: { label: string; logo: IconName; onPress: () => void; busy: boolean; testID: string }) {
   const { c } = useTheme();
   return (
     <Pressable testID={testID} accessibilityRole="button" onPress={busy ? undefined : onPress}
       style={({ pressed }) => [styles.oauth, { borderColor: c.lineStrong, backgroundColor: c.card, opacity: busy ? 0.5 : pressed ? 0.8 : 1 }]}>
-      <Text variant="headline" style={{ width: 20, textAlign: 'center' }}>{logo}</Text>
+      <Icon name={logo} size={20} />
       <Text variant="button">{label}</Text>
     </Pressable>
   );
@@ -116,7 +100,6 @@ function OAuthButton({ label, logo, onPress, busy, testID }: { label: string; lo
 
 const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingTop: space.sm },
-  modeBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill },
   hero: { alignItems: 'center', gap: 8, paddingTop: 32, paddingBottom: 36 },
   or: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: space.xl },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },

@@ -10,13 +10,15 @@ import { space } from '@/theme/tokens';
  * (fixed action bar that never hides under the tab bar). Content is capped at 640 px wide on web.
  */
 export function Screen({
-  children, scroll = true, edges = ['top'], bottom, onRefresh, refreshing = false, padded = true, style,
+  children, scroll = true, edges = ['top'], bottom, onRefresh, refreshing = false, padded = true, style, wide = false,
 }: {
   children: ReactNode; scroll?: boolean; edges?: Edge[]; bottom?: ReactNode;
   onRefresh?: () => void; refreshing?: boolean; padded?: boolean; style?: ViewStyle;
+  /** Catalogue pages: up to 1080 px wide on large screens (forms stay at 640). */
+  wide?: boolean;
 }) {
   const { c } = useTheme();
-  const inner = [padded && { paddingHorizontal: space.gutter }, styles.max, style];
+  const inner = [padded && { paddingHorizontal: space.gutter }, styles.max, wide && { maxWidth: 1080 }, style];
   return (
     <SafeAreaView edges={edges} style={[styles.root, { backgroundColor: c.paper }]}>
       {scroll ? (

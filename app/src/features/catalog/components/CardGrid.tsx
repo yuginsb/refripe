@@ -4,6 +4,8 @@ import { useRouter } from 'expo-router';
 import type { Listing } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 
+import { useWideWeb } from '@/ui';
+
 import { useFavorites } from '../favorites';
 import { ListingCard } from './ListingCard';
 
@@ -12,10 +14,11 @@ export function CardGrid({ listings }: { listings: Listing[] }) {
   const router = useRouter();
   const { userId, status } = useSession();
   const fav = useFavorites();
+  const cols = useWideWeb() ? 3 : 2;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6, rowGap: 16 }}>
       {listings.map((l) => (
-        <View key={l.id} style={{ width: '50%', paddingHorizontal: 6 }}>
+        <View key={l.id} style={{ width: `${100 / cols}%`, paddingHorizontal: 6 }}>
           <ListingCard
             listing={l}
             me={userId}

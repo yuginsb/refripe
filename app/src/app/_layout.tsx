@@ -11,7 +11,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useSession } from '@/auth/AuthProvider';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
-import { ToastProvider } from '@/ui';
+import { ToastProvider, TopNav, useWideWeb } from '@/ui';
+import { View } from 'react-native';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -36,6 +37,7 @@ export default function RootLayout() {
 function RootStack() {
   const { c, dark } = useTheme();
   const { status } = useSession();
+  const wide = useWideWeb();
   useEffect(() => { if (status !== 'loading') SplashScreen.hideAsync().catch(() => {}); }, [status]);
   if (status === 'loading') return null;
 
@@ -44,6 +46,8 @@ function RootStack() {
   return (
     <NavThemeProvider value={navTheme}>
       <StatusBar style={dark ? 'light' : 'dark'} />
+      <View style={{ flex: 1, backgroundColor: c.paper }}>
+      {wide && status !== 'needsProfile' ? <TopNav /> : null}
       <Stack
         screenOptions={{
           headerShadowVisible: false,
@@ -85,6 +89,7 @@ function RootStack() {
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" options={{ title: 'Introuvable' }} />
       </Stack>
+      </View>
     </NavThemeProvider>
   );
 }

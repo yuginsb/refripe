@@ -12,13 +12,14 @@ import { activeFilterCount, filterStore, useFilters } from '@/features/catalog/f
 import { useFeed } from '@/features/catalog/useFeed';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
-import { Chip, ErrorState, Icon, Loading, Screen, Text, Wordmark } from '@/ui';
+import { Chip, ErrorState, Icon, Loading, Screen, Text, Wordmark, useWideWeb } from '@/ui';
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 export default function Accueil() {
   const router = useRouter();
   const { c } = useTheme();
+  const wide = useWideWeb();
   const { profile } = useSession();
   const filters = useFilters();
   const feed = useFeed(filters);
@@ -66,10 +67,10 @@ export default function Accueil() {
   ), [feed.total, count]);
 
   return (
-    <Screen scroll={false} padded={false}>
-      <View style={[styles.top, { borderBottomColor: c.line }]}>
+    <Screen wide scroll={false} padded={false}>
+      <View style={[styles.top, { borderBottomColor: c.line }, wide && { maxWidth: 1080 }]}>
         <View style={styles.bar}>
-          <Wordmark size={22} />
+          {wide ? <View /> : <Wordmark size={22} />}
           <Pressable
             testID="home.notifications"
             onPress={() => router.push('/notifications')}

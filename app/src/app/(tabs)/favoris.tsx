@@ -22,7 +22,7 @@ export default function Favoris() {
   const shown = useMemo(() => data ?? [], [data]);
 
   return (
-    <Screen scroll={false} padded={false}>
+    <Screen wide scroll={false} padded={false}>
       <View style={{ paddingHorizontal: space.gutter, paddingTop: space.md, paddingBottom: space.md, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
         <Text variant="title">Favoris</Text>
       </View>
