@@ -5,11 +5,11 @@ import { auth } from '@/auth/adapter';
 import { DEMO } from '@/lib/config';
 import { APPEARANCE_LABEL, type AppearanceMode, useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
-import { Button, Chip, Field, Screen, Text, Wordmark } from '@/ui';
+import { Button, Field, Icon, type IconName, Screen, Text, Wordmark } from '@/ui';
 
 /** Sign-in: e-mail code, Google, Apple (iOS). Also offers the appearance choice. */
 export default function Connexion() {
-  const { c, mode, setMode } = useTheme();
+  const { c } = useTheme();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
@@ -27,6 +27,9 @@ export default function Connexion() {
 
   return (
     <Screen edges={['top', 'bottom']}>
+      <View style={styles.topBar}>
+        <AppearanceButton />
+      </View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.hero}>
           <Wordmark size={36} />
@@ -76,16 +79,27 @@ export default function Connexion() {
           ) : null}
         </View>
 
-        <View style={{ marginTop: space.xxl, gap: space.sm, alignItems: 'center' }}>
-          <Text variant="footnote" tone="dim">Apparence</Text>
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            {(['system', 'light', 'dark'] as AppearanceMode[]).map((m) => (
-              <Chip key={m} label={APPEARANCE_LABEL[m]} selected={mode === m} onPress={() => setMode(m)} testID={`login.appearance.${m}`} />
-            ))}
-          </View>
-        </View>
       </KeyboardAvoidingView>
     </Screen>
+  );
+}
+
+const NEXT: Record<AppearanceMode, AppearanceMode> = { system: 'light', light: 'dark', dark: 'system' };
+const MODE_ICON: Record<AppearanceMode, IconName> = { system: 'phone-portrait-outline', light: 'sunny-outline', dark: 'moon-outline' };
+
+/** Top-bar button: Système → Clair → Sombre, the icon shows the current choice. */
+function AppearanceButton() {
+  const { c, mode, setMode } = useTheme();
+  return (
+    <Pressable
+      testID="login.appearance"
+      accessibilityRole="button"
+      accessibilityLabel={`Apparence : ${APPEARANCE_LABEL[mode]}`}
+      onPress={() => setMode(NEXT[mode])}
+      style={({ pressed }) => [styles.modeBtn, { backgroundColor: c.paperDim, opacity: pressed ? 0.7 : 1 }]}>
+      <Icon name={MODE_ICON[mode]} size={18} />
+      <Text variant="footnote">{APPEARANCE_LABEL[mode]}</Text>
+    </Pressable>
   );
 }
 
@@ -101,7 +115,9 @@ function OAuthButton({ label, logo, onPress, busy, testID }: { label: string; lo
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 8, paddingTop: 56, paddingBottom: 36 },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingTop: space.sm },
+  modeBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill },
+  hero: { alignItems: 'center', gap: 8, paddingTop: 32, paddingBottom: 36 },
   or: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: space.xl },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },
   oauth: { minHeight: 48, borderRadius: radius.lg, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
