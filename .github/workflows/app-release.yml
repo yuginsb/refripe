@@ -1,6 +1,9 @@
 name: App release
 
-# Builds the iPhone and Android apps in the Expo cloud and sends them to TestFlight and Google Play.
+# iPhone: built and signed on a GitHub Mac with the App Store Connect key (no interactive Apple login),
+#         then uploaded to TestFlight.
+# Android: built in the Expo cloud (EAS); sent to Google Play when GOOGLE_PLAY_SERVICE_ACCOUNT_JSON exists,
+#          otherwise the .aab is downloadable on expo.dev → Builds (first upload is manual anyway).
 # Trigger: a tag like app-v0.1.0 (git tag app-v0.1.0 && git push origin app-v0.1.0), or "Run workflow".
 on:
   push:
@@ -15,15 +18,134 @@ concurrency:
   group: app-release
   cancel-in-progress: false
 
-defaults:
-  run:
-    working-directory: app
-
 jobs:
-  release:
-    name: Build and submit
+  ios:
+    name: iPhone → TestFlight
+    if: github.event.inputs.platform == '' || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'ios'
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Check secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          for v in SUPABASE_URL SUPABASE_ANON_KEY APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing"; exit 1; fi
+
+      - run: npm ci
+
+      - name: Build number
+        id: num
+        run: |
+          # Above the Swift app's uploads (101+) on the same bundle id.
+          BUILD=$((GITHUB_RUN_NUMBER + 1000))
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          node -e 'const f="app.json",fs=require("fs"),c=JSON.parse(fs.readFileSync(f));c.expo.ios.buildNumber=process.argv[1];fs.writeFileSync(f,JSON.stringify(c,null,2))' "$BUILD"
+
+      - name: Generate the native iOS project
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Archive
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          # Read by the "Bundle React Native code" build phase (inlined into the JS bundle).
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_WEB_URL: https://refripe.expo.app
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/AuthKey_$KID.p8"
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild archive \
+            -workspace "$WS" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/ReFripe.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KID.p8" \
+            -authenticationKeyID "$KID" \
+            -authenticationKeyIssuerID "$ISS" \
+            DEVELOPMENT_TEAM="$TEAM" \
+            CODE_SIGN_STYLE=Automatic \
+            > "$RUNNER_TEMP/archive.log" 2>&1 || {
+              grep -E "error:|BUILD FAILED|ARCHIVE FAILED" "$RUNNER_TEMP/archive.log" | sort -u | head -40
+              tail -n 60 "$RUNNER_TEMP/archive.log"
+              exit 1
+            }
+          tail -n 5 "$RUNNER_TEMP/archive.log"
+
+      - name: Upload to TestFlight
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/ReFripe.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KID.p8" \
+            -authenticationKeyID "$KID" \
+            -authenticationKeyIssuerID "$ISS" \
+            | tail -n 40
+          echo "iPhone : build ${{ steps.num.outputs.build }} envoyé à TestFlight (traitement Apple 10 à 30 min)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
+
+  android:
+    name: Android → Google Play
+    if: github.event.inputs.platform == '' || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,15 +159,9 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           missing=""
-          for v in EXPO_TOKEN SUPABASE_URL SUPABASE_ANON_KEY APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
-            [ -z "${!v}" ] && missing="$missing $v"
-          done
+          for v in EXPO_TOKEN SUPABASE_URL SUPABASE_ANON_KEY; do [ -z "${!v}" ] && missing="$missing $v"; done
           if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing"; exit 1; fi
 
       - run: npm ci
@@ -55,16 +171,12 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: npx eas-cli@latest init --non-interactive --force
 
-      - name: Write keys and build settings (not committed)
+      - name: Write build settings (not committed)
         env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           PLAY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          printf '%s\n' "$ASC_KEY_P8" > asc-api-key.p8
           if [ -n "$PLAY_JSON" ]; then printf '%s' "$PLAY_JSON" > google-play-service-account.json; fi
           node -e '
             const fs = require("fs"); const e = JSON.parse(fs.readFileSync("eas.json", "utf8"));
@@ -72,34 +184,22 @@ jobs:
               EXPO_PUBLIC_SUPABASE_URL: process.env.SUPABASE_URL,
               EXPO_PUBLIC_SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
             });
-            Object.assign(e.submit.beta.ios, { ascApiKeyId: process.env.ASC_KEY_ID, ascApiKeyIssuerId: process.env.ASC_ISSUER_ID });
             fs.writeFileSync("eas.json", JSON.stringify(e, null, 2));'
 
-      - name: Build and submit
+      - name: Build (and submit)
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EXPO_ASC_API_KEY_PATH: ${{ github.workspace }}/app/asc-api-key.p8
-          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          EXPO_APPLE_TEAM_TYPE: ${{ vars.APPLE_TEAM_TYPE || 'INDIVIDUAL' }}
-          PLATFORM: ${{ github.event.inputs.platform || 'all' }}
           HAS_PLAY: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
         run: |
           set -o pipefail
-          if [ "$PLATFORM" = "all" ] || [ "$PLATFORM" = "ios" ]; then
-            npx eas-cli@latest build --platform ios --profile beta --non-interactive --auto-submit-with-profile beta | tee ios.log
+          if [ "$HAS_PLAY" = "true" ]; then
+            npx eas-cli@latest build --platform android --profile beta --non-interactive --auto-submit-with-profile beta | tee android.log
+          else
+            npx eas-cli@latest build --platform android --profile beta --non-interactive | tee android.log
+            echo "Android : pas de clé Google Play. Télécharge le fichier .aab sur expo.dev → projet refripe → Builds, et envoie-le à la main dans Play Console (test fermé)." >> "$GITHUB_STEP_SUMMARY"
           fi
-          if [ "$PLATFORM" = "all" ] || [ "$PLATFORM" = "android" ]; then
-            if [ "$HAS_PLAY" = "true" ]; then
-              npx eas-cli@latest build --platform android --profile beta --non-interactive --auto-submit-with-profile beta | tee android.log
-            else
-              npx eas-cli@latest build --platform android --profile beta --non-interactive | tee android.log
-              echo "Android : pas de clé Google Play, télécharge le .aab sur expo.dev → Builds et envoie-le à la main (voir la doc)." >> "$GITHUB_STEP_SUMMARY"
-            fi
-          fi
-          grep -Eho 'https://expo.dev/[^ ]*builds/[^ ]*' ios.log android.log 2>/dev/null | sort -u | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          grep -Eho 'https://expo.dev/[^ ]*builds/[^ ]*' android.log | sort -u | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Clean up keys
         if: always()
-        run: rm -f asc-api-key.p8 google-play-service-account.json
+        run: rm -f google-play-service-account.json

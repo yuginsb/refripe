@@ -7,10 +7,6 @@
     "beta": {
       "distribution": "store",
       "autoIncrement": true,
-      "channel": "beta",
-      "ios": {
-        "resourceClass": "default"
-      },
       "android": {
         "buildType": "app-bundle"
       },
@@ -31,9 +27,6 @@
         "track": "alpha",
         "releaseStatus": "completed",
         "serviceAccountKeyPath": "./google-play-service-account.json"
-      },
-      "ios": {
-        "ascApiKeyPath": "./asc-api-key.p8"
       }
     }
   }
