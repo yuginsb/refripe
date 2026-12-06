@@ -33,7 +33,7 @@ export function ProfileScreen() {
     profile.reviewCount > 0 ? `★ ${rating1(profile.rating)} (${profile.reviewCount} avis)` : 'Pas encore d\'avis',
     `${profile.salesCount} vente${profile.salesCount > 1 ? 's' : ''}`,
     responseTime(profile.responseTimeMinutes) ? `répond en ${responseTime(profile.responseTimeMinutes)}` : null,
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(', ');
 
   const share = async () => {
     try {
@@ -64,7 +64,7 @@ export function ProfileScreen() {
                 <View accessible accessibilityLabel="Profil vérifié"><Icon name="checkmark-circle" size={18} color={c.brandBlue} /></View>
               ) : null}
             </View>
-            <Text variant="callout" tone="dim">{profile.district} · {memberSince(profile.memberSince)}</Text>
+            <Text variant="callout" tone="dim">{profile.district}, {memberSince(profile.memberSince)}</Text>
           </View>
         </View>
         <Text variant="callout" testID="profile.summary">{stats}</Text>
@@ -75,7 +75,7 @@ export function ProfileScreen() {
 
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text variant="headline" style={{ flex: 1 }}>Mon dressing{active.length ? ` · ${active.length}` : ''}</Text>
+            <Text variant="headline" style={{ flex: 1 }}>Mon dressing{active.length ? ` (${active.length})` : ''}</Text>
             {listings?.length ? (
               <Pressable accessibilityRole="button" onPress={() => router.push('/mes-annonces')} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center' }} testID="profile.dressing">
                 <Text variant="callout" tone="blue">Tout voir</Text>

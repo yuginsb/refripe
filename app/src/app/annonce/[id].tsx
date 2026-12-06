@@ -128,7 +128,7 @@ export default function Annonce() {
               </View>
               <Text variant="title3">{l.title}</Text>
               <Text variant="callout" tone="dim">
-                {[l.sizeLabel, conditionLabel(l.condition), l.brand].filter(Boolean).join(' · ')}
+                {[l.sizeLabel, conditionLabel(l.condition), l.brand].filter(Boolean).join(', ')}
               </Text>
               {l.defectLevel !== 'none' ? (
                 <View testID="product.defect" style={styles.defect}>
@@ -148,7 +148,7 @@ export default function Annonce() {
             <View style={styles.line}>
               <Icon name="location-outline" size={18} color={c.textDim} />
               <Text variant="callout" style={{ flex: 1 }}>
-                {l.district} · {deliveryText(l)}
+                {l.district}, {deliveryText(l)}
               </Text>
             </View>
 
@@ -206,7 +206,7 @@ function SellerCard({ seller, onPress }: { seller: Profile; onPress: () => void 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Icon name="star" size={13} color={c.star} />
           <Text variant="footnote" tone="dim">
-            {seller.reviewCount ? `${ratingText(seller.rating)} · ${seller.reviewCount} avis` : 'Pas encore d’avis'}
+            {seller.reviewCount ? `${ratingText(seller.rating)}, ${seller.reviewCount} avis` : 'Pas encore d’avis'}
           </Text>
         </View>
       </View>

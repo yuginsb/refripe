@@ -29,7 +29,7 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
           <Photo photo={listing.photos[0]} id={listing.id} style={styles.photo} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="headline" numberOfLines={2}>{listing.title}</Text>
-            <Text variant="footnote" tone="dim">{listing.sizeLabel} · {listing.district}</Text>
+            <Text variant="footnote" tone="dim">{listing.sizeLabel}, {listing.district}</Text>
             <Text variant="price">{fcfa(listing.price)}</Text>
           </View>
         </View>

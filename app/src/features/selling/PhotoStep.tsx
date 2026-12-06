@@ -4,27 +4,29 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { LocalPhoto } from '@/api/types';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
-import { Button, Icon, Text } from '@/ui';
+import { Button, Field, Icon, Text } from '@/ui';
 
 import { GUIDED_SLOTS, slotLabel, type PhotoSlot } from './draftStore';
 import { CAN_USE_CAMERA } from './photos';
 
 export function PhotoStep({
-  photos, slots, min, max, busy, onAdd, onRemove, onFirst,
+  photos, slots, min, max, busy, onAdd, onRemove, onFirst, defectComment, onDefectComment,
 }: {
   photos: LocalPhoto[]; slots: PhotoSlot[]; min: number; max: number; busy: boolean;
+  defectComment: string; onDefectComment: (t: string) => void;
   onAdd: (source: 'library' | 'camera' | 'ask', slot: PhotoSlot | null) => void;
   onRemove: (i: number) => void; onFirst: (i: number) => void;
 }) {
   const { c } = useTheme();
-  const missing = GUIDED_SLOTS.filter((g) => !slots.includes(g.slot));
+  // The defect is a text field (below), not a photo tile; a defect photo stays possible via « + ».
+  const missing = GUIDED_SLOTS.filter((g) => g.slot !== 'defaut' && !slots.includes(g.slot));
   const full = photos.length >= max;
   return (
     <View style={{ gap: 14 }}>
       <View style={{ gap: 4 }}>
         <Text variant="title">Tes photos</Text>
         <Text variant="callout" tone="dim">
-          {photos.length < min ? `${min} photos minimum · ` : `${photos.length}/${max} · `}Lumière du jour, fond uni
+          {photos.length < min ? `${min} photos minimum. ` : `${photos.length}/${max} photos. `}Lumière du jour, fond uni
         </Text>
       </View>
 
@@ -64,8 +66,8 @@ export function PhotoStep({
             <Pressable testID="sell.slot.autre" accessibilityRole="button" accessibilityLabel="Ajouter une autre photo"
               onPress={() => onAdd('ask', 'autre')} disabled={busy}
               style={({ pressed }) => [styles.tile, styles.empty, { borderColor: c.lineStrong, opacity: pressed ? 0.7 : 1 }]}>
-              <Icon name="add" size={24} color={c.textDim} />
-              <Text variant="footnote" tone="dim">Autre</Text>
+              <Icon name="add" size={28} color={c.textDim} />
+              <Text variant="footnote" tone="dim">Ajouter</Text>
             </Pressable>
             <View style={styles.first} />
           </View>
@@ -82,6 +84,9 @@ export function PhotoStep({
           ) : null}
         </View>
       ) : null}
+
+      <Field testID="sell.photoDefect" label="Défaut" placeholder="Un défaut ? Décris-le ici (facultatif)"
+        value={defectComment} onChangeText={onDefectComment} maxLength={500} multiline />
     </View>
   );
 }

@@ -198,7 +198,7 @@ export function SellFlow() {
           </Pressable>
         ) : null}
         <Text variant="headline" style={{ flex: 1 }}>Vendre</Text>
-        <Text variant="callout" tone="dim" testID="sell.step">{state.step + 1}/3 · {STEP_NAMES[state.step]}</Text>
+        <Text variant="callout" tone="dim" testID="sell.step">Étape {state.step + 1}/3 : {STEP_NAMES[state.step]}</Text>
       </View>
       <View style={styles.progress}>
         {[0, 1, 2].map((i) => (
@@ -219,7 +219,12 @@ export function SellFlow() {
       <View style={{ paddingTop: space.md }}>
         {state.step === 0 ? (
           <PhotoStep photos={state.draft.photos} slots={state.slots} min={config.minPhotos} max={config.maxPhotos}
-            busy={busy} onAdd={onAdd} onRemove={removePhoto} onFirst={firstPhoto} />
+            busy={busy} onAdd={onAdd} onRemove={removePhoto} onFirst={firstPhoto}
+            defectComment={state.draft.defectComment}
+            onDefectComment={(t) => patchDraft({
+              defectComment: t,
+              defectLevel: t.trim() ? (state.draft.defectLevel === 'none' ? 'minor' : state.draft.defectLevel) : 'none',
+            })} />
         ) : state.step === 1 ? (
           <ItemStep draft={state.draft} hasDefectPhoto={hasDefectPhoto} onChange={patchDraft}
             onTitle={(t) => update((s) => ({ ...s, titleTouched: true, draft: { ...s.draft, title: t } }))}

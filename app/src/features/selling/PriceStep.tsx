@@ -65,7 +65,7 @@ export function PriceStep({
             const fee = config.deliveryFees[d.value];
             return (
               <Chip key={d.value} testID={`sell.delivery.${d.value}`} selected={on}
-                label={`${d.label} · ${fee ? fcfa(fee) : 'gratuit'}`}
+                label={`${d.label} : ${fee ? fcfa(fee) : 'gratuit'}`}
                 onPress={() => onChange({
                   deliveryMethods: on ? draft.deliveryMethods.filter((x) => x !== d.value) : [...draft.deliveryMethods, d.value],
                 })} />
@@ -80,7 +80,7 @@ export function PriceStep({
           <Photo photo={draft.photos[0] ? { url: draft.photos[0].uri } : null} id="draft" style={styles.previewPhoto} />
           <View style={{ padding: 10, gap: 2 }}>
             <Text variant="price">{fcfa(price)}</Text>
-            <Text variant="footnote" tone="dim" numberOfLines={1}>{size}{district ? ` · ${district}` : ''}</Text>
+            <Text variant="footnote" tone="dim" numberOfLines={1}>{size}{district ? `, ${district}` : ''}</Text>
             <Text variant="callout" numberOfLines={2}>{draft.title || 'Titre'}</Text>
           </View>
         </View>

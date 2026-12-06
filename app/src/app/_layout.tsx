@@ -1,5 +1,4 @@
 import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
-import { Newsreader_600SemiBold } from '@expo-google-fonts/newsreader';
 import { Unbounded_900Black } from '@expo-google-fonts/unbounded';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider } from 'expo-router';
@@ -18,7 +17,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [loaded] = useFonts({
-    DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, Newsreader_600SemiBold, Unbounded_900Black,
+    DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, Unbounded_900Black,
   });
   if (!loaded) return null;
   return (

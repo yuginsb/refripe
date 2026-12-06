@@ -95,7 +95,7 @@ function ListingStatCard({ s, editing, onEdit, onCancel, onSaved }: {
           <Text variant="headline" numberOfLines={1}>{s.title}</Text>
           <Text variant="price">{fcfa(s.price)}</Text>
           <Text variant="footnote" tone="dim">
-            {s.status !== 'active' ? `${STATUS[s.status] ?? ''} · ` : ''}{s.daysOnline} j en ligne
+            {s.status !== 'active' ? `${STATUS[s.status] ?? ''}, ` : ''}{s.daysOnline} j en ligne
           </Text>
           <View style={styles.counters}>
             {counters.map((k) => (

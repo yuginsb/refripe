@@ -17,6 +17,18 @@ export function useWideWeb(): boolean {
   return Platform.OS === 'web' && width >= 768;
 }
 
+/**
+ * Jump to a tab from anywhere. From a screen stacked above the tabs (annonce, membre, commande…),
+ * a plain navigate() only pops back to the last tab — so close the stacked screens first.
+ */
+function useGoTab() {
+  const router = useRouter();
+  return (href: Href) => {
+    if (router.canDismiss()) router.dismissAll();
+    router.navigate(href);
+  };
+}
+
 const LINKS: { href: Href; match: (p: string) => boolean; label: string; on: IconName; off: IconName }[] = [
   { href: '/', match: (p) => p === '/' || p.startsWith('/annonce') || p.startsWith('/membre') || p === '/filtres', label: 'Accueil', on: 'home', off: 'home-outline' },
   { href: '/favoris', match: (p) => p.startsWith('/favoris'), label: 'Favoris', on: 'heart', off: 'heart-outline' },
@@ -27,6 +39,7 @@ const LINKS: { href: Href; match: (p: string) => boolean; label: string; on: Ico
 export function TopNav() {
   const { c } = useTheme();
   const router = useRouter();
+  const goTab = useGoTab();
   const pathname = usePathname();
   const { status } = useSession();
   const signedIn = status === 'ready';
@@ -34,7 +47,7 @@ export function TopNav() {
   return (
     <View accessibilityRole="header" style={[styles.bar, { backgroundColor: c.paper, borderBottomColor: c.line }]}>
       <View style={styles.inner}>
-        <Pressable accessibilityRole="link" accessibilityLabel="Accueil ReFripe" onPress={() => router.navigate('/')}>
+        <Pressable accessibilityRole="link" accessibilityLabel="Accueil ReFripe" onPress={() => goTab('/')}>
           <Wordmark size={22} />
         </Pressable>
 
@@ -48,7 +61,7 @@ export function TopNav() {
                   testID={`nav.${l.label.toLowerCase()}`}
                   accessibilityRole="link"
                   accessibilityState={{ selected: active }}
-                  onPress={() => router.navigate(l.href)}
+                  onPress={() => goTab(l.href)}
                   style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [
                     styles.link,
                     { backgroundColor: active ? c.accentTint : hovered ? c.paperDim : 'transparent' },
@@ -66,7 +79,7 @@ export function TopNav() {
         <View style={styles.right}>
           <AppearanceButton compact testID="nav.appearance" />
           {signedIn ? (
-            <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => router.navigate('/vendre')} />
+            <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => goTab('/vendre')} />
           ) : pathname === '/connexion' ? null : (
             <Button title="Se connecter" small onPress={() => router.navigate('/connexion')} />
           )}

@@ -94,10 +94,10 @@ export function OrderScreen() {
   };
 
   let banner = null;
-  if (order.status === 'DISPUTED') banner = <Banner tone="danger" icon="alert-circle-outline" text="Litige en cours · versement suspendu" />;
+  if (order.status === 'DISPUTED') banner = <Banner tone="danger" icon="alert-circle-outline" text="Litige en cours : versement suspendu" />;
   else if (buyer && ESCROW_STATUSES.includes(order.status)) {
     banner = <Banner testID="order.banner" icon="shield-checkmark-outline" text={order.escrowReleaseAt
-      ? `Paiement protégé · versé à ${sellerName} dans ${countdown(order.escrowReleaseAt, now).replace(/ /g, '\u00a0')}`
+      ? `Paiement protégé, versé à ${sellerName} dans ${countdown(order.escrowReleaseAt, now).replace(/ /g, '\u00a0')}`
       : `Paiement protégé jusqu'à la réception`} />;
   } else if (!buyer && order.status !== 'CANCELLED' && order.status !== 'PAYMENT_PENDING' && order.status !== 'REFUNDED') {
     banner = <Banner testID="order.banner" icon="cash-outline" text={`${order.status === 'COMPLETED' ? 'Tu as reçu' : 'Tu reçois'} ${fcfa(order.sellerNet)} (commission ${percent(order.commissionRate)})`} />;
@@ -157,7 +157,7 @@ export function OrderScreen() {
                 {order.dispute.photos.map((p, i) => <Photo key={i} photo={p} id={`${order.id}${i}`} style={styles.disputePhoto} />)}
               </View>
             ) : null}
-            <Text variant="footnote" tone="dim">{`Ouvert le ${dateTime(order.dispute.openedAt)} · l'équipe ReFripe vous recontacte.`}</Text>
+            <Text variant="footnote" tone="dim">{`Ouvert le ${dateTime(order.dispute.openedAt)}, l'équipe ReFripe vous recontacte.`}</Text>
           </Card>
         ) : null}
         {buyer && order.status === 'COMPLETED' && !reviewed ? (
@@ -179,7 +179,7 @@ export function OrderScreen() {
             <>
               <Line label="Article" value={fcfa(order.itemPrice)} />
               <Line label="Remise" value={order.deliveryFee === 0 ? 'Gratuit' : fcfa(order.deliveryFee)} />
-              <Line label={`Total · ${paymentLabel(order.payment)}`} value={fcfa(orderTotal(order))} strong />
+              <Line label={`Total (${paymentLabel(order.payment)})`} value={fcfa(orderTotal(order))} strong />
             </>
           ) : (
             <>

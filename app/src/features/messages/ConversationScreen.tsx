@@ -178,7 +178,7 @@ export function ConversationScreen() {
       <View style={[styles.offer, { borderColor: fg, backgroundColor: c.card, alignSelf: alignRight === null ? 'center' : alignRight ? 'flex-end' : 'flex-start' }]} testID={`offer.bubble.${index}`}>
         <View style={[styles.offerHead, { backgroundColor: tint }]}>
           <Icon name={r.action === 'accept' ? 'checkmark-circle' : r.action === 'refuse' ? 'close-circle' : 'pricetag'} size={16} color={fg} />
-          <Text variant="subheadline" style={{ color: fg, fontFamily: fonts.semibold }}>{title} · {fcfa(r.amount)}</Text>
+          <Text variant="subheadline" style={{ color: fg, fontFamily: fonts.semibold }}>{title} : {fcfa(r.amount)}</Text>
         </View>
         {sellerActs ? (
           <View style={styles.offerBody}>

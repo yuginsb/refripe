@@ -100,7 +100,7 @@ export function OfferScreen() {
       {!counter ? (
         <View style={styles.chips}>
           {quickAmounts(listing.price).filter((q) => q.amount > floor).map((q) => (
-            <Chip key={q.label} label={`${q.label} · ${fcfa(q.amount, false)}`} selected={amount === q.amount} onPress={() => { setText(String(q.amount)); setFormError(null); }} />
+            <Chip key={q.label} label={`${q.label} : ${fcfa(q.amount, false)}`} selected={amount === q.amount} onPress={() => { setText(String(q.amount)); setFormError(null); }} />
           ))}
         </View>
       ) : null}

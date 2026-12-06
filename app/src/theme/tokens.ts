@@ -74,14 +74,13 @@ export const fonts = {
   medium: 'DMSans_500Medium',
   semibold: 'DMSans_600SemiBold',
   bold: 'DMSans_700Bold',
-  serif: 'Newsreader_600SemiBold',
   brand: 'Unbounded_900Black',
 } as const;
 
-/** Compact Vinted-like scale (Hinge-like faces: DM Sans + Newsreader). */
+/** Compact Vinted-like scale: one family (DM Sans) everywhere; Unbounded only for the logo. */
 export const type = {
-  largeTitle: { fontFamily: fonts.serif, fontSize: 30, lineHeight: 36 },
-  title: { fontFamily: fonts.serif, fontSize: 24, lineHeight: 30 },
+  largeTitle: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  title: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
   title3: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24 },
   headline: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20 },
   body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },

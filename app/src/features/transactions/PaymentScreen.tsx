@@ -164,7 +164,7 @@ export function PaymentScreen() {
     <Screen edges={['bottom']} bottom={
       <View style={{ gap: 8 }}>
         {submitError ? <Text variant="footnote" tone="danger" center>{submitError}</Text> : null}
-        <Button title={`Payer avec ${provider} · ${fcfa(total)}`} onPress={submit} loading={busy} testID="pay.submit" />
+        <Button title={`Payer ${fcfa(total)} avec ${provider}`} onPress={submit} loading={busy} testID="pay.submit" />
       </View>
     }>
       <View style={[styles.article, { borderBottomColor: c.line }]}>

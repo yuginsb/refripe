@@ -69,7 +69,7 @@ export function CodeCard({ code }: { code: string }) {
   const { c } = useTheme();
   return (
     <View testID="order.code" style={[styles.codeCard, { backgroundColor: c.blueTint, borderColor: c.brandBlue }]}>
-      <Text variant="subheadline" tone="blue" style={{ fontFamily: fonts.semibold }}>Code de retrait · à donner sur place</Text>
+      <Text variant="subheadline" tone="blue" style={{ fontFamily: fonts.semibold }}>Code de retrait, à donner sur place</Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {code.split('').map((d, i) => (
           <View key={i} style={[styles.digit, { backgroundColor: c.card }]}>

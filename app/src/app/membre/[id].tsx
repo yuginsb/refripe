@@ -51,7 +51,7 @@ export default function Membre() {
     p.reviewCount ? `★ ${ratingText(p.rating)} (${p.reviewCount} avis)` : null,
     `${p.salesCount} vente${p.salesCount > 1 ? 's' : ''}`,
     p.responseTimeMinutes != null ? `réponse ~${p.responseTimeMinutes < 60 ? `${p.responseTimeMinutes} min` : `${Math.round(p.responseTimeMinutes / 60)} h`}` : null,
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(', ');
 
   return (
     <Screen onRefresh={reload} refreshing={loading} edges={[]}>
@@ -74,7 +74,7 @@ export default function Membre() {
               <Text variant="title3" numberOfLines={1}>{p.username}</Text>
               {p.verified ? <Icon name="checkmark-circle" size={18} color={c.brandBlue} /> : null}
             </View>
-            <Text variant="callout" tone="dim">{[p.district, memberSince(p.memberSince)].filter(Boolean).join(' · ')}</Text>
+            <Text variant="callout" tone="dim">{[p.district, memberSince(p.memberSince)].filter(Boolean).join(', ')}</Text>
             <Text variant="footnote" tone="dim">{stats}</Text>
           </View>
         </View>

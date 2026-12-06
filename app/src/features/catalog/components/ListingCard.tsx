@@ -72,7 +72,7 @@ export function ListingCard({
           <Text variant="price">{fcfa(listing.price)}</Text>
           {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
         </View>
-        <Text variant="footnote" tone="dim" numberOfLines={1}>{shortSize(listing)} · {listing.district}</Text>
+        <Text variant="footnote" tone="dim" numberOfLines={1}>{shortSize(listing)}, {listing.district}</Text>
         <Text variant="subheadline" numberOfLines={1} style={{ color: c.text }}>{listing.title}</Text>
       </View>
     </Pressable>

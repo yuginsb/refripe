@@ -47,7 +47,7 @@ export async function loadInbox(now: Date = new Date()): Promise<Inbox> {
   const todo: TodoItem[] = [];
   for (const o of bought) {
     if ((o.status === 'DELIVERED' || o.status === 'BUYER_VALIDATION')) {
-      todo.push({ key: `o${o.id}`, icon: 'checkmark-circle-outline', label: 'Réception à confirmer', detail: o.escrowReleaseAt ? `${o.listingTitle} · ${countdown(o.escrowReleaseAt, now)}` : o.listingTitle, at: o.escrowReleaseAt ?? o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
+      todo.push({ key: `o${o.id}`, icon: 'checkmark-circle-outline', label: 'Réception à confirmer', detail: o.escrowReleaseAt ? `${o.listingTitle}, ${countdown(o.escrowReleaseAt, now)}` : o.listingTitle, at: o.escrowReleaseAt ?? o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
     } else if (o.status === 'SHIPPED') {
       todo.push({ key: `o${o.id}`, icon: 'key-outline', label: 'Code de retrait', detail: o.listingTitle, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
     } else if (o.status === 'PAYMENT_PENDING') {
@@ -56,16 +56,16 @@ export async function loadInbox(now: Date = new Date()): Promise<Inbox> {
   }
   for (const o of sold) {
     if (o.status === 'AWAITING_SHIPMENT') {
-      todo.push({ key: `o${o.id}`, icon: 'cube-outline', label: 'À expédier', detail: `${o.listingTitle} · ${o.buyerName}`, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
+      todo.push({ key: `o${o.id}`, icon: 'cube-outline', label: 'À expédier', detail: `${o.listingTitle}, ${o.buyerName}`, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
     } else if (o.status === 'SHIPPED') {
-      todo.push({ key: `o${o.id}`, icon: 'keypad-outline', label: 'Remise : saisir le code', detail: `${o.listingTitle} · ${o.buyerName}`, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
+      todo.push({ key: `o${o.id}`, icon: 'keypad-outline', label: 'Remise : saisir le code', detail: `${o.listingTitle}, ${o.buyerName}`, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
     }
   }
   for (const t of asSeller) {
     const l = listings[t.listingId];
     if (!l || !awaitingSeller(t)) continue;
     const who = profiles[t.buyerId]?.firstName || profiles[t.buyerId]?.username || '';
-    todo.push({ key: `t${t.id}`, icon: 'pricetag-outline', label: `Offre : ${fcfa(lastRound(t)!.amount)}`, detail: who ? `${l.title} · ${who}` : l.title, at: t.updatedAt, photo: l.photos[0] ?? null, photoId: l.id, target: { kind: 'chat', userId: t.buyerId, listingId: l.id } });
+    todo.push({ key: `t${t.id}`, icon: 'pricetag-outline', label: `Offre : ${fcfa(lastRound(t)!.amount)}`, detail: who ? `${l.title}, ${who}` : l.title, at: t.updatedAt, photo: l.photos[0] ?? null, photoId: l.id, target: { kind: 'chat', userId: t.buyerId, listingId: l.id } });
   }
   for (const t of asBuyer) {
     const l = listings[t.listingId];
@@ -73,7 +73,7 @@ export async function loadInbox(now: Date = new Date()): Promise<Inbox> {
     if (awaitingBuyer(t)) {
       todo.push({ key: `t${t.id}`, icon: 'swap-horizontal-outline', label: `Contre-offre : ${fcfa(lastRound(t)!.amount)}`, detail: l.title, at: t.updatedAt, photo: l.photos[0] ?? null, photoId: l.id, target: { kind: 'chat', userId: t.sellerId, listingId: l.id } });
     } else if (t.status === 'accepted' && l.status === 'active' && l.reservedFor && l.reservedUntil && new Date(l.reservedUntil) > now) {
-      todo.push({ key: `t${t.id}`, icon: 'bag-check-outline', label: `Offre acceptée : ${fcfa(lastRound(t)!.amount)}`, detail: `${l.title} · ${countdown(l.reservedUntil, now)}`, at: t.updatedAt, photo: l.photos[0] ?? null, photoId: l.id, target: { kind: 'pay', listingId: l.id } });
+      todo.push({ key: `t${t.id}`, icon: 'bag-check-outline', label: `Offre acceptée : ${fcfa(lastRound(t)!.amount)}`, detail: `${l.title}, ${countdown(l.reservedUntil, now)}`, at: t.updatedAt, photo: l.photos[0] ?? null, photoId: l.id, target: { kind: 'pay', listingId: l.id } });
     }
   }
   todo.sort((a, b) => b.at.localeCompare(a.at));
