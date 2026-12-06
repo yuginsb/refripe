@@ -60,7 +60,7 @@ export function createDB(now: () => Date = () => new Date()): DemoDB {
   const months = (m: number) => new Date(t - m * 30.44 * 86400_000).toISOString();
   const person = (id: UUID, username: string, firstName: string, city: string, district: string,
     verified: boolean, rating: number, salesCount: number, m: number, response: number | null, reviewCount: number): Profile =>
-    ({ id, username, firstName, city, district, avatarUrl: null, verified, rating, reviewCount, salesCount, responseTimeMinutes: response, memberSince: months(m) });
+    ({ id, username, firstName, country: city === 'Dakar' ? 'SN' : 'CI', city, district, avatarUrl: null, verified, rating, reviewCount, salesCount, responseTimeMinutes: response, memberSince: months(m) });
   const people = [
     person(ids.awa, 'Awa_Style225', 'Awa', 'Abidjan', 'Cocody', true, 4.8, 127, 8, 10, 10),
     person(ids.karim, 'Karim_Fripe', 'Karim', 'Abidjan', 'Plateau', false, 4.4, 31, 2, 45, 9),

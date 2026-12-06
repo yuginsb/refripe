@@ -53,10 +53,13 @@ export interface Listing {
   reservedFor: UUID | null;
 }
 
+export type CountryCode = 'CI' | 'SN';
+
 export interface Profile {
   id: UUID;
   username: string;
   firstName: string;
+  country: CountryCode;
   city: string;
   district: string;
   avatarUrl: string | null;
@@ -255,6 +258,7 @@ export interface ListingDraft {
 export interface SignupInput {
   firstName: string;
   username: string;
+  country: CountryCode;
   city: 'Abidjan' | 'Dakar';
   district: string;
   isAdultConfirmed: boolean;

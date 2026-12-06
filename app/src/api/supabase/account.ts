@@ -1,7 +1,7 @@
 import { RepoError, type AccountRepo } from '../repository';
 import type { Preferences, Profile } from '../types';
 import { supabase } from '@/lib/supabase';
-import { PROFILE_COLUMNS, mapProfile, rpc, throwIf, uid } from './shared';
+import { BUCKETS, PROFILE_COLUMNS, mapProfile, rpc, throwIf, uid, uploadImage } from './shared';
 
 export function supabaseAccount(): AccountRepo {
   return {
@@ -19,7 +19,7 @@ export function supabaseAccount(): AccountRepo {
     async completeSignup(input) {
       const data = await rpc<Record<string, unknown>>('complete_signup', {
         p_username: input.username, p_first_name: input.firstName, p_city: input.city,
-        p_district: input.district, p_is_adult: input.isAdultConfirmed,
+        p_district: input.district, p_is_adult: input.isAdultConfirmed, p_country: input.country,
       }).catch((e: Error) => {
         if (/username|duplicate|unique/i.test(e.message)) throw new RepoError('Ce pseudo est déjà pris.', 'username_taken');
         throw e;
@@ -32,6 +32,7 @@ export function supabaseAccount(): AccountRepo {
       if (patch.username !== undefined) row.username = patch.username;
       if (patch.firstName !== undefined) row.first_name = patch.firstName;
       if (patch.city !== undefined) row.city = patch.city;
+      if (patch.country !== undefined) row.country = patch.country;
       if (patch.district !== undefined) row.district = patch.district;
       const { data, error } = await supabase().from('profiles').update(row).eq('id', me).select(PROFILE_COLUMNS).single();
       throwIf(error);
@@ -53,6 +54,27 @@ export function supabaseAccount(): AccountRepo {
         user_id: me, categories: p.categories, sizes: p.sizes, onboarding_completed: p.onboardingCompleted,
       });
       throwIf(error);
+    },
+    async suggestUsernames(firstName, lastName, country) {
+      return (await rpc<string[] | null>('suggest_usernames', { p_first_name: firstName, p_last_name: lastName, p_country: country })) ?? [];
+    },
+    async usernameAvailable(username) {
+      return !!(await rpc<boolean>('username_available', { p_username: username }));
+    },
+    async setAvatar(localUri) {
+      const me = await uid();
+      // New file name each time so caches never show the old photo.
+      const path = await uploadImage(BUCKETS.avatars, `${me}/avatar-${Date.now()}.jpg`, localUri);
+      const url = supabase().storage.from(BUCKETS.avatars).getPublicUrl(path).data.publicUrl;
+      const { data, error } = await supabase().from('profiles').update({ avatar_url: url }).eq('id', me).select(PROFILE_COLUMNS).single();
+      throwIf(error);
+      return mapProfile(data as Record<string, unknown>);
+    },
+    async removeAvatar() {
+      const me = await uid();
+      const { data, error } = await supabase().from('profiles').update({ avatar_url: null }).eq('id', me).select(PROFILE_COLUMNS).single();
+      throwIf(error);
+      return mapProfile(data as Record<string, unknown>);
     },
     async setPaymentPhone(phone) { await rpc('set_payment_phone', { p_phone: phone }); },
     async hasPaymentPhone() { return !!(await rpc<boolean>('has_payment_phone')); },

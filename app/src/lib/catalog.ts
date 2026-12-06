@@ -1,6 +1,6 @@
 // French labels and option lists shared by every screen. Keep copy short and human.
 import type {
-  DefectLevel, DeliveryMethod, DisputeReason, Gender, ItemCondition, ItemType, ListingSort,
+  CountryCode, DefectLevel, DeliveryMethod, DisputeReason, Gender, ItemCondition, ItemType, ListingSort,
   OrderStatus, PaymentMethod, ReportReason, SizeType,
 } from '@/api/types';
 
@@ -103,6 +103,16 @@ export const BUDGETS: { value: number; label: string }[] = [
 ];
 
 export const CITIES = ['Abidjan', 'Dakar'] as const;
+export type City = (typeof CITIES)[number];
+
+/** Countries and the cities open at launch (same list as private.city_country on the server). */
+export const COUNTRIES: { code: CountryCode; label: string; cities: City[] }[] = [
+  { code: 'CI', label: "Côte d'Ivoire", cities: ['Abidjan'] },
+  { code: 'SN', label: 'Sénégal', cities: ['Dakar'] },
+];
+export const countryLabel = (c: CountryCode) => COUNTRIES.find((x) => x.code === c)?.label ?? '';
+export const citiesOf = (c: CountryCode): City[] => COUNTRIES.find((x) => x.code === c)?.cities ?? [];
+export const countryOfCity = (city: string): CountryCode => (city === 'Dakar' ? 'SN' : 'CI');
 export const DISTRICTS: Record<(typeof CITIES)[number], string[]> = {
   Abidjan: ['Cocody', 'Plateau', 'Marcory', 'Yopougon', 'Treichville', 'Koumassi', 'Adjamé', 'Abobo', 'Port-Bouët', 'Riviera', 'Bingerville'],
   Dakar: ['Plateau', 'Almadies', 'Médina', 'Mermoz', 'Ouakam', 'Parcelles', 'Yoff', 'Sacré-Cœur'],

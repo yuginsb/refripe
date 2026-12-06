@@ -7,13 +7,13 @@ import type { Listing, Photo, Profile } from '../types';
 
 type Row = Record<string, unknown>;
 
-export const PROFILE_COLUMNS = 'id,username,first_name,city,district,avatar_url,verified,rating,sales_count,response_time_minutes,created_at,review_count';
+export const PROFILE_COLUMNS = 'id,username,first_name,country,city,district,avatar_url,verified,rating,sales_count,response_time_minutes,created_at,review_count';
 /** Columns of the public catalogue view `listings_public` (v4 adds defect_level). */
 export const LISTING_PUBLIC_COLUMNS = 'id,seller_id,title,description,price,old_price,item_type,size_type,size_value,size_label,gender,condition,defect_level,defect_comment,brand,color,city,district,photos,views_count,favorites_count,negotiable,delivery_methods,status,created_at,reserved_until,reserved_for';
 /** Same on the `listings` table, readable by the seller only. */
 export const LISTING_OWN_COLUMNS = `${LISTING_PUBLIC_COLUMNS},min_offer`;
 
-export const BUCKETS = { listings: 'listing-photos', chat: 'chat-photos', disputes: 'dispute-photos' } as const;
+export const BUCKETS = { listings: 'listing-photos', chat: 'chat-photos', disputes: 'dispute-photos', avatars: 'avatars' } as const;
 
 /** Maps Postgres / PostgREST errors to short French messages; known server messages pass through. */
 export function throwIf(error: PostgrestError | Error | null | undefined): void {
@@ -55,6 +55,7 @@ export function mapProfile(r: Row): Profile {
     id: r.id as string,
     username: (r.username as string) ?? '',
     firstName: (r.first_name as string) ?? '',
+    country: r.country === 'SN' ? 'SN' : 'CI',
     city: (r.city as string) ?? '',
     district: (r.district as string) ?? '',
     avatarUrl: (r.avatar_url as string) ?? null,

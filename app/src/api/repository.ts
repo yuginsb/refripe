@@ -5,7 +5,7 @@
 // Each domain lives in its own file in both folders (catalog, offers, orders, messages, account, selling).
 
 import type {
-  AppConfig, AppNotification, ChatMessage, Conversation, DeliveryMethod, DisputeReason, FCFA,
+  AppConfig, AppNotification, CountryCode, ChatMessage, Conversation, DeliveryMethod, DisputeReason, FCFA,
   FilterFacets, Listing, ListingDraft, ListingFilters, ListingStats, OfferThread, Order, OrderRole,
   OrderStatus, PaymentMethod, PaymentSession, Preferences, Profile, ReportReason, Review,
   SellerSummary, SignupInput, UUID,
@@ -23,9 +23,15 @@ export interface AccountRepo {
   /** My profile, or null if the account exists but the profile isn't completed yet (new user). */
   myProfile(): Promise<Profile | null>;
   completeSignup(input: SignupInput): Promise<Profile>;
-  updateProfile(patch: Partial<Pick<Profile, 'username' | 'firstName' | 'city' | 'district'>>): Promise<Profile>;
+  updateProfile(patch: Partial<Pick<Profile, 'username' | 'firstName' | 'country' | 'city' | 'district'>>): Promise<Profile>;
   loadPreferences(): Promise<Preferences>;
   savePreferences(prefs: Preferences): Promise<void>;
+  /** Up to 4 free handles built from first and last name ("awa.kone", "awakone"…). */
+  suggestUsernames(firstName: string, lastName: string, country: CountryCode): Promise<string[]>;
+  usernameAvailable(username: string): Promise<boolean>;
+  /** Profile photo (Réglages › Modifier le profil): uploads the local image and returns the updated profile. */
+  setAvatar(localUri: string): Promise<Profile>;
+  removeAvatar(): Promise<Profile>;
   /** Phone used for Wave / Orange Money, asked at first payment. */
   setPaymentPhone(phone: string): Promise<void>;
   hasPaymentPhone(): Promise<boolean>;
