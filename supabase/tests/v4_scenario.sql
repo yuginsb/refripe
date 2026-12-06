@@ -115,7 +115,7 @@ declare
 begin
   perform pg_temp.act(null); -- anon
   c := public.app_config();
-  assert c = '{"commission_rate": 0.10, "min_photos": 2, "max_photos": 20, "escrow_hours": 72, "reservation_hours": 2,
+  assert c = '{"commission_rate": 0.10, "min_photos": 2, "max_photos": 8, "escrow_hours": 72, "reservation_hours": 2,
                "delivery_fees": {"main_propre": 0, "relais": 1000, "yango": 2500}}'::jsonb, 'app_config : ' || c::text;
   assert (select count(*) from public.app_settings) = 8, 'app_settings lisible par anon';
   perform pg_temp.act(pg_temp.id('bea'));
@@ -190,7 +190,7 @@ begin
   perform pg_temp.expect_error(format($q$update public.listings set photos = array[%L, %L, %L, %L] where id = 'd0000000-0000-4000-8000-000000000004'$q$,
     n || '/a.jpg', n || '/b.jpg', n || '/c.jpg', n || '/d.jpg'), 'photos_count: 3 photos maximum');
   perform pg_temp.su();
-  update public.app_settings set value = '20' where key = 'max_photos';
+  update public.app_settings set value = '8' where key = 'max_photos';
 
   -- Vue publique : defect_level, item_type, size_value ; jamais min_offer
   perform pg_temp.act(null);

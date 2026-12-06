@@ -108,7 +108,7 @@ export function createDB(now: () => Date = () => new Date()): DemoDB {
     blocks: [],
     reports: [],
     config: {
-      commissionRate: 0.1, minPhotos: 2, maxPhotos: 20, escrowHours: 72, reservationHours: 2,
+      commissionRate: 0.1, minPhotos: 2, maxPhotos: 8, escrowHours: 72, reservationHours: 2,
       deliveryFees: { main_propre: 0, relais: 1000, yango: 2500 },
     },
   };

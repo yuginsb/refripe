@@ -18,7 +18,7 @@ export function supabaseSelling(): SellingRepo {
       // Photo limits come from app_settings (server-editable); the server trigger enforces them too.
       const cfg = await rpc<Row>('app_config').catch(() => null);
       const v = validateDraft(draft, {
-        minPhotos: Number(cfg?.min_photos ?? 2), maxPhotos: Number(cfg?.max_photos ?? 20),
+        minPhotos: Number(cfg?.min_photos ?? 2), maxPhotos: Number(cfg?.max_photos ?? 8),
       });
       // Storage RLS: first folder = auth.uid() in lowercase (as Postgres prints UUIDs).
       const listingId = Crypto.randomUUID().toLowerCase();

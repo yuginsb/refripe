@@ -54,7 +54,7 @@ export function supabaseCatalog(): CatalogRepo {
       const cfg: AppConfig = {
         commissionRate: Number(c.commission_rate ?? 0.1),
         minPhotos: Number(c.min_photos ?? 2),
-        maxPhotos: Number(c.max_photos ?? 20),
+        maxPhotos: Number(c.max_photos ?? 8),
         escrowHours: Number(c.escrow_hours ?? 72),
         reservationHours: Number(c.reservation_hours ?? 2),
         deliveryFees: {
