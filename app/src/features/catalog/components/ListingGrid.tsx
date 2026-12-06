@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import { FlatList, RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import type { Listing } from '@/api/types';
@@ -7,7 +7,7 @@ import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
-import { Loading, useWideWeb } from '@/ui';
+import { Loading, useWebLayout } from '@/ui';
 
 import { useFavorites } from '../favorites';
 import { ListingCard } from './ListingCard';
@@ -24,10 +24,8 @@ export function ListingGrid({
   const { userId, status } = useSession();
   const fav = useFavorites();
   const askSignIn = useAskSignIn();
-  // Web on a large screen: 3 or 4 columns up to 1080 px (2 on phones).
-  const { width } = useWindowDimensions();
-  const wide = useWideWeb();
-  const cols = wide ? (width >= 1024 ? 4 : 3) : 2;
+  // Web on a large screen: as many columns as fit the window (2 on phones).
+  const { wide, cols, gutter } = useWebLayout();
   return (
     <FlatList
       key={`grid-${cols}`}
@@ -39,7 +37,7 @@ export function ListingGrid({
       ListEmptyComponent={empty ?? undefined}
       ListFooterComponent={loadingMore ? <Loading /> : <View style={{ height: space.xxl }} />}
       columnWrapperStyle={styles.row}
-      contentContainerStyle={[styles.content, wide && { maxWidth: 1080 }]}
+      contentContainerStyle={[styles.content, wide && { maxWidth: '100%', paddingHorizontal: gutter - 6 }]}
       keyboardShouldPersistTaps="handled"
       onEndReached={onEndReached}
       onEndReachedThreshold={0.6}

@@ -5,6 +5,8 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
+import { useWebLayout } from './TopNav';
+
 /**
  * Page container: theme background, safe areas, optional scroll + pull-to-refresh, optional bottom bar
  * (fixed action bar that never hides under the tab bar). Content is capped at 640 px wide on web.
@@ -14,11 +16,13 @@ export function Screen({
 }: {
   children: ReactNode; scroll?: boolean; edges?: Edge[]; bottom?: ReactNode;
   onRefresh?: () => void; refreshing?: boolean; padded?: boolean; style?: ViewStyle;
-  /** Catalogue pages: up to 1080 px wide on large screens (forms stay at 640). */
+  /** Catalogue pages: the whole window width on large screens (forms stay at 640). */
   wide?: boolean;
 }) {
   const { c } = useTheme();
-  const inner = [padded && { paddingHorizontal: space.gutter }, styles.max, wide && { maxWidth: 1080 }, style];
+  const web = useWebLayout();
+  const full = wide && web.wide;
+  const inner = [padded && { paddingHorizontal: full ? web.gutter : space.gutter }, styles.max, full && { maxWidth: '100%' as const }, style];
   return (
     <SafeAreaView edges={edges} style={[styles.root, { backgroundColor: c.paper }]}>
       {scroll ? (

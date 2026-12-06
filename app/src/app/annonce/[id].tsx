@@ -12,7 +12,7 @@ import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
 import { CardGrid } from '@/features/catalog/components/CardGrid';
 import { EMPTY_FILTERS } from '@/features/catalog/query';
-import { Gallery } from '@/features/catalog/components/Gallery';
+import { Gallery, STRIP_STEP } from '@/features/catalog/components/Gallery';
 import { Badge, HeartButton, reservedForOther } from '@/features/catalog/components/ListingCard';
 import { ListingMenu } from '@/features/catalog/components/ListingMenu';
 import { ratingText } from '@/features/catalog/components/Stars';
@@ -25,7 +25,7 @@ import { useLoad } from '@/lib/useLoad';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
-import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, useWideWeb, type IconName } from '@/ui';
+import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, useWebLayout, useWideWeb, type IconName } from '@/ui';
 
 function RoundButton({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
   const { c } = useTheme();
@@ -48,6 +48,7 @@ export default function Annonce() {
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
   const wide = useWideWeb();
+  const { gutter } = useWebLayout();
   const pathname = usePathname();
   const askSignIn = useAskSignIn();
 
@@ -120,9 +121,9 @@ export default function Annonce() {
         {l.photos[0] && 'url' in l.photos[0] ? <meta property="og:image" content={l.photos[0].url} /> : null}
       </Head>
       <ScrollView contentContainerStyle={{ paddingBottom: space.xxl }} style={{ flex: 1 }}>
-        <View style={[styles.max, wide && styles.maxWide]}>
-          <View style={wide ? styles.colGallery : undefined}>
-            <Gallery photos={l.photos} id={l.id} title={l.title} />
+        <View style={[styles.max, wide && styles.maxWide, wide && { paddingHorizontal: gutter }]}>
+          <View style={wide ? [styles.colGallery, { maxWidth: Math.max(1, l.photos.length) * STRIP_STEP - 10 }] : undefined}>
+            <Gallery photos={l.photos} id={l.id} title={l.title} strip={wide} />
             <View style={[styles.overlayBar, { top: insets.top + 6 }]}>
               <RoundButton testID="product.back" icon="chevron-back" label="Retour" onPress={back} />
               <View style={{ flexDirection: 'row' }}>
@@ -190,7 +191,7 @@ export default function Annonce() {
             ) : null}
           </View>
         </View>
-        <View style={[styles.related, wide && styles.relatedWide]}>
+        <View style={[styles.related, wide && styles.relatedWide, wide && { paddingHorizontal: gutter }]}>
           {sellerItems.length ? (
             <View style={{ gap: space.md }}>
               <Text variant="title3">{seller ? `Le dressing de ${seller.username}` : 'Du même dressing'}</Text>
@@ -275,11 +276,11 @@ function BottomBar({ listing: l, mine, reserved, onAuth }: {
 
 const styles = StyleSheet.create({
   max: { width: '100%', maxWidth: 640, alignSelf: 'center' },
-  maxWide: { maxWidth: 1080, flexDirection: 'row', alignItems: 'flex-start', gap: 32, paddingHorizontal: space.gutter, paddingTop: space.lg },
-  colGallery: { flex: 1.15, borderRadius: radius.xl, overflow: 'hidden' },
-  colInfo: { flex: 1, padding: 0, paddingTop: space.sm },
+  maxWide: { maxWidth: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: 40, paddingTop: space.lg },
+  colGallery: { flex: 1.6 },
+  colInfo: { flex: 1, minWidth: 340, maxWidth: 620, padding: 0, paddingTop: space.sm },
   related: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: space.gutter, gap: space.xxl, marginTop: space.lg },
-  relatedWide: { maxWidth: 1080 },
+  relatedWide: { maxWidth: '100%' },
   overlayBar: { position: 'absolute', left: 6, right: 6, flexDirection: 'row', justifyContent: 'space-between' },
   roundTarget: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   round: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },

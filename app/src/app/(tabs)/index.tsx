@@ -16,7 +16,7 @@ import { activeFilterCount, filterStore, useFilters } from '@/features/catalog/f
 import { useFeed } from '@/features/catalog/useFeed';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
-import { Button, Chip, ErrorState, Icon, Loading, Screen, Select, Text, Wordmark, useWideWeb } from '@/ui';
+import { Button, Chip, ErrorState, Icon, Loading, Screen, Select, Text, Wordmark, useWebLayout, useWideWeb } from '@/ui';
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
@@ -24,6 +24,7 @@ export default function Accueil() {
   const router = useRouter();
   const { c } = useTheme();
   const wide = useWideWeb();
+  const { gutter } = useWebLayout();
   const { profile, status } = useSession();
   const signedIn = status === 'ready';
   const askSignIn = useAskSignIn();
@@ -91,7 +92,7 @@ export default function Accueil() {
         <title>ReFripe, la fripe d&apos;Abidjan et de Dakar</title>
         <meta name="description" content="Vêtements de seconde main entre particuliers à Abidjan et Dakar. Paiement Wave ou Orange Money protégé jusqu'à la réception." />
       </Head>
-      <View style={[styles.top, { borderBottomColor: c.line }, wide && { maxWidth: 1080 }]}>
+      <View style={[styles.top, { borderBottomColor: c.line }, wide && { maxWidth: '100%', paddingHorizontal: gutter }]}>
         <View style={styles.bar}>
           {wide ? <View /> : <Wordmark size={22} />}
           {!signedIn ? (
@@ -108,7 +109,7 @@ export default function Accueil() {
           </Pressable>
           )}
         </View>
-        <SearchBox value={text} onChange={setText} />
+        <View style={wide ? { maxWidth: 760 } : undefined}><SearchBox value={text} onChange={setText} /></View>
         <GenderTabs value={filters.gender} onChange={(g) => filterStore.patch({ gender: g })} />
         <QuickFilters count={activeFilterCount(filters)} onOpen={() => router.push('/filtres')}>
           {mySizes.length ? (

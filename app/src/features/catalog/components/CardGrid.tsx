@@ -5,7 +5,7 @@ import type { Listing } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
 
-import { useWideWeb } from '@/ui';
+import { useWebLayout } from '@/ui';
 
 import { useFavorites } from '../favorites';
 import { ListingCard } from './ListingCard';
@@ -16,7 +16,8 @@ export function CardGrid({ listings }: { listings: Listing[] }) {
   const { userId, status } = useSession();
   const fav = useFavorites();
   const askSignIn = useAskSignIn();
-  const cols = useWideWeb() ? 3 : 2;
+  const { cols: max } = useWebLayout();
+  const cols = Math.min(max, 6);
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6, rowGap: 16 }}>
       {listings.map((l) => (
