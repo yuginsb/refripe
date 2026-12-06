@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 
 import type { Listing } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
+import { useAskSignIn } from '@/auth/guest';
 
 import { useWideWeb } from '@/ui';
 
@@ -14,6 +15,7 @@ export function CardGrid({ listings }: { listings: Listing[] }) {
   const router = useRouter();
   const { userId, status } = useSession();
   const fav = useFavorites();
+  const askSignIn = useAskSignIn();
   const cols = useWideWeb() ? 3 : 2;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6, rowGap: 16 }}>
@@ -23,7 +25,7 @@ export function CardGrid({ listings }: { listings: Listing[] }) {
             listing={l}
             me={userId}
             favorite={fav.has(l.id)}
-            onToggleFavorite={() => (status === 'ready' ? void fav.toggle(l.id) : router.push('/connexion'))}
+            onToggleFavorite={() => (status === 'ready' ? void fav.toggle(l.id) : askSignIn())}
             onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: l.id } })}
           />
         </View>

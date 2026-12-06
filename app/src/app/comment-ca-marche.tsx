@@ -1,0 +1,119 @@
+// Public page (web and apps): how buying, selling and the protected payment work.
+// Figures (commission, escrow delay, delivery fees) come from the server settings.
+import { useRouter } from 'expo-router';
+import Head from 'expo-router/head';
+import { StyleSheet, View } from 'react-native';
+
+import { repo } from '@/api';
+import { useSession } from '@/auth/AuthProvider';
+import { useAskSignIn } from '@/auth/guest';
+import { fcfa } from '@/lib/money';
+import { useLoad } from '@/lib/useLoad';
+import { useTheme } from '@/theme/ThemeProvider';
+import { radius, space } from '@/theme/tokens';
+import { Button, Icon, type IconName, Screen, Text, useWideWeb } from '@/ui';
+
+type Step = { icon: IconName; title: string; text: string };
+
+export default function CommentCaMarche() {
+  const { c } = useTheme();
+  const wide = useWideWeb();
+  const router = useRouter();
+  const ask = useAskSignIn();
+  const { status } = useSession();
+  const { data: cfg } = useLoad(() => repo.config(), []);
+  const rate = cfg ? `${Math.round(cfg.commissionRate * 100)} %` : '10 %';
+  const hours = cfg?.escrowHours ?? 72;
+  const relais = cfg?.deliveryFees.relais;
+  const yango = cfg?.deliveryFees.yango;
+
+  const buy: Step[] = [
+    { icon: 'search-outline', title: 'Trouve ta pièce', text: 'Filtre par taille, commune, état et budget. Pas besoin de compte pour regarder.' },
+    { icon: 'chatbubble-outline', title: 'Pose tes questions', text: 'Écris à la vendeuse ou fais une offre si le prix est négociable.' },
+    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: 'Wave ou Orange Money. L’argent reste bloqué chez ReFripe, pas chez la vendeuse.' },
+    { icon: 'checkmark-circle-outline', title: 'Confirme la réception', text: `Tu récupères l’article, tu confirmes. Sans réponse de ta part, la vente se termine seule après ${hours} h.` },
+  ];
+  const sell: Step[] = [
+    { icon: 'camera-outline', title: 'Photographie', text: 'Face, dos et un détail, à la lumière du jour. Décris les défauts s’il y en a.' },
+    { icon: 'pricetag-outline', title: 'Fixe ton prix', text: 'Accepte ou non les offres, choisis tes modes de remise.' },
+    { icon: 'cube-outline', title: 'Remets l’article', text: 'Au point relais, en main propre ou par Yango, avec le code de l’acheteuse.' },
+    { icon: 'wallet-outline', title: 'Reçois ton argent', text: `Sur ton compte Wave ou Orange Money, moins la commission ReFripe de ${rate}.` },
+  ];
+
+  const Steps = ({ list }: { list: Step[] }) => (
+    <View style={[styles.steps, wide && { flexDirection: 'row' }]}>
+      {list.map((s, i) => (
+        <View key={s.title} style={[styles.step, { borderColor: c.line, backgroundColor: c.card }, wide && { flex: 1 }]}>
+          <View style={styles.stepHead}>
+            <View style={[styles.ic, { backgroundColor: c.accentTint }]}><Icon name={s.icon} size={20} color={c.accentText} /></View>
+            <Text variant="footnote" tone="dim">Étape {i + 1}</Text>
+          </View>
+          <Text variant="headline">{s.title}</Text>
+          <Text variant="callout" tone="dim">{s.text}</Text>
+        </View>
+      ))}
+    </View>
+  );
+
+  return (
+    <Screen wide>
+      <Head>
+        <title>Comment ça marche | ReFripe</title>
+        <meta name="description" content="Acheter et vendre de la fripe à Abidjan et Dakar : paiement Wave ou Orange Money protégé jusqu'à la réception, remise en point relais, main propre ou Yango." />
+      </Head>
+      <View style={{ gap: space.xxl, paddingVertical: space.xl }}>
+        <View style={{ gap: space.sm, maxWidth: 680 }}>
+          <Text variant="largeTitle">Acheter et vendre sans risque</Text>
+          <Text variant="body" tone="dim">ReFripe met en relation des particuliers d&apos;Abidjan et de Dakar. Le paiement passe par nous et n&apos;est versé qu&apos;une fois l&apos;article entre les mains de l&apos;acheteuse.</Text>
+        </View>
+
+        <View style={{ gap: space.md }}>
+          <Text variant="title3">Pour acheter</Text>
+          <Steps list={buy} />
+        </View>
+        <View style={{ gap: space.md }}>
+          <Text variant="title3">Pour vendre</Text>
+          <Steps list={sell} />
+        </View>
+
+        <View style={[styles.facts, { backgroundColor: c.paperDim }, wide && { flexDirection: 'row' }]}>
+          <Fact label="Commission vendeuse" value={rate} note="Déduite au moment du versement" />
+          <Fact label="Point relais" value={relais != null ? fcfa(relais) : '...'} note="Payé par l'acheteuse" />
+          <Fact label="Yango" value={yango != null ? fcfa(yango) : '...'} note="Payé par l'acheteuse" />
+          <Fact label="Main propre" value="Gratuit" note="Rendez-vous dans ta commune" />
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Text variant="title3">Si quelque chose ne va pas</Text>
+          <Text variant="body" tone="dim" style={{ maxWidth: 680 }}>Article différent de l&apos;annonce, jamais remis, abîmé : ouvre un litige depuis la commande avant de confirmer la réception. Le versement est suspendu pendant que l&apos;équipe regarde les photos et la conversation.</Text>
+        </View>
+
+        {status !== 'ready' ? (
+          <View style={styles.ctas}>
+            <Button title="Créer un compte" onPress={() => ask('signup', '/')} />
+            <Button title="Voir les articles" kind="secondary" onPress={() => router.navigate('/')} />
+          </View>
+        ) : null}
+      </View>
+    </Screen>
+  );
+}
+
+function Fact({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <View style={{ flex: 1, gap: 2, minWidth: 140 }}>
+      <Text variant="footnote" tone="dim">{label}</Text>
+      <Text variant="title3">{value}</Text>
+      <Text variant="footnote" tone="dim">{note}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  steps: { gap: space.md },
+  step: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.xl, padding: space.lg, gap: 6 },
+  stepHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
+  ic: { width: 40, height: 40, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
+  facts: { borderRadius: radius.xl, padding: space.xl, gap: space.xl, flexWrap: 'wrap' },
+  ctas: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+});

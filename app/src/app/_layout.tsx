@@ -1,13 +1,14 @@
 import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 import { Unbounded_900Black } from '@expo-google-fonts/unbounded';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider, useRouter, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useSession } from '@/auth/AuthProvider';
+import { GUEST_BROWSING, takeReturnPath } from '@/auth/guest';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 import { ToastProvider, TopNav, useWideWeb } from '@/ui';
@@ -38,6 +39,15 @@ function RootStack() {
   const { status } = useSession();
   const wide = useWideWeb();
   useEffect(() => { if (status !== 'loading') SplashScreen.hideAsync().catch(() => {}); }, [status]);
+  // After a sign-in started from a page (guest on the web), go back to that page.
+  const router = useRouter();
+  useEffect(() => {
+    if (status !== 'ready') return undefined;
+    const back = takeReturnPath();
+    if (!back) return undefined;
+    const t = setTimeout(() => router.navigate(back as Href), 0);
+    return () => clearTimeout(t);
+  }, [status, router]);
   if (status === 'loading') return null;
 
   const base = dark ? DarkTheme : DefaultTheme;
@@ -56,15 +66,18 @@ function RootStack() {
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: c.paper },
         }}>
-        <Stack.Protected guard={status === 'signedOut'}>
-          <Stack.Screen name="(auth)/connexion" options={{ headerShown: false }} />
-        </Stack.Protected>
         <Stack.Protected guard={status === 'needsProfile'}>
           <Stack.Screen name="(auth)/profil" options={{ title: 'Ton profil', headerBackVisible: false }} />
         </Stack.Protected>
-        <Stack.Protected guard={status === 'ready'}>
+        {/* Web: the catalogue is the home page, with or without an account (see auth/guest.ts). */}
+        <Stack.Protected guard={status === 'ready' || (GUEST_BROWSING && status === 'signedOut')}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="filtres" options={{ presentation: 'modal', title: 'Filtres' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={status === 'signedOut'}>
+          <Stack.Screen name="(auth)/connexion" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={status === 'ready'}>
           <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
           <Stack.Screen name="conversation/[id]" options={{ title: '' }} />
           <Stack.Screen name="offre/[listingId]" options={{ presentation: 'modal', title: 'Faire une offre' }} />
@@ -84,6 +97,7 @@ function RootStack() {
         <Stack.Protected guard={status === 'ready' || status === 'signedOut'}>
           <Stack.Screen name="annonce/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="membre/[id]" options={{ title: '' }} />
+          <Stack.Screen name="comment-ca-marche" options={{ title: 'Comment ça marche' }} />
         </Stack.Protected>
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" options={{ title: 'Introuvable' }} />

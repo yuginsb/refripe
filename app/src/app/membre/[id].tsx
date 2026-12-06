@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { repo } from '@/api';
 import type { Profile } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
+import { useAskSignIn } from '@/auth/guest';
 import { CardGrid } from '@/features/catalog/components/CardGrid';
 import { Stars, ratingText } from '@/features/catalog/components/Stars';
 import { notify } from '@/lib/confirm';
@@ -22,6 +23,7 @@ export default function Membre() {
   const router = useRouter();
   const { c } = useTheme();
   const { userId, status } = useSession();
+  const askSignIn = useAskSignIn();
   const [tab, setTab] = useState<Tab>('dressing');
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +39,7 @@ export default function Membre() {
   const me = userId === p.id;
 
   const write = async () => {
-    if (status !== 'ready') { router.push('/connexion'); return; }
+    if (status !== 'ready') { askSignIn('login', `/membre/${p.id}`); return; }
     setBusy(true);
     try {
       const conv = await repo.conversationWith(p.id, null);

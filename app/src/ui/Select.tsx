@@ -27,11 +27,11 @@ export function Select<T extends string>({
 
   return (
     <View style={{ gap: 6 }}>
-      <Text variant="subheadline" tone="dim">{label}</Text>
+      {label ? <Text variant="subheadline" tone="dim">{label}</Text> : null}
       <Pressable
         testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={`${label} : ${current?.label ?? placeholder}`}
+        accessibilityLabel={`${label || 'Choix'} : ${current?.label ?? placeholder}`}
         accessibilityState={{ disabled: !!disabled, expanded: open }}
         onPress={disabled ? undefined : () => { setQ(''); setOpen(true); }}
         style={({ pressed }) => [styles.field, { backgroundColor: c.paperDim, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }]}>

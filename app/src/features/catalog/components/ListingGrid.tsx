@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 
 import type { Listing } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
+import { useAskSignIn } from '@/auth/guest';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { Loading, useWideWeb } from '@/ui';
@@ -22,6 +23,7 @@ export function ListingGrid({
   const { c } = useTheme();
   const { userId, status } = useSession();
   const fav = useFavorites();
+  const askSignIn = useAskSignIn();
   // Web on a large screen: 3 or 4 columns up to 1080 px (2 on phones).
   const { width } = useWindowDimensions();
   const wide = useWideWeb();
@@ -48,7 +50,7 @@ export function ListingGrid({
             listing={item}
             me={userId}
             favorite={fav.has(item.id)}
-            onToggleFavorite={() => (status === 'ready' ? void fav.toggle(item.id) : router.push('/connexion'))}
+            onToggleFavorite={() => (status === 'ready' ? void fav.toggle(item.id) : askSignIn())}
             onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: item.id } })}
           />
         </View>

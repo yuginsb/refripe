@@ -1,7 +1,9 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { auth, MIN_PASSWORD, type CodeKind } from '@/auth/adapter';
+import { GUEST_BROWSING } from '@/auth/guest';
 import { DEMO } from '@/lib/config';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -17,7 +19,11 @@ const RESEND_SECONDS = 60;
 export default function Connexion() {
   const { c } = useTheme();
   const wide = useWideWeb();
-  const [mode, setMode] = useState<Mode>('login');
+  const router = useRouter();
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<Mode>(params.mode === 'signup' ? 'signup' : 'login');
+  useEffect(() => { if (params.mode === 'signup' || params.mode === 'login') setMode(params.mode); }, [params.mode]);
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [password2, setPassword2] = useState('');
@@ -71,9 +77,12 @@ export default function Connexion() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      {wide ? null : (
-        <View style={styles.topBar}>
-          <AppearanceButton testID="login.appearance" />
+      {wide && !GUEST_BROWSING ? null : (
+        <View style={[styles.topBar, GUEST_BROWSING && { justifyContent: 'space-between' }]}>
+          {GUEST_BROWSING ? (
+            <Button testID="login.browse" title="Voir les articles" kind="ghost" small icon="arrow-back" onPress={leave} />
+          ) : null}
+          {wide ? null : <AppearanceButton testID="login.appearance" />}
         </View>
       )}
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

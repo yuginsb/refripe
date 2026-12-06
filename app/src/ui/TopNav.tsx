@@ -2,6 +2,7 @@ import { usePathname, useRouter, type Href } from 'expo-router';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { useSession } from '@/auth/AuthProvider';
+import { useAskSignIn } from '@/auth/guest';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
@@ -43,6 +44,7 @@ export function TopNav() {
   const pathname = usePathname();
   const { status } = useSession();
   const signedIn = status === 'ready';
+  const ask = useAskSignIn();
 
   return (
     <View accessibilityRole="header" style={[styles.bar, { backgroundColor: c.paper, borderBottomColor: c.line }]}>
@@ -51,7 +53,7 @@ export function TopNav() {
           <Wordmark size={22} />
         </Pressable>
 
-        {signedIn ? (
+        {(
           <View style={styles.links}>
             {LINKS.map((l) => {
               const active = l.match(pathname);
@@ -74,14 +76,18 @@ export function TopNav() {
               );
             })}
           </View>
-        ) : <View style={{ flex: 1 }} />}
+        )}
 
         <View style={styles.right}>
           <AppearanceButton compact testID="nav.appearance" />
           {signedIn ? (
             <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => goTab('/vendre')} />
           ) : pathname === '/connexion' ? null : (
-            <Button title="Se connecter" small onPress={() => router.navigate('/connexion')} />
+            <>
+              <Button testID="nav.how" title="Comment ça marche" kind="ghost" small onPress={() => router.navigate('/comment-ca-marche')} />
+              <Button testID="nav.signin" title="Se connecter" kind="secondary" small onPress={() => ask('login')} />
+              <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => ask('signup', '/vendre')} />
+            </>
           )}
         </View>
       </View>

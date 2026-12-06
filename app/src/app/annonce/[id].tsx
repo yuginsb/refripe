@@ -1,6 +1,7 @@
 // OWNER: ACHAT — Fiche annonce (header hidden). Readable signed out; actions then lead to /connexion.
 import * as Clipboard from 'expo-clipboard';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, usePathname, useRouter } from 'expo-router';
+import Head from 'expo-router/head';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { repo } from '@/api';
 import type { Listing, Profile } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
+import { useAskSignIn } from '@/auth/guest';
+import { CardGrid } from '@/features/catalog/components/CardGrid';
+import { EMPTY_FILTERS } from '@/features/catalog/query';
 import { Gallery } from '@/features/catalog/components/Gallery';
 import { Badge, HeartButton, reservedForOther } from '@/features/catalog/components/ListingCard';
 import { ListingMenu } from '@/features/catalog/components/ListingMenu';
@@ -21,7 +25,7 @@ import { useLoad } from '@/lib/useLoad';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
-import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, type IconName } from '@/ui';
+import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, useWideWeb, type IconName } from '@/ui';
 
 function RoundButton({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
   const { c } = useTheme();
@@ -43,17 +47,27 @@ export default function Annonce() {
   const fav = useFavorites();
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
+  const wide = useWideWeb();
+  const pathname = usePathname();
+  const askSignIn = useAskSignIn();
 
   const { data, error, loading, reload } = useLoad(async () => {
     const listing = await repo.listing(id);
-    const seller = await repo.profile(listing.sellerId).catch(() => null);
-    return { listing, seller };
+    const [seller, fromSeller, similar] = await Promise.all([
+      repo.profile(listing.sellerId).catch(() => null),
+      repo.listingsBySeller(listing.sellerId).catch((): Listing[] => []),
+      repo.feed({ ...EMPTY_FILTERS, itemTypes: [listing.itemType], gender: listing.gender }, { limit: 9, offset: 0 }).catch((): Listing[] => []),
+    ]);
+    const open = (x: Listing) => x.id !== listing.id && (x.status === 'active' || x.status === 'reserved');
+    const sellerItems = fromSeller.filter(open).slice(0, 6);
+    const taken = new Set(sellerItems.map((x) => x.id));
+    return { listing, seller, sellerItems, similar: similar.filter((x) => open(x) && !taken.has(x.id)).slice(0, 6) };
   }, [id]);
 
   useEffect(() => { if (id) void repo.recordView(id).catch(() => {}); }, [id]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const needAccount = (fn: () => void) => () => (signedIn ? fn() : router.push('/connexion'));
+  const needAccount = (fn: () => void) => () => (signedIn ? fn() : askSignIn('login', pathname));
 
   if (loading && !data) return <Screen><Loading /></Screen>;
   if (error || !data) {
@@ -64,7 +78,7 @@ export default function Annonce() {
       </Screen>
     );
   }
-  const { listing: l, seller } = data;
+  const { listing: l, seller, sellerItems, similar } = data;
   const mine = !!userId && l.sellerId === userId;
   const reserved = reservedForOther(l, userId);
 
@@ -94,13 +108,20 @@ export default function Annonce() {
 
   return (
     <Screen
+      wide={wide}
       scroll={false}
       padded={false}
       edges={['bottom']}
-      bottom={<BottomBar listing={l} mine={mine} reserved={reserved} onAuth={needAccount} />}>
+      bottom={wide ? undefined : <BottomBar listing={l} mine={mine} reserved={reserved} onAuth={needAccount} />}>
+      <Head>
+        <title>{`${l.title}, ${fcfa(l.price)} | ReFripe`}</title>
+        <meta name="description" content={`${l.title} à ${fcfa(l.price)}, ${[l.sizeLabel, conditionLabel(l.condition)].filter(Boolean).join(', ')}. ${l.district}, ${l.city}. Paiement protégé sur ReFripe.`} />
+        <meta property="og:title" content={`${l.title}, ${fcfa(l.price)}`} />
+        {l.photos[0] && 'url' in l.photos[0] ? <meta property="og:image" content={l.photos[0].url} /> : null}
+      </Head>
       <ScrollView contentContainerStyle={{ paddingBottom: space.xxl }} style={{ flex: 1 }}>
-        <View style={styles.max}>
-          <View>
+        <View style={[styles.max, wide && styles.maxWide]}>
+          <View style={wide ? styles.colGallery : undefined}>
             <Gallery photos={l.photos} id={l.id} title={l.title} />
             <View style={[styles.overlayBar, { top: insets.top + 6 }]}>
               <RoundButton testID="product.back" icon="chevron-back" label="Retour" onPress={back} />
@@ -113,7 +134,7 @@ export default function Annonce() {
             </View>
           </View>
 
-          <View style={styles.body}>
+          <View style={[styles.body, wide && styles.colInfo]}>
             <View style={{ gap: 4 }}>
               <View style={styles.priceRow}>
                 <Text variant="priceLarge">{fcfa(l.price)}</Text>
@@ -121,7 +142,7 @@ export default function Annonce() {
                 {l.oldPrice ? <Badge label="Prix en baisse" tone="money" /> : null}
                 <View style={{ flex: 1 }} />
                 {!mine ? (
-                  <Pressable testID="product.more" onPress={() => (signedIn ? setMenu(true) : router.push('/connexion'))} accessibilityRole="button" accessibilityLabel="Plus d'options" style={styles.more}>
+                  <Pressable testID="product.more" onPress={() => (signedIn ? setMenu(true) : askSignIn('login', pathname))} accessibilityRole="button" accessibilityLabel="Plus d'options" style={styles.more}>
                     <Icon name="ellipsis-horizontal" size={22} color={c.textDim} />
                   </Pressable>
                 ) : null}
@@ -145,6 +166,8 @@ export default function Annonce() {
               </Text>
             </View>
 
+            {wide ? <BottomBar listing={l} mine={mine} reserved={reserved} onAuth={needAccount} /> : null}
+
             <View style={styles.line}>
               <Icon name="location-outline" size={18} color={c.textDim} />
               <Text variant="callout" style={{ flex: 1 }}>
@@ -166,6 +189,20 @@ export default function Annonce() {
               </View>
             ) : null}
           </View>
+        </View>
+        <View style={[styles.related, wide && styles.relatedWide]}>
+          {sellerItems.length ? (
+            <View style={{ gap: space.md }}>
+              <Text variant="title3">{seller ? `Le dressing de ${seller.username}` : 'Du même dressing'}</Text>
+              <CardGrid listings={sellerItems} />
+            </View>
+          ) : null}
+          {similar.length ? (
+            <View style={{ gap: space.md }}>
+              <Text variant="title3">Dans le même style</Text>
+              <CardGrid listings={similar} />
+            </View>
+          ) : null}
         </View>
       </ScrollView>
       <ListingMenu
@@ -238,6 +275,11 @@ function BottomBar({ listing: l, mine, reserved, onAuth }: {
 
 const styles = StyleSheet.create({
   max: { width: '100%', maxWidth: 640, alignSelf: 'center' },
+  maxWide: { maxWidth: 1080, flexDirection: 'row', alignItems: 'flex-start', gap: 32, paddingHorizontal: space.gutter, paddingTop: space.lg },
+  colGallery: { flex: 1.15, borderRadius: radius.xl, overflow: 'hidden' },
+  colInfo: { flex: 1, padding: 0, paddingTop: space.sm },
+  related: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: space.gutter, gap: space.xxl, marginTop: space.lg },
+  relatedWide: { maxWidth: 1080 },
   overlayBar: { position: 'absolute', left: 6, right: 6, flexDirection: 'row', justifyContent: 'space-between' },
   roundTarget: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   round: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },

@@ -8,9 +8,12 @@ import { ListingGrid } from '@/features/catalog/components/ListingGrid';
 import { refreshFavoriteIds } from '@/features/catalog/favorites';
 import { useLoad } from '@/lib/useLoad';
 import { space } from '@/theme/tokens';
+import { withAccount } from '@/features/guest/GuestGate';
 import { EmptyState, ErrorState, Loading, Screen, Text } from '@/ui';
 
-export default function Favoris() {
+export default withAccount('favoris', Favoris);
+
+function Favoris() {
   const { data, error, loading, reload } = useLoad(() => repo.favorites(), []);
   const first = useRef(true);
   useFocusEffect(useCallback(() => {

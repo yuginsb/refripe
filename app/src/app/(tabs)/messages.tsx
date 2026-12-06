@@ -1,2 +1,5 @@
 // OWNER: TRANSACTIONS (docs/APP-AGENTS.md).
-export { MessagesScreen as default } from '@/features/messages/MessagesScreen';
+import { withAccount } from '@/features/guest/GuestGate';
+import { MessagesScreen } from '@/features/messages/MessagesScreen';
+
+export default withAccount('messages', MessagesScreen);
