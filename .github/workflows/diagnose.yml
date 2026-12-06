@@ -33,7 +33,7 @@ jobs:
             "select timestamp, event_message from function_edge_logs order by timestamp desc limit 30"; do
             echo "== $sql"
             curl -s -G -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-              "https://api.supabase.com/v1/projects/$REF/analytics/endpoints/logs.all" \
+              "https://api.supabase.com/v1/projects/$REF/analytics/endpoints/logs" \
               --data-urlencode "sql=$sql" --data-urlencode "iso_timestamp_start=$start" --data-urlencode "iso_timestamp_end=$end" \
               > out.json; head -c 600 out.json; echo
             jq -r '.result[]? | [(.timestamp|tostring), (.level // .status // "" | tostring), .event_message] | @tsv' out.json | cut -c1-600
