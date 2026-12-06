@@ -39,3 +39,9 @@ jobs:
               > out.json; jq -c '.error // empty' out.json | cut -c1-400
             jq -r '.result[]? | [(.timestamp|tostring), (.level // .status // "" | tostring), .event_message] | @tsv' out.json | cut -c1-600
           done
+      - name: Droits de service_role
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            "https://api.supabase.com/v1/projects/$REF/database/query" \
+            -d "{\"query\":\"select t, has_table_privilege('service_role', t, 'select,insert,update') as ok from unnest(array['public.orders','public.payments','public.profiles','public.listings']) t; \"}"
+          echo
