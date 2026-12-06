@@ -29,12 +29,13 @@ jobs:
         run: |
           start=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ); end=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           for sql in \
-            "select timestamp, event_message from function_logs order by timestamp desc limit 60" \
-            "select timestamp, event_message from function_edge_logs order by timestamp desc limit 30"; do
+            "select timestamp, event_message from logs where source = 'function_logs' order by timestamp desc limit 60" \
+            "select timestamp, event_message from logs where source = 'function_edge_logs' order by timestamp desc limit 30" \
+            "select timestamp, event_message from logs where source = 'postgres_logs' and log_attributes['error_severity'] in ('ERROR','FATAL') order by timestamp desc limit 30"; do
             echo "== $sql"
             curl -s -G -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
               "https://api.supabase.com/v1/projects/$REF/analytics/endpoints/logs" \
               --data-urlencode "sql=$sql" --data-urlencode "iso_timestamp_start=$start" --data-urlencode "iso_timestamp_end=$end" \
-              > out.json; head -c 600 out.json; echo
+              > out.json; jq -c '.error // empty' out.json | cut -c1-400
             jq -r '.result[]? | [(.timestamp|tostring), (.level // .status // "" | tostring), .event_message] | @tsv' out.json | cut -c1-600
           done
