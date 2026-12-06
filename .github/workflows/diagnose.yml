@@ -35,6 +35,6 @@ jobs:
             curl -s -G -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
               "https://api.supabase.com/v1/projects/$REF/analytics/endpoints/logs.all" \
               --data-urlencode "sql=$sql" --data-urlencode "iso_timestamp_start=$start" --data-urlencode "iso_timestamp_end=$end" \
-              > out.json; jq -c '.error // empty' out.json | cut -c1-400
+              > out.json; head -c 600 out.json; echo
             jq -r '.result[]? | [(.timestamp|tostring), (.level // .status // "" | tostring), .event_message] | @tsv' out.json | cut -c1-600
           done
