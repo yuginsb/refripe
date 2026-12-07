@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 // Design tokens v4 (same values as the Swift app's Core/Theme.swift): white base, orange actions,
 // blue selection, "bleu nuit" dark mode. Never hard-code a colour in a screen: use useTheme().c.
 
@@ -26,6 +28,9 @@ export const palette = {
     ink: '#15161A',          // inverse surfaces (toasts)
     onInk: '#FFFFFF',
     overlay: 'rgba(255,255,255,0.92)', // round buttons over photos
+    teal: '#1FB5A8',         // web: logo « Re », « Prix en baisse », secondary links
+    tealText: '#0B7F76',
+    onTeal: '#06212B',
   },
   dark: {
     paper: '#0B1630',
@@ -51,10 +56,31 @@ export const palette = {
     ink: '#F2F5FA',
     onInk: '#0B1630',
     overlay: 'rgba(19,33,63,0.92)',
+    teal: '#2CC7B9',
+    tealText: '#3DD6C8',
+    onTeal: '#06212B',
   },
 } as const;
 
 export type Colors = { [K in keyof typeof palette.light]: string };
+
+/**
+ * Web « nuit » (from the web mock-up): deeper navy, vivid orange actions, turquoise accents.
+ * Same keys as palette.dark; applied on the web only.
+ */
+export const webNight: Colors = {
+  ...palette.dark,
+  paper: '#0A1328',
+  paperDim: '#141F3A',
+  card: '#111C36',
+  line: 'rgba(255,255,255,0.09)',
+  accent: '#EA580C',
+  accentText: '#FF8A4C',
+  brandOrange: '#FF6A2B',
+  brandBlue: '#2CC7B9',
+  accentTint: 'rgba(234,88,12,0.18)',
+  overlay: 'rgba(10,19,40,0.88)',
+};
 
 /** Placeholder tile behind a photo, stable per id. */
 export function thumbColor(id: string, dark: boolean): string {
@@ -68,19 +94,23 @@ export function thumbColor(id: string, dark: boolean): string {
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 22, xxl: 28, gutter: 16 } as const;
 export const radius = { sm: 8, md: 10, lg: 12, xl: 18, sheet: 20, pill: 999 } as const;
 
-/** Font family names registered in the root layout (@expo-google-fonts). */
+/**
+ * Font family names registered in the root layout (@expo-google-fonts).
+ * Web: Poppins (wide, round, from the web mock-up). Apps: DM Sans.
+ */
+const WEB = Platform.OS === 'web';
 export const fonts = {
-  regular: 'DMSans_400Regular',
-  medium: 'DMSans_500Medium',
-  semibold: 'DMSans_600SemiBold',
-  bold: 'DMSans_700Bold',
-  brand: 'Unbounded_900Black',
-} as const;
+  regular: WEB ? 'Poppins_400Regular' : 'DMSans_400Regular',
+  medium: WEB ? 'Poppins_500Medium' : 'DMSans_500Medium',
+  semibold: WEB ? 'Poppins_600SemiBold' : 'DMSans_600SemiBold',
+  bold: WEB ? 'Poppins_700Bold' : 'DMSans_700Bold',
+  brand: WEB ? 'Poppins_800ExtraBold' : 'Unbounded_900Black',
+};
 
-/** Compact Vinted-like scale: one family (DM Sans) everywhere; Unbounded only for the logo. */
+/** One family everywhere (see fonts); no tightened tracking. */
 export const type = {
-  largeTitle: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
-  title: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
+  largeTitle: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 36 },
+  title: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 30 },
   title3: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24 },
   headline: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20 },
   body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },

@@ -5,6 +5,7 @@ import type { Profile } from '@/api/types';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { Text } from './Text';
+import { fonts } from '@/theme/tokens';
 
 export function Avatar({ profile, size = 40 }: { profile: Pick<Profile, 'username' | 'avatarUrl'> | null | undefined; size?: number }) {
   const { c } = useTheme();
@@ -14,7 +15,7 @@ export function Avatar({ profile, size = 40 }: { profile: Pick<Profile, 'usernam
       {profile?.avatarUrl ? (
         <Image source={{ uri: profile.avatarUrl }} style={{ width: size, height: size }} />
       ) : (
-        <Text style={{ fontFamily: 'DMSans_600SemiBold', fontSize: size * 0.42, color: '#15161A' }}>{initial}</Text>
+        <Text style={{ fontFamily: fonts.semibold, fontSize: size * 0.42, color: '#15161A' }}>{initial}</Text>
       )}
     </View>
   );

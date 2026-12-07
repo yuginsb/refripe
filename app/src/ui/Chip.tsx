@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import { radius, fonts } from '@/theme/tokens';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -30,7 +30,7 @@ export function Chip({
         },
       ]}>
       {icon ? <Icon name={icon} size={16} color={selected ? c.brandBlue : c.text} /> : null}
-      <Text variant="callout" style={{ color: selected ? c.brandBlue : c.text, fontFamily: selected ? 'DMSans_600SemiBold' : 'DMSans_400Regular' }}>
+      <Text variant="callout" style={{ color: selected ? c.brandBlue : c.text, fontFamily: selected ? fonts.semibold : fonts.regular }}>
         {label}
       </Text>
       {count !== undefined ? <Text variant="footnote" tone="dim">{count}</Text> : null}

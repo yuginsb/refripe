@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import type { JSX, Ref } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
@@ -14,10 +14,11 @@ import { ListingCard } from './ListingCard';
 
 /** Responsive grid (2 columns on phones, 3–4 on large web screens) of listing cards, with optional header, empty state, refresh and pagination. */
 export function ListingGrid({
-  listings, header, empty, refreshing = false, onRefresh, onEndReached, loadingMore, testID,
+  listings, header, empty, refreshing = false, onRefresh, onEndReached, loadingMore, testID, listRef,
 }: {
   listings: Listing[]; header?: JSX.Element | null; empty?: JSX.Element | null; refreshing?: boolean;
   onRefresh?: () => void; onEndReached?: () => void; loadingMore?: boolean; testID?: string;
+  listRef?: Ref<FlatList<Listing>>;
 }) {
   const router = useRouter();
   const { c } = useTheme();
@@ -28,6 +29,7 @@ export function ListingGrid({
   const { wide, cols, gutter } = useWebLayout();
   return (
     <FlatList
+      ref={listRef}
       key={`grid-${cols}`}
       testID={testID}
       data={listings}

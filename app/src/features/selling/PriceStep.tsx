@@ -4,7 +4,7 @@ import type { AppConfig, ListingDraft } from '@/api/types';
 import { DELIVERY, sizeLabel } from '@/lib/catalog';
 import { fcfa, parseFcfa, sellerNet } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import { radius, fonts } from '@/theme/tokens';
 import { Chip, Field, Photo, Text } from '@/ui';
 
 import { ChipWrap, percent, Section } from './parts';
@@ -32,7 +32,7 @@ export function PriceStep({
       <View style={{ gap: 8 }}>
         <Field testID="sell.price" label="Prix" keyboardType="number-pad" inputMode="numeric" placeholder="0" suffix="FCFA"
           value={draft.price != null ? fcfa(draft.price, false) : ''} error={priceError}
-          onChangeText={(t) => onChange({ price: parseFcfa(t) })} style={{ fontSize: 20, fontFamily: 'DMSans_700Bold' }} />
+          onChangeText={(t) => onChange({ price: parseFcfa(t) })} style={{ fontSize: 20, fontFamily: fonts.bold }} />
         {price >= MIN_PRICE ? (
           <View style={[styles.net, { backgroundColor: c.moneyTint }]}>
             <Text variant="body" testID="sell.net">

@@ -1,14 +1,16 @@
 // OWNER: ACHAT — Accueil: search, gender tabs, filters, "Pour toi" grid.
 import { useFocusEffect, useRouter } from 'expo-router';
 import Head from 'expo-router/head';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
 import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
-import { GuestWelcome } from '@/features/guest/GuestWelcome';
-import { SORTS } from '@/lib/catalog';
+import type { Listing } from '@/api/types';
+import { WebCategoryBar } from '@/features/catalog/components/WebCategoryBar';
+import { CoupsDeCoeur } from '@/features/home/CoupsDeCoeur';
+import { WebHero, type HeroAction } from '@/features/home/WebHero';
 import { ListingGrid } from '@/features/catalog/components/ListingGrid';
 import { GenderTabs, QuickFilters, SearchBox } from '@/features/catalog/components/FilterBar';
 import { ZeroResults } from '@/features/catalog/components/ZeroResults';
@@ -16,7 +18,9 @@ import { activeFilterCount, filterStore, useFilters } from '@/features/catalog/f
 import { useFeed } from '@/features/catalog/useFeed';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
-import { Button, Chip, ErrorState, Icon, Loading, Screen, Select, Text, Wordmark, useWebLayout, useWideWeb } from '@/ui';
+import { Button, Chip, ErrorState, Icon, Loading, Screen, Text, Wordmark, useWebLayout, useWideWeb } from '@/ui';
+
+const WEB = Platform.OS === 'web';
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
@@ -64,27 +68,45 @@ export default function Accueil() {
   const nearOn = !!myDistrict && filters.districts.length === 1 && filters.districts[0] === myDistrict;
 
   const clearAll = () => { setText(''); filterStore.clear(true); };
+  const listRef = useRef<FlatList<Listing>>(null);
+  const toGrid = () => setTimeout(() => listRef.current?.scrollToIndex({ index: 0, viewOffset: 24, animated: true }), 50);
+  const onHero = (a: HeroAction) => {
+    if (a === 'sell') { if (signedIn) router.push('/vendre'); else askSignIn('signup', '/vendre'); return; }
+    if (a === 'how') { router.push('/comment-ca-marche'); return; }
+    if (a === 'new') filterStore.patch({ sort: 'recent' });
+    toGrid();
+  };
+  const browsing = !filters.query && activeFilterCount(filters) === 0;
   const count = feed.total ?? feed.items.length;
+  const quick = (
+    <>
+      {mySizes.length ? (
+        <Chip testID="home.quick.size" label="Ma taille" selected={sizeOn}
+          onPress={() => filterStore.patch({ sizes: sizeOn ? [] : mySizes })} />
+      ) : null}
+      <Chip testID="home.quick.budget" label="Moins de 5 000" selected={budgetOn}
+        onPress={() => filterStore.patch({ priceMax: budgetOn ? null : 5000 })} />
+      {myDistrict ? (
+        <Chip testID="home.quick.near" label="Près de moi" icon="location-outline" selected={nearOn}
+          onPress={() => filterStore.patch({ districts: nearOn ? [] : [myDistrict] })} />
+      ) : null}
+    </>
+  );
 
   const header = useMemo(() => (
     <View>
-      {!signedIn && !filters.query ? <GuestWelcome /> : null}
-      <View style={styles.sectionHead}>
+      {WEB && browsing ? <View style={{ paddingHorizontal: 6 }}><WebHero onAction={onHero} /></View> : null}
+      {wide && browsing ? <View style={{ paddingHorizontal: 6 }}><CoupsDeCoeur onSeeAll={() => { filterStore.patch({ sort: 'popular' }); toGrid(); }} /></View> : null}
+      <View style={[styles.sectionHead, wide && { paddingTop: 32 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexShrink: 1 }}>
-          <Text variant="title3">{signedIn ? 'Pour toi' : filters.query ? 'Résultats' : 'Les dernières pièces'}</Text>
+          <Text variant={wide ? 'title' : 'title3'}>{filters.query ? 'Résultats' : wide ? 'Toutes les annonces' : signedIn ? 'Pour toi' : 'Les dernières pièces'}</Text>
           {feed.total != null && feed.total > 0 ? (
             <Text variant="footnote" tone="dim">{count} article{count > 1 ? 's' : ''}</Text>
           ) : null}
         </View>
-        {wide ? (
-          <View style={{ width: 210 }}>
-            <Select testID="home.sort" label="" value={filters.sort} onChange={(v) => filterStore.patch({ sort: v })}
-              options={SORTS.map((x) => ({ value: x.value, label: x.label }))} />
-          </View>
-        ) : null}
       </View>
     </View>
-  ), [feed.total, count, signedIn, filters.query, filters.sort, wide]);
+  ), [feed.total, count, signedIn, filters.query, wide, browsing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Screen wide scroll={false} padded={false}>
@@ -92,7 +114,16 @@ export default function Accueil() {
         <title>ReFripe, la fripe d&apos;Abidjan et de Dakar</title>
         <meta name="description" content="Vêtements de seconde main entre particuliers à Abidjan et Dakar. Paiement Wave ou Orange Money protégé jusqu'à la réception." />
       </Head>
-      <View style={[styles.top, { borderBottomColor: c.line }, wide && { maxWidth: '100%', paddingHorizontal: gutter }]}>
+      {wide ? (
+        <View style={{ paddingHorizontal: gutter }}>
+          <WebCategoryBar gender={filters.gender} onGender={(g) => filterStore.patch({ gender: g })}
+            filterCount={activeFilterCount(filters)} onFilters={() => router.push('/filtres')}
+            sort={filters.sort} onSort={(v) => filterStore.patch({ sort: v })}>
+            {quick}
+          </WebCategoryBar>
+        </View>
+      ) : (
+      <View style={[styles.top, { borderBottomColor: c.line }]}>
         <View style={styles.bar}>
           {wide ? <View /> : <Wordmark size={22} />}
           {!signedIn ? (
@@ -109,27 +140,20 @@ export default function Accueil() {
           </Pressable>
           )}
         </View>
-        <View style={wide ? { maxWidth: 760 } : undefined}><SearchBox value={text} onChange={setText} /></View>
+        <SearchBox value={text} onChange={setText} />
         <GenderTabs value={filters.gender} onChange={(g) => filterStore.patch({ gender: g })} />
         <QuickFilters count={activeFilterCount(filters)} onOpen={() => router.push('/filtres')}>
-          {mySizes.length ? (
-            <Chip testID="home.quick.size" label="Ma taille" selected={sizeOn}
-              onPress={() => filterStore.patch({ sizes: sizeOn ? [] : mySizes })} />
-          ) : null}
-          <Chip testID="home.quick.budget" label="− 5 000" selected={budgetOn}
-            onPress={() => filterStore.patch({ priceMax: budgetOn ? null : 5000 })} />
-          {myDistrict ? (
-            <Chip testID="home.quick.near" label="Près de moi" icon="location-outline" selected={nearOn}
-              onPress={() => filterStore.patch({ districts: nearOn ? [] : [myDistrict] })} />
-          ) : null}
+          {quick}
         </QuickFilters>
       </View>
+      )}
       {feed.loading && !feed.items.length ? (
         <Loading />
       ) : feed.error && !feed.items.length ? (
         <ErrorState error={feed.error} onRetry={feed.reload} />
       ) : (
         <ListingGrid
+          listRef={listRef}
           testID="home.grid"
           listings={feed.items}
           header={feed.items.length ? header : null}

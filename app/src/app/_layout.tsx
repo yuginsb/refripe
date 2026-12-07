@@ -1,4 +1,5 @@
 import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
+import { Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from '@expo-google-fonts/poppins';
 import { Unbounded_900Black } from '@expo-google-fonts/unbounded';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider, useRouter, type Href } from 'expo-router';
@@ -12,13 +13,14 @@ import { GUEST_BROWSING, takeReturnPath } from '@/auth/guest';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 import { ToastProvider, TopNav, useWideWeb } from '@/ui';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [loaded] = useFonts({
     DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, Unbounded_900Black,
+    ...(Platform.OS === 'web' ? { Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } : {}),
   });
   if (!loaded) return null;
   return (

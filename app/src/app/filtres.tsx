@@ -10,7 +10,7 @@ import { filterStore, pruneSizes, sizeChipLabel, sizeSections, toggle, useFilter
 import { useRemovalHelp } from '@/features/catalog/useRemovalHelp';
 import { BUDGETS, CONDITIONS, DISTRICTS, ITEM_TYPES, SORTS } from '@/lib/catalog';
 import { useTheme } from '@/theme/ThemeProvider';
-import { space } from '@/theme/tokens';
+import { space, fonts } from '@/theme/tokens';
 import { Button, Chip, Icon, Screen, Text } from '@/ui';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -80,7 +80,7 @@ export default function Filtres() {
           ),
           headerRight: () => (
             <Pressable onPress={() => filterStore.clear()} accessibilityRole="button" style={styles.headerBtn} testID="filters.clear">
-              <Text variant="callout" tone="accent" style={{ fontFamily: 'DMSans_600SemiBold' }}>Effacer</Text>
+              <Text variant="callout" tone="accent" style={{ fontFamily: fonts.semibold }}>Effacer</Text>
             </Pressable>
           ),
         }}

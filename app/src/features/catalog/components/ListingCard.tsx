@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import type { Listing, UUID } from '@/api/types';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
+import { fonts, radius } from '@/theme/tokens';
 import { Icon, Photo, Text } from '@/ui';
 
 /** Reserved for another member, reservation still running. */
@@ -52,6 +52,7 @@ export function ListingCard({
 }) {
   const { c } = useTheme();
   const reserved = reservedForOther(listing, me);
+  if (Platform.OS === 'web') return <WebTile listing={listing} favorite={favorite} onToggleFavorite={onToggleFavorite} onPress={onPress} reserved={reserved} />;
   return (
     <Pressable
       onPress={onPress}
@@ -79,7 +80,49 @@ export function ListingCard({
   );
 }
 
+/** Web: photo on top, price in a dark footer, « Prix en baisse » in turquoise (web mock-up). */
+function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved }: {
+  listing: Listing; favorite: boolean; onToggleFavorite: () => void; onPress: () => void; reserved: boolean;
+}) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel={`${listing.title}, ${fcfa(listing.price)}`}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.tile, {
+        backgroundColor: c.card, borderColor: hovered ? c.lineStrong : c.line, opacity: pressed ? 0.9 : 1,
+        transform: [{ translateY: hovered ? -2 : 0 }],
+      }]}>
+      <View>
+        <Photo photo={listing.photos[0]} id={listing.id} alt={listing.title} style={styles.tilePhoto} />
+        {reserved ? <View style={styles.badges} pointerEvents="none"><Badge label="Réservé" tone="dim" onPhoto /></View> : null}
+        {!reserved && listing.oldPrice ? (
+          <View pointerEvents="none" style={[styles.drop, { backgroundColor: c.teal }]}>
+            <Text variant="footnote" style={{ color: c.onTeal, fontFamily: fonts.semibold }}>Prix en baisse</Text>
+          </View>
+        ) : null}
+        <View style={styles.heartPos}>
+          <HeartButton on={favorite} onPress={onToggleFavorite} />
+        </View>
+      </View>
+      <View style={styles.foot}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <Text style={{ fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
+          {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
+        </View>
+        <Text variant="subheadline" numberOfLines={1} style={{ color: c.text }}>{listing.title}</Text>
+        <Text variant="footnote" tone="dim" numberOfLines={1}>{shortSize(listing)}, {listing.district}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  tile: { borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
+  tilePhoto: { width: '100%', aspectRatio: 1 },
+  drop: { position: 'absolute', left: 10, bottom: 10, paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill },
+  foot: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 14, gap: 1 },
   photo: { width: '100%', aspectRatio: 4 / 5 },
   badges: { position: 'absolute', left: 8, top: 8 },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },

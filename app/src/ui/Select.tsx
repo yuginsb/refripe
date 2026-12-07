@@ -12,10 +12,12 @@ export interface SelectOption<T extends string> { value: T; label: string }
 
 /** Drop-down list: a field that opens a list sheet (search when the list is long). Works on iOS, Android and web. */
 export function Select<T extends string>({
-  label, value, options, onChange, placeholder = 'Choisir', disabled, testID,
+  label, value, options, onChange, placeholder = 'Choisir', disabled, testID, pill = false,
 }: {
   label: string; value: T | null; options: SelectOption<T>[]; onChange: (v: T) => void;
   placeholder?: string; disabled?: boolean; testID?: string;
+  /** Compact rounded button (« Trier par ⌄ ») instead of a form field; the label goes inside. */
+  pill?: boolean;
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -27,7 +29,19 @@ export function Select<T extends string>({
 
   return (
     <View style={{ gap: 6 }}>
-      {label ? <Text variant="subheadline" tone="dim">{label}</Text> : null}
+      {label && !pill ? <Text variant="subheadline" tone="dim">{label}</Text> : null}
+      {pill ? (
+        <Pressable
+          testID={testID}
+          accessibilityRole="button"
+          accessibilityLabel={`${label} : ${current?.label ?? placeholder}`}
+          accessibilityState={{ expanded: open }}
+          onPress={() => { setQ(''); setOpen(true); }}
+          style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.pill, { borderColor: c.lineStrong, backgroundColor: hovered ? c.paperDim : c.card, opacity: pressed ? 0.8 : 1 }]}>
+          <Text variant="callout" style={{ fontFamily: fonts.medium }} numberOfLines={1}>{label}</Text>
+          <Icon name="chevron-down" size={16} color={c.text} />
+        </Pressable>
+      ) : (
       <Pressable
         testID={testID}
         accessibilityRole="button"
@@ -40,6 +54,7 @@ export function Select<T extends string>({
         </Text>
         <Icon name="chevron-down" size={18} color={c.textDim} />
       </Pressable>
+      )}
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={() => setOpen(false)} accessibilityLabel="Fermer" />
@@ -84,6 +99,7 @@ export function Select<T extends string>({
 }
 
 const styles = StyleSheet.create({
+  pill: { minHeight: 42, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   field: { minHeight: 48, borderRadius: radius.lg, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   sheet: {

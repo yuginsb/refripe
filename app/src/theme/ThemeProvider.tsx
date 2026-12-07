@@ -1,8 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
-import { palette, type Colors } from './tokens';
+import { palette, webNight, type Colors } from './tokens';
+
+const WEB = Platform.OS === 'web';
 
 /** Réglages › Apparence, also offered at sign-up. */
 export type AppearanceMode = 'system' | 'light' | 'dark';
@@ -20,7 +22,8 @@ const ThemeContext = createContext<ThemeValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [mode, setModeState] = useState<AppearanceMode>('system');
+  // The web site is dark by default (night mock-up); the apps follow the phone.
+  const [mode, setModeState] = useState<AppearanceMode>(WEB ? 'dark' : 'system');
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((v) => {
@@ -31,7 +34,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ThemeValue>(() => {
     const dark = mode === 'dark' || (mode === 'system' && system === 'dark');
     return {
-      c: dark ? palette.dark : palette.light,
+      c: dark ? (WEB ? webNight : palette.dark) : palette.light,
       dark,
       mode,
       setMode: (m) => {

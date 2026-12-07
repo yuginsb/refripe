@@ -24,7 +24,7 @@ import { hourMinute } from '@/lib/dates';
 import { useLoad } from '@/lib/useLoad';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { radius, space, fonts } from '@/theme/tokens';
 import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, useWebLayout, useWideWeb, type IconName } from '@/ui';
 
 function RoundButton({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
@@ -163,7 +163,7 @@ export default function Annonce() {
             <View style={[styles.protect, { backgroundColor: c.moneyTint }]}>
               <Icon name="lock-closed" size={18} color={c.money} />
               <Text variant="callout" style={{ flex: 1 }}>
-                <Text variant="callout" tone="money" style={{ fontFamily: 'DMSans_600SemiBold' }}>Paiement protégé</Text> jusqu&apos;à la réception
+                <Text variant="callout" tone="money" style={{ fontFamily: fonts.semibold }}>Paiement protégé</Text> jusqu&apos;à la réception
               </Text>
             </View>
 
