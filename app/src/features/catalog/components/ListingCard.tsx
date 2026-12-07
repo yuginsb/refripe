@@ -4,7 +4,7 @@ import type { Listing, UUID } from '@/api/types';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
-import { Icon, Photo, Text, useWideWeb } from '@/ui';
+import { Icon, Photo, Text } from '@/ui';
 
 /** Reserved for another member, reservation still running. */
 export function reservedForOther(l: Listing, me: UUID | null, now = Date.now()): boolean {
@@ -80,50 +80,72 @@ export function ListingCard({
   );
 }
 
-/** Web: photo on top, price in a dark footer, « Prix en baisse » in turquoise (web mock-up). */
+/** « -17 % », « Nouveau » (less than a week old) or « Réservé » for the web card's corner. */
+function cornerBadge(l: Listing, reserved: boolean): { label: string; tone: 'deal' | 'new' | 'dim' } | null {
+  if (reserved) return { label: 'Réservé', tone: 'dim' };
+  if (l.oldPrice && l.oldPrice > l.price) return { label: `-${Math.round((1 - l.price / l.oldPrice) * 100)} %`, tone: 'deal' };
+  if (Date.now() - new Date(l.createdAt).getTime() < 7 * 86400000) return { label: 'Nouveau', tone: 'new' };
+  return null;
+}
+
+/**
+ * Web marketplace card: rounded card, photo inset, badge top-left, heart top-right, title, price
+ * (and the old one), size and commune, round « bag » button that opens the listing.
+ */
 function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved }: {
   listing: Listing; favorite: boolean; onToggleFavorite: () => void; onPress: () => void; reserved: boolean;
 }) {
   const { c } = useTheme();
-  const wide = useWideWeb();
+  const badge = cornerBadge(listing, reserved);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="link"
       accessibilityLabel={`${listing.title}, ${fcfa(listing.price)}`}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.tile, {
-        backgroundColor: c.card, borderColor: hovered ? c.lineStrong : c.line, opacity: pressed ? 0.9 : 1,
+        backgroundColor: c.card, borderColor: hovered ? c.lineStrong : c.line, opacity: pressed ? 0.92 : 1,
         transform: [{ translateY: hovered ? -2 : 0 }],
       }]}>
       <View>
         <Photo photo={listing.photos[0]} id={listing.id} alt={listing.title} style={styles.tilePhoto} />
-        {reserved ? <View style={styles.badges} pointerEvents="none"><Badge label="Réservé" tone="dim" onPhoto /></View> : null}
-        {!reserved && listing.oldPrice ? (
-          <View pointerEvents="none" style={[styles.drop, { backgroundColor: c.teal }]}>
-            <Text variant="footnote" style={{ color: c.onTeal, fontFamily: fonts.semibold }}>Prix en baisse</Text>
+        {badge ? (
+          <View pointerEvents="none" style={[styles.corner, {
+            backgroundColor: badge.tone === 'deal' ? c.accent : badge.tone === 'new' ? c.ink : c.overlay,
+          }]}>
+            <Text variant="caption" style={{ color: badge.tone === 'deal' ? c.onAccent : badge.tone === 'new' ? c.onInk : c.text, fontFamily: fonts.medium }}>{badge.label}</Text>
           </View>
         ) : null}
-        <View style={styles.heartPos}>
-          <HeartButton on={favorite} onPress={onToggleFavorite} />
-        </View>
+        <Pressable testID={`card.heart.${listing.id}`} onPress={onToggleFavorite} hitSlop={6} accessibilityRole="button"
+          accessibilityLabel={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} accessibilityState={{ selected: favorite }}
+          style={[styles.tileHeart, { backgroundColor: c.overlay }]}>
+          <Icon name={favorite ? 'heart' : 'heart-outline'} size={18} color={favorite ? c.accent : c.text} />
+        </Pressable>
       </View>
       <View style={styles.foot}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-          <Text style={{ fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
+        <Text variant="callout" numberOfLines={1} style={{ color: c.text, fontFamily: fonts.medium }}>{listing.title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
+          <Text style={{ fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
           {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
-          {wide ? <Text variant="footnote" tone="dim" numberOfLines={1} style={{ flex: 1, textAlign: 'right' }}>{shortSize(listing)}, {listing.district}</Text> : null}
         </View>
-        {wide ? null : <Text variant="footnote" tone="dim" numberOfLines={1}>{shortSize(listing)}, {listing.district}</Text>}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, paddingRight: 44 }}>
+          <Icon name="location-outline" size={13} color={c.textDim} />
+          <Text variant="footnote" tone="dim" numberOfLines={1} style={{ flex: 1 }}>{shortSize(listing)}, {listing.district}</Text>
+        </View>
+        <View style={[styles.go, { backgroundColor: c.accent }]} pointerEvents="none">
+          <Icon name="bag-handle-outline" size={18} color={c.onAccent} />
+        </View>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  tile: { borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
-  tilePhoto: { width: '100%', aspectRatio: 6 / 5 },
-  drop: { position: 'absolute', left: 10, bottom: 10, paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill },
-  foot: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
+  tile: { borderRadius: 16, borderWidth: 1, padding: 10 },
+  tilePhoto: { width: '100%', aspectRatio: 1, borderRadius: 12 },
+  corner: { position: 'absolute', left: 8, top: 8, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 7 },
+  tileHeart: { position: 'absolute', right: 8, top: 8, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  foot: { paddingHorizontal: 4, paddingTop: 10, paddingBottom: 2 },
+  go: { position: 'absolute', right: 2, bottom: 0, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   photo: { width: '100%', aspectRatio: 4 / 5 },
   badges: { position: 'absolute', left: 8, top: 8 },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },

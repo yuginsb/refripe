@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,6 +22,15 @@ export function Select<T extends string>({
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
+  // Pill: the list drops down right under the button (anchored to its position on screen).
+  type Measurable = { measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => void };
+  const trigger = useRef<Measurable | null>(null);
+  const [anchor, setAnchor] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const openPill = () => {
+    const node = trigger.current;
+    if (!node) { setOpen(true); return; }
+    node.measureInWindow((x: number, y: number, w: number, h: number) => { setAnchor({ x, y, w, h }); setOpen(true); });
+  };
   const [q, setQ] = useState('');
   const current = options.find((o) => o.value === value);
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -32,11 +41,12 @@ export function Select<T extends string>({
       {label && !pill ? <Text variant="subheadline" tone="dim">{label}</Text> : null}
       {pill ? (
         <Pressable
+          ref={trigger as never}
           testID={testID}
           accessibilityRole="button"
           accessibilityLabel={`${label} : ${current?.label ?? placeholder}`}
           accessibilityState={{ expanded: open }}
-          onPress={() => { setQ(''); setOpen(true); }}
+          onPress={openPill}
           style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.pill, { borderColor: c.lineStrong, backgroundColor: hovered ? c.paperDim : c.card, opacity: pressed ? 0.8 : 1 }]}>
           <Text variant="callout" style={{ fontFamily: fonts.medium }} numberOfLines={1}>{label}</Text>
           <Icon name="chevron-down" size={16} color={c.text} />
@@ -56,6 +66,29 @@ export function Select<T extends string>({
       </Pressable>
       )}
 
+      {pill ? (
+        <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+          <Pressable style={styles.scrim} onPress={() => setOpen(false)} accessibilityLabel="Fermer" />
+          <View style={[styles.drop, { backgroundColor: c.card, borderColor: c.lineStrong },
+            anchor ? { top: anchor.y + anchor.h + 6, left: Math.max(8, anchor.x + anchor.w - 230) } : { top: 80, right: 16 }]}>
+            {options.map((item) => {
+              const on = item.value === value;
+              return (
+                <Pressable
+                  key={item.value}
+                  testID={testID ? `${testID}.${item.value}` : undefined}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  onPress={() => { onChange(item.value); setOpen(false); }}
+                  style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.dropRow, { backgroundColor: hovered ? c.paperDim : 'transparent' }]}>
+                  <Text variant="callout" style={{ flex: 1, color: on ? c.accentText : c.text, fontFamily: on ? fonts.medium : fonts.regular }}>{item.label}</Text>
+                  {on ? <Icon name="checkmark" size={18} color={c.accentText} /> : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        </Modal>
+      ) : (
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={() => setOpen(false)} accessibilityLabel="Fermer" />
         <View style={[styles.sheet, { backgroundColor: c.card, paddingBottom: insets.bottom + space.md }]}>
@@ -94,11 +127,14 @@ export function Select<T extends string>({
           />
         </View>
       </Modal>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  drop: { position: 'absolute', width: 230, borderRadius: 14, borderWidth: 1, paddingVertical: 6, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
+  dropRow: { minHeight: 42, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   pill: { minHeight: 42, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   field: { minHeight: 48, borderRadius: radius.lg, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },

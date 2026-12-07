@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { fonts, radius } from '@/theme/tokens';
-import { Hanger, Icon, Text, useWebLayout } from '@/ui';
+import { Icon, Text, useWebLayout } from '@/ui';
 
 import { HeroFade } from './HeroFade';
+import { HeroMark } from './HeroMark';
 
 // The clothes rack of the web mock-up, used as is (arcs in ReFripe blue).
 const RACK = require('../../../assets/web/hero-rack.webp');
@@ -16,9 +17,9 @@ type Slide = { eyebrow: string; before: string; hot: string; sub: string; brand?
 
 const SLIDES: Slide[] = [
   { eyebrow: 'Mode durable, style unique', before: 'Donne une seconde vie à tes ', hot: 'vêtements\u00a0!', sub: 'Achète, vends, recycle avec ', brand: true, cta: 'Explorer la boutique', action: 'shop' },
-  { eyebrow: 'Vide ton dressing', before: 'Ce que tu ne portes plus ', hot: 'vaut de l’argent.', sub: 'Quelques photos, un prix, et tu es payée par Wave ou Orange Money.', cta: 'Vendre un article', action: 'sell' },
-  { eyebrow: 'Achat protégé', before: 'Ton argent reste bloqué ', hot: 'jusqu’à la réception.', sub: 'La vendeuse est payée seulement quand tu as l’article en main.', cta: 'Comment ça marche', action: 'how' },
-  { eyebrow: 'Abidjan et Dakar', before: 'Des pièces uniques ', hot: 'près de chez toi.', sub: 'Point relais, main propre ou Yango : tu choisis.', cta: 'Voir les nouveautés', action: 'new' },
+  { eyebrow: 'Vide ton dressing', before: 'Tes vêtements dorment\u00a0? ', hot: 'Vends-les.', sub: 'Quelques photos, un prix, payée par Wave ou Orange Money.', cta: 'Vendre un article', action: 'sell' },
+  { eyebrow: 'Achat protégé', before: 'Paie en toute ', hot: 'sérénité.', sub: 'Ton argent reste bloqué jusqu’à la réception.', cta: 'Comment ça marche', action: 'how' },
+  { eyebrow: 'Abidjan et Dakar', before: 'Des pièces uniques ', hot: 'près de chez toi.', sub: 'Point relais, main propre ou Yango.', cta: 'Voir les nouveautés', action: 'new' },
 ];
 
 const NAVY = '#0A1A31'; // same navy as the photo's background
@@ -50,12 +51,11 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
       onHoverOut={() => setPaused(false)}
       style={[styles.card, wide && { height: H }]}
       testID="home.hero">
-      <View style={[styles.text, wide ? { paddingTop: 34, paddingBottom: 30, paddingLeft: 36, paddingRight: 8 } : { padding: 22 }]}>
+      <View style={[styles.text, wide ? { paddingTop: 30, paddingBottom: 52, paddingLeft: 36, paddingRight: 8 } : { padding: 22 }]}>
         <View style={styles.row}>
           {roomy ? (
             <View style={styles.mark}>
-              <Hanger size={64} color={INK} />
-              <View style={styles.leaf}><Icon name="leaf" size={26} color={BLUE} /></View>
+              <HeroMark size={78} color={INK} leaf={BLUE} ground={NAVY} />
             </View>
           ) : null}
           <View style={{ flex: 1, gap: 8 }}>
@@ -79,7 +79,7 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
             </View>
           </View>
         </View>
-        <View style={[styles.dots, wide && { marginLeft: 0 }]} accessibilityRole="tablist">
+        <View style={[styles.dots, wide ? { position: 'absolute', left: 36, bottom: 24 } : { marginTop: 4 }]} accessibilityRole="tablist">
           {SLIDES.map((x, k) => (
             <Pressable key={k} accessibilityRole="tab" accessibilityLabel={`Bannière ${k + 1} sur ${SLIDES.length}`} accessibilityState={{ selected: k === i }}
               onPress={() => setI(k)} hitSlop={8} style={[styles.dot, { backgroundColor: k === i ? ORANGE : 'rgba(255,255,255,0.28)', width: k === i ? 22 : 9 }]} />
@@ -101,8 +101,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: NAVY, borderRadius: radius.xl + 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden', flexDirection: 'row', marginTop: 18, cursor: 'auto' } as object,
   text: { flex: 1, justifyContent: 'space-between', gap: 22, minWidth: 0 },
   row: { flexDirection: 'row', gap: 22, alignItems: 'flex-start' },
-  mark: { width: 76, paddingTop: 40 },
-  leaf: { position: 'absolute', left: 34, top: 76 },
+  mark: { width: 80, paddingTop: 36 },
   eyebrow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   line: { height: 1.5, width: 90, opacity: 0.7 },
   title: { color: INK, fontFamily: fonts.bold },

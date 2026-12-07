@@ -31,9 +31,9 @@ export function WebCategoryBar({
               onPress={() => onGender(g.value)}
               style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [
                 styles.pill,
-                on ? [{ backgroundColor: c.accent }, styles.glow] : { backgroundColor: hovered ? c.paperDim : 'transparent' },
+                { borderBottomColor: on ? c.accent : hovered ? c.lineStrong : 'transparent' },
               ]}>
-              <Text variant="body" style={{ color: on ? c.onAccent : c.text, fontFamily: on ? fonts.semibold : fonts.regular }}>{g.label}</Text>
+              <Text variant="body" style={{ color: on ? c.accentText : c.text, fontFamily: on ? fonts.semibold : fonts.regular }}>{g.label}</Text>
             </Pressable>
           );
         })}
@@ -62,10 +62,9 @@ export function WebCategoryBar({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
-  pills: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  pill: { minHeight: 46, paddingHorizontal: 22, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-  glow: { shadowColor: '#EA580C', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 4 } },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, paddingTop: 14, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth },
+  pills: { flexDirection: 'row', alignItems: 'stretch', gap: 28, flexWrap: 'wrap', alignSelf: 'stretch' },
+  pill: { minHeight: 46, justifyContent: 'center', borderBottomWidth: 3, marginBottom: -14, paddingBottom: 11 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   btn: { minHeight: 42, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   count: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },

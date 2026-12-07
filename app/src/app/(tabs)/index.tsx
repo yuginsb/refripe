@@ -8,8 +8,10 @@ import { repo } from '@/api';
 import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
 import type { Listing } from '@/api/types';
+import { FiltersPopup } from '@/features/catalog/components/FiltersPopup';
 import { WebCategoryBar } from '@/features/catalog/components/WebCategoryBar';
-import { CoupsDeCoeur } from '@/features/home/CoupsDeCoeur';
+import { CategoryCards, type CategoryPick } from '@/features/home/CategoryCards';
+import { Rail } from '@/features/home/Rail';
 import { WebHero, type HeroAction } from '@/features/home/WebHero';
 import { ListingGrid } from '@/features/catalog/components/ListingGrid';
 import { GenderTabs, QuickFilters, SearchBox } from '@/features/catalog/components/FilterBar';
@@ -69,6 +71,7 @@ export default function Accueil() {
 
   const clearAll = () => { setText(''); filterStore.clear(true); };
   const listRef = useRef<FlatList<Listing>>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const toGrid = () => setTimeout(() => listRef.current?.scrollToIndex({ index: 0, viewOffset: 24, animated: true }), 50);
   const onHero = (a: HeroAction) => {
     if (a === 'sell') { if (signedIn) router.push('/vendre'); else askSignIn('signup', '/vendre'); return; }
@@ -77,6 +80,10 @@ export default function Accueil() {
     toGrid();
   };
   const browsing = !filters.query && activeFilterCount(filters) === 0;
+  const onCategory = (p: CategoryPick) => {
+    filterStore.patch({ gender: p.gender ?? null, itemTypes: p.itemTypes ?? [] });
+    toGrid();
+  };
   const count = feed.total ?? feed.items.length;
   const quick = (
     <>
@@ -96,7 +103,15 @@ export default function Accueil() {
   const header = useMemo(() => (
     <View>
       {WEB && browsing ? <View style={{ paddingHorizontal: wide ? 10 : 6 }}><WebHero onAction={onHero} /></View> : null}
-      {wide && browsing ? <View style={{ paddingHorizontal: 10 }}><CoupsDeCoeur onSeeAll={() => { filterStore.patch({ sort: 'popular' }); toGrid(); }} /></View> : null}
+      {wide && browsing ? (
+        <View style={{ paddingHorizontal: 10 }}>
+          <CategoryCards onPick={onCategory} onAll={() => setFiltersOpen(true)} />
+          <Rail testID="home.coups" title="Nos coups de cœur" icon="heart" sort="popular" action="Voir tous"
+            onAction={() => { filterStore.patch({ sort: 'popular' }); toGrid(); }} />
+          <Rail testID="home.new" title="Nouveautés" sort="recent" action="Voir toutes les nouveautés"
+            onAction={() => { filterStore.patch({ sort: 'recent' }); toGrid(); }} />
+        </View>
+      ) : null}
       <View style={[styles.sectionHead, wide && { paddingTop: 32, paddingHorizontal: 10 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexShrink: 1 }}>
           <Text variant={wide ? 'title' : 'title3'}>{filters.query ? 'Résultats' : wide ? 'Toutes les annonces' : signedIn ? 'Pour toi' : 'Les dernières pièces'}</Text>
@@ -117,9 +132,10 @@ export default function Accueil() {
       {wide ? (
         <View style={{ paddingHorizontal: gutter }}>
           <WebCategoryBar gender={filters.gender} onGender={(g) => filterStore.patch({ gender: g })}
-            filterCount={activeFilterCount(filters)} onFilters={() => router.push('/filtres')}
+            filterCount={activeFilterCount(filters)} onFilters={() => setFiltersOpen(true)}
             sort={filters.sort} onSort={(v) => filterStore.patch({ sort: v })}>
           </WebCategoryBar>
+          <FiltersPopup open={filtersOpen} onClose={() => setFiltersOpen(false)} />
         </View>
       ) : (
       <View style={[styles.top, { borderBottomColor: c.line }]}>

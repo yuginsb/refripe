@@ -139,6 +139,9 @@ export function TopNav() {
         </View>
 
         <View style={styles.right}>
+          <View style={{ marginRight: 8 }}>
+            <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => (signedIn ? goTab('/vendre') : ask('signup', '/vendre'))} />
+          </View>
           {signedIn ? ICONS.map(iconBtn) : iconBtn(ICONS[2])}
           {compact ? null : <AppearanceButton compact testID="nav.appearance" />}
           {signedIn ? (
@@ -149,7 +152,6 @@ export function TopNav() {
           ) : pathname === '/connexion' ? null : (
             <Button testID="nav.signin" title="Se connecter" kind="secondary" small onPress={() => ask('login')} />
           )}
-          <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => (signedIn ? goTab('/vendre') : ask('signup', '/vendre'))} />
         </View>
       </View>
     </View>
