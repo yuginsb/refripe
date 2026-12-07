@@ -30,7 +30,7 @@ export function useWebLayout() {
   const { width } = useWindowDimensions();
   const wide = Platform.OS === 'web' && width >= 768;
   const gutter = !wide ? space.gutter : width >= 1600 ? 56 : width >= 1200 ? 40 : 28;
-  const cols = !wide ? 2 : Math.max(3, Math.min(8, Math.floor((width - 2 * gutter) / 230)));
+  const cols = !wide ? 2 : Math.max(3, Math.min(8, Math.floor((width - 2 * gutter) / 285)));
   return { wide, gutter, cols, width };
 }
 
@@ -112,7 +112,7 @@ export function TopNav() {
     <View accessibilityRole="header" style={[styles.bar, { backgroundColor: c.paper, borderBottomColor: c.line, paddingHorizontal: gutter }]}>
       <View style={styles.inner}>
         <Pressable accessibilityRole="link" accessibilityLabel="Accueil ReFripe" onPress={() => { filterStore.clear(true); setText(''); goTab('/'); }}>
-          <Wordmark size={compact ? 26 : 30} />
+          <Wordmark size={compact ? 28 : 34} />
         </Pressable>
 
         <View style={styles.searchWrap}>

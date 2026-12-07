@@ -39,13 +39,13 @@ export function ListingGrid({
       ListEmptyComponent={empty ?? undefined}
       ListFooterComponent={loadingMore ? <Loading /> : <View style={{ height: space.xxl }} />}
       columnWrapperStyle={styles.row}
-      contentContainerStyle={[styles.content, wide && { maxWidth: '100%', paddingHorizontal: gutter - 6 }]}
+      contentContainerStyle={[styles.content, wide && { maxWidth: '100%', paddingHorizontal: gutter - 10 }]}
       keyboardShouldPersistTaps="handled"
       onEndReached={onEndReached}
       onEndReachedThreshold={0.6}
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.textDim} /> : undefined}
       renderItem={({ item }) => (
-        <View style={[styles.cell, { width: `${100 / cols}%` }]}>
+        <View style={[styles.cell, { width: `${100 / cols}%` }, wide && { paddingHorizontal: 10 }]}>
           <ListingCard
             listing={item}
             me={userId}

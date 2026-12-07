@@ -28,9 +28,9 @@ export const palette = {
     ink: '#15161A',          // inverse surfaces (toasts)
     onInk: '#FFFFFF',
     overlay: 'rgba(255,255,255,0.92)', // round buttons over photos
-    teal: '#1FB5A8',         // web: logo « Re », « Prix en baisse », secondary links
-    tealText: '#0B7F76',
-    onTeal: '#06212B',
+    teal: '#1F5FD6',         // web: « Prix en baisse », secondary links (ReFripe blue)
+    tealText: '#1F5FD6',
+    onTeal: '#FFFFFF',
   },
   dark: {
     paper: '#0B1630',
@@ -56,16 +56,16 @@ export const palette = {
     ink: '#F2F5FA',
     onInk: '#0B1630',
     overlay: 'rgba(19,33,63,0.92)',
-    teal: '#2CC7B9',
-    tealText: '#3DD6C8',
-    onTeal: '#06212B',
+    teal: '#2F6FE0',
+    tealText: '#6EA0FF',
+    onTeal: '#FFFFFF',
   },
 } as const;
 
 export type Colors = { [K in keyof typeof palette.light]: string };
 
 /**
- * Web « nuit » (from the web mock-up): deeper navy, vivid orange actions, turquoise accents.
+ * Web « nuit » (from the web mock-up): deeper navy, vivid orange actions, ReFripe blue accents.
  * Same keys as palette.dark; applied on the web only.
  */
 export const webNight: Colors = {
@@ -77,7 +77,7 @@ export const webNight: Colors = {
   accent: '#EA580C',
   accentText: '#FF8A4C',
   brandOrange: '#FF6A2B',
-  brandBlue: '#2CC7B9',
+  brandBlue: '#6EA0FF',
   accentTint: 'rgba(234,88,12,0.18)',
   overlay: 'rgba(10,19,40,0.88)',
 };
@@ -96,15 +96,16 @@ export const radius = { sm: 8, md: 10, lg: 12, xl: 18, sheet: 20, pill: 999 } as
 
 /**
  * Font family names registered in the root layout (@expo-google-fonts).
- * Web: Poppins (wide, round, from the web mock-up). Apps: DM Sans.
+ * Web (fonts of the web mock-up): Inter for text, Poppins for titles, prices and the logo,
+ * light on bold (« bold » is Poppins semi-bold, « semibold » is Inter medium). Apps: DM Sans.
  */
 const WEB = Platform.OS === 'web';
 export const fonts = {
-  regular: WEB ? 'Poppins_400Regular' : 'DMSans_400Regular',
-  medium: WEB ? 'Poppins_500Medium' : 'DMSans_500Medium',
-  semibold: WEB ? 'Poppins_600SemiBold' : 'DMSans_600SemiBold',
-  bold: WEB ? 'Poppins_700Bold' : 'DMSans_700Bold',
-  brand: WEB ? 'Poppins_800ExtraBold' : 'Unbounded_900Black',
+  regular: WEB ? 'Inter_400Regular' : 'DMSans_400Regular',
+  medium: WEB ? 'Inter_500Medium' : 'DMSans_500Medium',
+  semibold: WEB ? 'Inter_500Medium' : 'DMSans_600SemiBold',
+  bold: WEB ? 'Poppins_600SemiBold' : 'DMSans_700Bold',
+  brand: WEB ? 'Poppins_700Bold' : 'Unbounded_900Black',
 };
 
 /** One family everywhere (see fonts); no tightened tracking. */

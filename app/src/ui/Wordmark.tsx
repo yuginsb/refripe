@@ -7,13 +7,13 @@ import { Hanger } from './Hanger';
 
 /**
  * The ReFripe logo. Apps: « Re » blue, « Fripe » orange.
- * Web: « Re » turquoise, « Fripe » orange, with a coat hanger above « Re ».
+ * Web: the same colours, with a coat hanger above « Re ».
  */
 export function Wordmark({ size = 22 }: { size?: number }) {
   const { c } = useTheme();
   const text = (
-    <RNText accessibilityLabel="ReFripe" style={{ fontFamily: fonts.brand, fontSize: size, letterSpacing: Platform.OS === 'web' ? -0.3 : -0.5, lineHeight: size * 1.1 }}>
-      <RNText style={{ color: Platform.OS === 'web' ? c.teal : c.brandBlue }}>Re</RNText>
+    <RNText accessibilityLabel="ReFripe" style={{ fontFamily: fonts.brand, fontSize: size, letterSpacing: Platform.OS === 'web' ? 0 : -0.5, lineHeight: size * 1.1 }}>
+      <RNText style={{ color: c.brandBlue }}>Re</RNText>
       <RNText style={{ color: c.brandOrange }}>Fripe</RNText>
     </RNText>
   );

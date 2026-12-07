@@ -95,9 +95,9 @@ export default function Accueil() {
 
   const header = useMemo(() => (
     <View>
-      {WEB && browsing ? <View style={{ paddingHorizontal: 6 }}><WebHero onAction={onHero} /></View> : null}
-      {wide && browsing ? <View style={{ paddingHorizontal: 6 }}><CoupsDeCoeur onSeeAll={() => { filterStore.patch({ sort: 'popular' }); toGrid(); }} /></View> : null}
-      <View style={[styles.sectionHead, wide && { paddingTop: 32 }]}>
+      {WEB && browsing ? <View style={{ paddingHorizontal: wide ? 10 : 6 }}><WebHero onAction={onHero} /></View> : null}
+      {wide && browsing ? <View style={{ paddingHorizontal: 10 }}><CoupsDeCoeur onSeeAll={() => { filterStore.patch({ sort: 'popular' }); toGrid(); }} /></View> : null}
+      <View style={[styles.sectionHead, wide && { paddingTop: 32, paddingHorizontal: 10 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexShrink: 1 }}>
           <Text variant={wide ? 'title' : 'title3'}>{filters.query ? 'Résultats' : wide ? 'Toutes les annonces' : signedIn ? 'Pour toi' : 'Les dernières pièces'}</Text>
           {feed.total != null && feed.total > 0 ? (
@@ -119,7 +119,6 @@ export default function Accueil() {
           <WebCategoryBar gender={filters.gender} onGender={(g) => filterStore.patch({ gender: g })}
             filterCount={activeFilterCount(filters)} onFilters={() => router.push('/filtres')}
             sort={filters.sort} onSort={(v) => filterStore.patch({ sort: v })}>
-            {quick}
           </WebCategoryBar>
         </View>
       ) : (

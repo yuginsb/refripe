@@ -36,9 +36,9 @@ export function CoupsDeCoeur({ onSeeAll }: { onSeeAll: () => void }) {
           <Icon name="arrow-forward" size={20} color={c.tealText} />
         </Pressable>
       </View>
-      <View style={{ flexDirection: 'row', marginHorizontal: -6 }}>
+      <View style={{ flexDirection: 'row', marginHorizontal: -10 }}>
         {items.map((l) => (
-          <View key={l.id} style={{ width: `${100 / Math.min(cols, 6)}%`, paddingHorizontal: 6 }}>
+          <View key={l.id} style={{ width: `${100 / Math.min(cols, 6)}%`, paddingHorizontal: 10 }}>
             <ListingCard listing={l} me={userId} favorite={fav.has(l.id)}
               onToggleFavorite={() => (status === 'ready' ? void fav.toggle(l.id) : askSignIn())}
               onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: l.id } })} />

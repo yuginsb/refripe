@@ -4,7 +4,7 @@ import type { Listing, UUID } from '@/api/types';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
-import { Icon, Photo, Text } from '@/ui';
+import { Icon, Photo, Text, useWideWeb } from '@/ui';
 
 /** Reserved for another member, reservation still running. */
 export function reservedForOther(l: Listing, me: UUID | null, now = Date.now()): boolean {
@@ -85,6 +85,7 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved }: {
   listing: Listing; favorite: boolean; onToggleFavorite: () => void; onPress: () => void; reserved: boolean;
 }) {
   const { c } = useTheme();
+  const wide = useWideWeb();
   return (
     <Pressable
       onPress={onPress}
@@ -110,9 +111,9 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved }: {
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
           {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
+          {wide ? <Text variant="footnote" tone="dim" numberOfLines={1} style={{ flex: 1, textAlign: 'right' }}>{shortSize(listing)}, {listing.district}</Text> : null}
         </View>
-        <Text variant="subheadline" numberOfLines={1} style={{ color: c.text }}>{listing.title}</Text>
-        <Text variant="footnote" tone="dim" numberOfLines={1}>{shortSize(listing)}, {listing.district}</Text>
+        {wide ? null : <Text variant="footnote" tone="dim" numberOfLines={1}>{shortSize(listing)}, {listing.district}</Text>}
       </View>
     </Pressable>
   );
@@ -120,9 +121,9 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved }: {
 
 const styles = StyleSheet.create({
   tile: { borderRadius: 16, borderWidth: 1, overflow: 'hidden' },
-  tilePhoto: { width: '100%', aspectRatio: 1 },
+  tilePhoto: { width: '100%', aspectRatio: 6 / 5 },
   drop: { position: 'absolute', left: 10, bottom: 10, paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill },
-  foot: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 14, gap: 1 },
+  foot: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 },
   photo: { width: '100%', aspectRatio: 4 / 5 },
   badges: { position: 'absolute', left: 8, top: 8 },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },
