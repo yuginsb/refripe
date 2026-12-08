@@ -2,18 +2,17 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
-/** Grouped list container (cards on paper). */
+/** Grouped list: a title and rows separated by thin lines, no box around (v4.6: fewer cards). */
 export function Group({ children, title }: { children: ReactNode; title?: string }) {
   const { c } = useTheme();
   return (
     <View style={{ gap: 8 }}>
       {title ? <Text variant="headline">{title}</Text> : null}
-      <View style={[styles.group, { backgroundColor: c.card, borderColor: c.line }]}>{children}</View>
+      <View style={[styles.group, { borderTopColor: c.line, borderBottomColor: c.line }]}>{children}</View>
     </View>
   );
 }
@@ -46,6 +45,6 @@ export function Row({
 }
 
 const styles = StyleSheet.create({
-  group: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  row: { minHeight: 52, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  group: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
+  row: { minHeight: 52, paddingHorizontal: 2, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

@@ -61,7 +61,7 @@ export type Sex = 'f' | 'm';
 /** Test phase: colour theme vote (web). `counts` per theme name. */
 export interface ThemeVotes { mine: string | null; comment: string; total: number; counts: Record<string, number> }
 
-export interface ProfileDetails { lastName: string; birthDate: string | null }
+export interface ProfileDetails { lastName: string; birthDate: string | null; /** Saved home-delivery address. */ deliveryAddress?: string }
 
 export interface Profile {
   id: UUID;
@@ -153,6 +153,8 @@ export interface Order {
   itemPrice: FCFA;                // negotiated price if an offer was accepted
   deliveryFee: FCFA;
   delivery: DeliveryMethod;
+  /** Home delivery (« yango »): where the courier goes. */
+  deliveryAddress?: string | null;
   payment: PaymentMethod;
   status: OrderStatus;
   history: { status: OrderStatus; at: ISODate }[];

@@ -94,14 +94,20 @@ export function supabaseAccount(): AccountRepo {
     },
     async details() {
       const me = await uid();
-      const { data, error } = await supabase().from('profile_details').select('last_name,birth_date').eq('user_id', me).maybeSingle();
+      const { data, error } = await supabase().from('profile_details').select('last_name,birth_date,delivery_address').eq('user_id', me).maybeSingle();
       throwIf(error);
-      return { lastName: (data?.last_name as string) ?? '', birthDate: (data?.birth_date as string) ?? null };
+      return { lastName: (data?.last_name as string) ?? '', birthDate: (data?.birth_date as string) ?? null, deliveryAddress: (data?.delivery_address as string) ?? '' };
     },
     async saveDetails(d) {
       const me = await uid();
       const { error } = await supabase().from('profile_details')
         .upsert({ user_id: me, last_name: d.lastName.trim(), birth_date: d.birthDate, updated_at: new Date().toISOString() });
+      throwIf(error);
+    },
+    async saveDeliveryAddress(address) {
+      const me = await uid();
+      const { error } = await supabase().from('profile_details')
+        .upsert({ user_id: me, delivery_address: address.trim().slice(0, 300), updated_at: new Date().toISOString() });
       throwIf(error);
     },
     themeVotes: loadThemeVotes,

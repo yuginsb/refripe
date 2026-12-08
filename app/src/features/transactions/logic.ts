@@ -31,7 +31,8 @@ export function quickAmounts(price: FCFA): { label: string; amount: FCFA }[] {
 
 /** Cheapest delivery first. */
 export function sortedDelivery(methods: DeliveryMethod[], fees: Record<DeliveryMethod, FCFA>): DeliveryMethod[] {
-  return [...methods].sort((a, b) => (fees[a] ?? 0) - (fees[b] ?? 0));
+  // No relay points for now: only hand to hand and home delivery.
+  return methods.filter((m) => m !== 'relais').sort((a, b) => (fees[a] ?? 0) - (fees[b] ?? 0));
 }
 
 /** "Robe réservée", "Chaussures réservées", "Sac réservé". */

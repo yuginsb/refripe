@@ -48,7 +48,7 @@ export function NotificationsScreen() {
         return (
           <Pressable key={n.id} testID={`notification.${n.id}`} disabled={!go} onPress={() => open(n)} accessibilityRole={go ? 'button' : undefined}
             style={({ pressed }) => [styles.row, { borderBottomColor: c.line, backgroundColor: n.read ? c.paper : c.blueTint }, pressed && { opacity: 0.7 }]}>
-            <View style={[styles.icon, { backgroundColor: c.paperDim }]}><Icon name={ICON[n.kind] ?? 'notifications-outline'} size={20} /></View>
+            <View style={styles.icon}><Icon name={ICON[n.kind] ?? 'notifications-outline'} size={22} color={c.textDim} /></View>
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                 <Text variant="headline" style={{ flexShrink: 1, fontFamily: n.read ? fonts.medium : fonts.semibold }} numberOfLines={1}>{n.title}</Text>
@@ -66,5 +66,5 @@ export function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
-  icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 26, alignItems: 'center' },
 });

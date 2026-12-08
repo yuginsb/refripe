@@ -98,17 +98,33 @@ export const DEFECT_LEVELS: { value: DefectLevel; label: string }[] = [
 ];
 export const defectLabel = (d: DefectLevel) => DEFECT_LEVELS.find((x) => x.value === d)?.label ?? '';
 
+/**
+ * Delivery offered today: hand to hand, or home delivery by courier (internal value « yango »).
+ * No relay points for now; « relais » only names older orders.
+ */
 export const DELIVERY: { value: DeliveryMethod; label: string; detail: string }[] = [
-  { value: 'main_propre', label: 'Main propre', detail: 'Rendez-vous dans la commune' },
-  { value: 'relais', label: 'Point relais', detail: '24-48 h' },
-  { value: 'yango', label: 'Coursier Yango', detail: '30-60 min' },
+  { value: 'main_propre', label: 'Main propre', detail: 'Rendez-vous dans ta commune' },
+  { value: 'yango', label: 'Livraison à domicile', detail: 'Par coursier, à l’adresse de ton choix' },
 ];
-export const deliveryLabel = (d: DeliveryMethod) => DELIVERY.find((x) => x.value === d)?.label ?? '';
+const LEGACY_DELIVERY: { value: DeliveryMethod; label: string; detail: string }[] = [
+  { value: 'relais', label: 'Point relais', detail: '' },
+];
+export const deliveryLabel = (d: DeliveryMethod) => [...DELIVERY, ...LEGACY_DELIVERY].find((x) => x.value === d)?.label ?? '';
 
-export const PAYMENTS: { value: PaymentMethod; label: string }[] = [
-  { value: 'wave', label: 'Wave' },
-  { value: 'orange_money', label: 'Orange Money' },
+/**
+ * Mobile money we can take today: the ones whose API is connected (Wave Checkout, Orange Money
+ * Web Payment), in the countries where each works. MTN MoMo, Moov Money and Free Money need their
+ * own API or an aggregator (CinetPay, PayDunya) before they can be listed here.
+ */
+export const PAYMENTS: { value: PaymentMethod; label: string; countries: string[] }[] = [
+  { value: 'wave', label: 'Wave', countries: ['CI', 'SN', 'ML', 'BF', 'GM', 'UG'] },
+  { value: 'orange_money', label: 'Orange Money', countries: ['CI', 'SN', 'ML', 'BF', 'CM', 'GN', 'NE', 'CD', 'CF', 'MG', 'BW', 'LR', 'SL', 'GW'] },
 ];
+/** Methods open in a country (all of them when none matches, so nobody is stuck). */
+export const paymentsFor = (country: string | null | undefined) => {
+  const list = PAYMENTS.filter((p) => !country || p.countries.includes(country));
+  return list.length ? list : PAYMENTS;
+};
 export const paymentLabel = (p: PaymentMethod) => PAYMENTS.find((x) => x.value === p)?.label ?? '';
 
 export const SORTS: { value: ListingSort; label: string }[] = [

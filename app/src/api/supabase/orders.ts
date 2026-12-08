@@ -8,7 +8,7 @@ import type { Order, OrderStatus, PaymentMethod, Photo, Review } from '../types'
 import { BUCKETS, rpc, throwIf, toPhoto, uid, uploadImage } from './shared';
 
 type Row = Record<string, unknown>;
-const ORDER_COLUMNS = 'id,listing_id,seller_id,buyer_id,listing_title,listing_photo,buyer_name,item_price,delivery_fee,delivery,payment,status,created_at,escrow_release_at,payment_reference,commission_rate,commission_amount,seller_net,order_events(id,status,created_at)';
+const ORDER_COLUMNS = 'id,listing_id,seller_id,buyer_id,listing_title,listing_photo,buyer_name,item_price,delivery_fee,delivery,delivery_address,payment,status,created_at,escrow_release_at,payment_reference,commission_rate,commission_amount,seller_net,order_events(id,status,created_at)';
 const CODE_STATUSES: OrderStatus[] = ['SHIPPED', 'DELIVERED', 'BUYER_VALIDATION', 'COMPLETED', 'DISPUTED', 'RETURN_PENDING'];
 
 function mapOrder(r: Row, code: string | null, dispute: Order['dispute']): Order {
@@ -24,6 +24,7 @@ function mapOrder(r: Row, code: string | null, dispute: Order['dispute']): Order
     itemPrice: Number(r.item_price),
     deliveryFee: Number(r.delivery_fee ?? 0),
     delivery: r.delivery as Order['delivery'],
+    deliveryAddress: (r.delivery_address as string) ?? null,
     payment: r.payment as PaymentMethod,
     status: r.status as OrderStatus,
     history: events.map((e) => ({ status: e.status as OrderStatus, at: e.created_at as string })),
@@ -92,8 +93,8 @@ async function functionError(error: unknown): Promise<never> {
 
 export function supabaseOrders(): OrdersRepo {
   return {
-    async createOrder(listingId, delivery, payment) {
-      const id = await rpc<string>('create_order', { p_listing_id: listingId, p_delivery: delivery, p_payment: payment });
+    async createOrder(listingId, delivery, payment, address) {
+      const id = await rpc<string>('create_order', { p_listing_id: listingId, p_delivery: delivery, p_payment: payment, p_address: address?.trim() || null });
       return fetchOrder(id);
     },
     async startPayment(orderId) {

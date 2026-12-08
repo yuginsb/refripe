@@ -132,7 +132,7 @@ export default function Annonce() {
         <View style={[styles.max, wide && styles.maxWide, wide && { paddingHorizontal: gutter }]}>
           <View style={wide ? [styles.colGallery, { maxWidth: Math.max(1, l.photos.length) * STRIP_STEP - 10 }] : undefined}>
             <Gallery photos={l.photos} id={l.id} title={l.title} strip={wide} />
-            <View style={[styles.overlayBar, { top: insets.top + 6 }]}>
+            <View style={[styles.overlayBar, { top: insets.top + 16 }]}>
               <RoundButton testID="product.back" icon="chevron-back" label="Retour" onPress={back} />
               <View style={{ flexDirection: 'row' }}>
                 <RoundButton testID="product.share" icon={Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline'} label="Partager" onPress={share} />
@@ -177,7 +177,7 @@ export default function Annonce() {
               ) : null}
             </View>
 
-            <View style={[styles.protect, { backgroundColor: c.moneyTint }]}>
+            <View style={styles.protect}>
               <Icon name="lock-closed" size={18} color={c.money} />
               <Text variant="callout" style={{ flex: 1 }}>
                 <Text variant="callout" tone="money" style={{ fontFamily: fonts.semibold }}>Paiement protégé</Text> jusqu&apos;à la réception
@@ -239,9 +239,9 @@ export default function Annonce() {
   );
 }
 
-/** "main propre, relais ou Yango" in the listing's order. */
+/** "main propre ou livraison à domicile" in the listing's order. */
 function deliveryText(l: Listing): string {
-  const short: Record<string, string> = { main_propre: 'main propre', relais: 'relais', yango: 'Yango' };
+  const short: Record<string, string> = { main_propre: 'main propre', yango: 'livraison à domicile' };
   const list = DELIVERY.filter((d) => l.deliveryMethods.includes(d.value)).map((d) => short[d.value] ?? deliveryLabel(d.value));
   if (!list.length) return 'à convenir';
   return list.length === 1 ? list[0] : `${list.slice(0, -1).join(', ')} ou ${list[list.length - 1]}`;
@@ -251,7 +251,7 @@ function SellerCard({ seller, onPress }: { seller: Profile; onPress: () => void 
   const { c } = useTheme();
   return (
     <Pressable testID="product.seller" onPress={onPress} accessibilityRole="link"
-      style={({ pressed }) => [styles.seller, { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.8 : 1 }]}>
+      style={({ pressed }) => [styles.seller, { borderColor: c.line, opacity: pressed ? 0.8 : 1 }]}>
       <Avatar profile={seller} size={44} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -299,14 +299,14 @@ const styles = StyleSheet.create({
   offersBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.lg, borderWidth: 1, marginBottom: space.md },
   related: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: space.gutter, gap: space.xxl, marginTop: space.lg },
   relatedWide: { maxWidth: '100%' },
-  overlayBar: { position: 'absolute', left: 6, right: 6, flexDirection: 'row', justifyContent: 'space-between' },
+  overlayBar: { position: 'absolute', left: 18, right: 18, flexDirection: 'row', justifyContent: 'space-between' },
   roundTarget: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   round: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   body: { padding: space.gutter, gap: space.lg },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   more: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
   defect: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  protect: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.lg },
+  protect: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  seller: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
+  seller: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
 });

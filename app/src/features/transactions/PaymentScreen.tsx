@@ -1,13 +1,14 @@
-// Paiement: delivery + Wave / Orange Money → order PAYMENT_PENDING → guided payment (poll every 3 s) → receipt.
+// Paiement: delivery (hand to hand or home, with the address) + mobile money → order PAYMENT_PENDING
+// → guided payment (poll every 3 s) → receipt. Plain sections, no boxes.
 import * as WebBrowser from 'expo-web-browser';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
 import type { DeliveryMethod, Listing, Order, PaymentMethod, PaymentSession } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { DELIVERY, itemTypeLabel, paymentLabel, PAYMENTS } from '@/lib/catalog';
+import { DELIVERY, itemTypeLabel, paymentLabel, paymentsFor } from '@/lib/catalog';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
@@ -28,7 +29,13 @@ export function PaymentScreen() {
   const [needsPhone, setNeedsPhone] = useState(false);
   const [existing, setExisting] = useState<Order | null>(null);
   const [delivery, setDelivery] = useState<DeliveryMethod | null>(null);
-  const [payment, setPayment] = useState<PaymentMethod>('wave');
+  const payments = paymentsFor(profile?.country);
+  const [payment, setPayment] = useState<PaymentMethod>(payments[0]?.value ?? 'wave');
+  // Home delivery address: the saved one is shown with « Modifier »; otherwise a field.
+  const [address, setAddress] = useState('');
+  const [savedAddress, setSavedAddress] = useState('');
+  const [editAddress, setEditAddress] = useState(false);
+  const [addressError, setAddressError] = useState<string | null>(null);
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -40,9 +47,12 @@ export function PaymentScreen() {
   useEffect(() => {
     (async () => {
       try {
-        const [l, thread, hasPhone, mine] = await Promise.all([
+        const [l, thread, hasPhone, mine, details] = await Promise.all([
           repo.listing(listingId), repo.offerThread(listingId), repo.hasPaymentPhone(), repo.orders('buyer'),
+          repo.details().catch(() => null),
         ]);
+        const saved = details?.deliveryAddress?.trim() ?? '';
+        setSavedAddress(saved); setAddress(saved);
         setListing(l);
         const agreed = acceptedAmount(thread);
         setPrice(Math.min(agreed ?? l.price, l.price));
@@ -50,7 +60,7 @@ export function PaymentScreen() {
         setDelivery(sortedDelivery(l.deliveryMethods, fees)[0] ?? null);
         const pending = mine.find((o) => o.listingId === listingId && o.status === 'PAYMENT_PENDING') ?? null;
         setExisting(pending);
-        if (pending) { setDelivery(pending.delivery); setPayment(pending.payment); }
+        if (pending) { setDelivery(pending.delivery); setPayment(pending.payment); if (pending.deliveryAddress) setAddress(pending.deliveryAddress); }
       } catch (e) { setError(e); }
     })();
   }, [listingId, fees]);
@@ -81,8 +91,13 @@ export function PaymentScreen() {
   const total = price + fee;
   const provider = paymentLabel(payment);
 
+  const home = delivery === 'yango';
+  const showAddressField = home && (editAddress || !savedAddress);
+
   const submit = async () => {
     setSubmitError(null);
+    if (home && address.trim().length < 5) { setAddressError('Indique ton adresse : commune, quartier, repère'); setEditAddress(true); return; }
+    setAddressError(null);
     if (needsPhone) {
       const p = normalizePhone(phone, profile?.city ?? 'Abidjan');
       if (!p) { setPhoneError('Numéro invalide'); return; }
@@ -92,11 +107,15 @@ export function PaymentScreen() {
     try {
       if (needsPhone) { await repo.setPaymentPhone(normalizePhone(phone, profile?.city ?? 'Abidjan')!); setNeedsPhone(false); }
       let order = existing;
-      if (order && (order.delivery !== delivery || order.payment !== payment)) {
+      if (order && (order.delivery !== delivery || order.payment !== payment || (home && (order.deliveryAddress ?? '') !== address.trim()))) {
         await repo.advanceOrder(order.id, 'CANCELLED');
         order = null;
       }
-      if (!order) order = await repo.createOrder(listing.id, delivery, payment);
+      if (!order) order = await repo.createOrder(listing.id, delivery, payment, home ? address.trim() : undefined);
+      if (home && address.trim() !== savedAddress) {
+        await repo.saveDeliveryAddress(address.trim()).catch(() => {});
+        setSavedAddress(address.trim()); setEditAddress(false);
+      }
       setExisting(order);
       const session = await repo.startPayment(order.id);
       setPhase({ kind: 'pending', order, session });
@@ -141,7 +160,7 @@ export function PaymentScreen() {
       }>
         <Stack.Screen options={{ title: 'Reçu', headerBackVisible: false, headerLeft: () => null }} />
         <View style={{ alignItems: 'center', gap: 8, paddingVertical: space.xxl }} testID="pay.receipt">
-          <View style={[styles.check, { backgroundColor: c.moneyTint }]}><Icon name="checkmark" size={36} color={c.money} /></View>
+          <View style={styles.check}><Icon name="checkmark-circle-outline" size={56} color={c.money} /></View>
           <Text variant="title" center>Paiement reçu</Text>
           <Text variant="priceLarge">{fcfa(orderTotal(o))}</Text>
         </View>
@@ -180,17 +199,44 @@ export function PaymentScreen() {
       </View>
 
       <View style={{ gap: space.xl, marginTop: space.lg }}>
-        <Group title="Remise">
+        <Group title="Livraison">
           {methods.map((m, i) => {
-            const d = DELIVERY.find((x) => x.value === m)!;
+            const d = DELIVERY.find((x) => x.value === m);
             const f = fees[m] ?? 0;
-            return <RadioRow key={m} testID={`pay.delivery.${m}`} title={d.label} subtitle={d.detail} value={f === 0 ? 'Gratuit' : fcfa(f)} selected={delivery === m} onPress={() => setDelivery(m)} last={i === methods.length - 1} />;
+            return <RadioRow key={m} testID={`pay.delivery.${m}`} title={d?.label ?? m} subtitle={d?.detail} value={f === 0 ? 'Gratuit' : fcfa(f)} selected={delivery === m} onPress={() => setDelivery(m)} last={i === methods.length - 1} />;
           })}
         </Group>
 
+        {home ? (
+          showAddressField ? (
+            <Field
+              testID="pay.address"
+              label="Adresse de livraison"
+              value={address}
+              onChangeText={(t) => { setAddress(t); setAddressError(null); }}
+              placeholder="Commune, quartier, rue, repère (ex. Cocody Angré, près de la pharmacie)"
+              multiline
+              maxLength={300}
+              autoComplete="street-address"
+              hint="Gardée pour tes prochains achats, modifiable à tout moment."
+              error={addressError}
+            />
+          ) : (
+            <View style={styles.addressRow}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="subheadline" tone="dim">Livrer à</Text>
+                <Text variant="body" testID="pay.addressSaved">{address}</Text>
+              </View>
+              <Pressable testID="pay.addressEdit" accessibilityRole="button" hitSlop={8} onPress={() => setEditAddress(true)}>
+                <Text variant="callout" tone="accent" style={{ fontFamily: fonts.medium }}>Modifier</Text>
+              </Pressable>
+            </View>
+          )
+        ) : null}
+
         <Group title="Payer avec">
-          {PAYMENTS.map((p, i) => (
-            <RadioRow key={p.value} testID={`pay.method.${p.value}`} title={p.label} icon={p.value === 'wave' ? 'water-outline' : 'phone-portrait-outline'} selected={payment === p.value} onPress={() => setPayment(p.value)} last={i === PAYMENTS.length - 1} />
+          {payments.map((p, i) => (
+            <RadioRow key={p.value} testID={`pay.method.${p.value}`} title={p.label} selected={payment === p.value} onPress={() => setPayment(p.value)} last={i === payments.length - 1} />
           ))}
         </Group>
 
@@ -202,14 +248,14 @@ export function PaymentScreen() {
             onChangeText={(t) => { setPhone(t); setPhoneError(null); }}
             keyboardType="phone-pad"
             autoComplete="tel"
-            placeholder={profile?.city === 'Dakar' ? '+221 77 123 45 67' : '+225 07 07 07 07 07'}
+            placeholder={profile?.country === 'SN' ? '+221 77 123 45 67' : '+225 07 07 07 07 07'}
             error={phoneError}
           />
         ) : null}
 
         <Card>
           <Line label="Article" value={fcfa(price)} />
-          <Line label="Remise" value={fee === 0 ? 'Gratuit' : fcfa(fee)} />
+          <Line label="Livraison" value={fee === 0 ? 'Gratuite' : fcfa(fee)} />
           <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.line }} />
           <Line label="Total" value={fcfa(total)} strong />
         </Card>
@@ -236,5 +282,6 @@ const styles = StyleSheet.create({
   article: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: space.lg, borderBottomWidth: StyleSheet.hairlineWidth },
   thumb: { width: 64, height: 64, borderRadius: radius.md },
   sandbox: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
-  check: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  check: { alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  addressRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 2 },
 });

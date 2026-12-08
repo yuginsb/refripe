@@ -4,7 +4,7 @@ import { USERNAME_RE, usernameCandidates } from '@/lib/usernames';
 
 import { delay, requireMe, type DemoDB } from './store';
 
-const demoDetails: Record<string, { lastName: string; birthDate: string | null }> = {};
+const demoDetails: Record<string, { lastName: string; birthDate: string | null; deliveryAddress?: string }> = {};
 // Other testers' votes, so the demo shows totals.
 const demoVotes: Record<string, { theme: string; comment: string }> = {
   t1: { theme: 'refripe', comment: '' }, t2: { theme: 'lagon', comment: '' }, t3: { theme: 'mono', comment: '' }, t4: { theme: 'refripe', comment: '' },
@@ -65,7 +65,8 @@ export function demoAccount(db: DemoDB): AccountRepo {
       return db.profiles[me];
     },
     async details() { return demoDetails[requireMe(db)] ?? { lastName: '', birthDate: null }; },
-    async saveDetails(d) { demoDetails[requireMe(db)] = { ...d }; },
+    async saveDetails(d) { const me = requireMe(db); demoDetails[me] = { ...demoDetails[me], ...d }; },
+    async saveDeliveryAddress(address) { const me = requireMe(db); demoDetails[me] = { ...(demoDetails[me] ?? { lastName: '', birthDate: null }), deliveryAddress: address.trim().slice(0, 300) }; },
     async themeVotes() { return tally(requireMe(db)); },
     async voteTheme(theme, comment) { const me = requireMe(db); demoVotes[me] = { theme, comment: comment.trim().slice(0, 500) }; return tally(me); },
     async setPaymentPhone(phone) { db.paymentPhones[requireMe(db)] = phone; },

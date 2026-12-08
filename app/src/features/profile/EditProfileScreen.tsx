@@ -30,9 +30,10 @@ export function EditProfileScreen() {
   const [place, setPlace] = useState<Place>(initialPlace);
   // Private details (last name, birth date): loaded apart, saved apart.
   const [lastName, setLastName] = useState('');
-  const [details0, setDetails0] = useState<{ lastName: string; birthDate: string | null } | null>(null);
+  const [address, setAddress] = useState('');
+  const [details0, setDetails0] = useState<{ lastName: string; birthDate: string | null; deliveryAddress?: string } | null>(null);
   useEffect(() => {
-    repo.details().then((d) => { setLastName(d.lastName); setDetails0(d); })
+    repo.details().then((d) => { setLastName(d.lastName); setAddress(d.deliveryAddress ?? ''); setDetails0(d); })
       .catch(() => setDetails0({ lastName: '', birthDate: null }));
   }, []);
   const [sex, setSex] = useState<Sex | null>(profile?.sex ?? null);
@@ -52,14 +53,16 @@ export function EditProfileScreen() {
   }, [username, usernameOk, profile?.username]);
 
   const detailsChanged = !!details0 && lastName.trim() !== details0.lastName;
+  const addressChanged = !!details0 && address.trim() !== (details0.deliveryAddress ?? '');
   const changed = !!profile && (firstName.trim() !== profile.firstName || username !== profile.username
     || place.city !== profile.city || place.district !== profile.district || place.country !== profile.country || sex !== profile.sex);
-  const ok = firstName.trim().length > 0 && usernameOk && !taken && placeOk(place) && (changed || detailsChanged);
+  const ok = firstName.trim().length > 0 && usernameOk && !taken && placeOk(place) && (changed || detailsChanged || addressChanged);
 
   const save = async () => {
     setBusy(true); setError(null);
     try {
       if (changed) await repo.updateProfile({ firstName: firstName.trim(), username, country: place.country, city: place.city.trim(), district: place.district.trim(), sex });
+      if (addressChanged) await repo.saveDeliveryAddress(address.trim());
       if (detailsChanged) await repo.saveDetails({ lastName: lastName.trim(), birthDate: details0?.birthDate ?? null });
       await refreshProfile();
       toast('Profil enregistré');
@@ -129,6 +132,8 @@ export function EditProfileScreen() {
           </View>
         </View>
         <LocationFields testID="editProfile" value={place} onChange={setPlace} />
+        <Field testID="editProfile.address" label="Adresse de livraison" value={address} onChangeText={setAddress} multiline maxLength={300}
+          placeholder="Commune, quartier, rue, repère" hint="Pour la livraison à domicile. Visible seulement par la personne qui te vend un article." />
         {error ? <Text variant="footnote" tone="danger">{error}</Text> : null}
       </View>
     </Screen>

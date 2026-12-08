@@ -26,7 +26,7 @@ export function GuestGate({ kind }: { kind: GateKind }) {
   return (
     <Screen>
       <View style={styles.wrap} testID={`guest.${kind}`}>
-        <View style={[styles.icon, { backgroundColor: c.accentTint }]}>
+        <View style={styles.icon}>
           <Icon name={k.icon} size={30} color={c.accentText} />
         </View>
         <Text variant="title" center>{k.title}</Text>
@@ -51,6 +51,6 @@ export function withAccount(kind: GateKind, Screen: ComponentType) {
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: space.md, paddingTop: 64, paddingHorizontal: space.lg },
-  icon: { width: 72, height: 72, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
+  icon: { alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
   actions: { maxWidth: 360, width: "100%", marginTop: space.md, gap: 10, alignSelf: "center" },
 });

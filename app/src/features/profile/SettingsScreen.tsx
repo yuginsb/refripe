@@ -10,7 +10,7 @@ import { SIZES } from '@/lib/catalog';
 import { confirm, notify } from '@/lib/confirm';
 import { APPEARANCE_LABEL, useTheme, type AppearanceMode } from '@/theme/ThemeProvider';
 import { THEME_NAMES, THEMES } from '@/theme/themes';
-import { radius, space } from '@/theme/tokens';
+import { fonts, space } from '@/theme/tokens';
 import { Button, Chip, Group, Icon, Row, Screen, Text, useToast } from '@/ui';
 
 import { HELP_URL, PRIVACY_URL, TERMS_URL } from './constants';
@@ -79,11 +79,11 @@ export function SettingsScreen() {
               const on = theme.name === n;
               return (
                 <Pressable key={n} testID={`settings.theme.${n}`} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setTheme(n)}
-                  style={[styles.themeRow, { backgroundColor: c.card, borderColor: on ? c.brandBlue : c.line, borderWidth: on ? 2 : 1 }]}>
+                  style={[styles.themeRow, { borderBottomColor: c.line }]}>
                   <View style={{ flexDirection: 'row', gap: 4 }}>
                     {t.swatches.map((sw) => <View key={sw} style={[styles.swatch, { backgroundColor: sw, borderColor: c.lineStrong }]} />)}
                   </View>
-                  <Text variant="body" style={{ flex: 1 }}>{t.label}</Text>
+                  <Text variant="body" style={{ flex: 1, fontFamily: on ? fonts.semibold : undefined }}>{t.label}</Text>
                   {on ? <Icon name="checkmark" size={20} color={c.brandBlue} /> : null}
                 </Pressable>
               );
@@ -127,6 +127,6 @@ export function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  themeRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, paddingHorizontal: 14, minHeight: 52 },
+  themeRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 2, minHeight: 52, borderBottomWidth: StyleSheet.hairlineWidth },
   swatch: { width: 16, height: 16, borderRadius: 8, borderWidth: 1 },
 });

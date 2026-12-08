@@ -58,7 +58,7 @@ export function PriceStep({
         ) : null}
       </View>
 
-      <Section label="Remise">
+      <Section label="Livraison">
         <ChipWrap>
           {DELIVERY.map((d) => {
             const on = draft.deliveryMethods.includes(d.value);

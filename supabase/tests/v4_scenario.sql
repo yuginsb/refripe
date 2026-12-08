@@ -157,17 +157,17 @@ begin
                                photos, item_type, negotiable, min_offer, delivery_methods, defect_level, defect_comment)
   values
     ('d0000000-0000-4000-8000-000000000001', s, 'Robe en bazin brodé', 'Portée une fois.', 5000, 'haut', 'M', 'femme', 'very_good', '', 'Bleu',
-     array[s || '/l1/0.jpg', s || '/l1/1.jpg', s || '/l1/2.jpg'], 'robe', true, 4000, '{relais,main_propre}', 'minor', 'Petit fil tiré'),
+     array[s || '/l1/0.jpg', s || '/l1/1.jpg', s || '/l1/2.jpg'], 'robe', true, 4000, '{yango,main_propre}', 'minor', 'Petit fil tiré'),
     ('d0000000-0000-4000-8000-000000000002', s, 'Chemise lin', '', 4505, 'haut', 'L', 'homme', 'good', 'Zara', 'Blanc',
-     array[s || '/l2/0.jpg', s || '/l2/1.jpg', s || '/l2/2.jpg'], 'chemise', false, null, '{relais,main_propre}', 'none', null),
+     array[s || '/l2/0.jpg', s || '/l2/1.jpg', s || '/l2/2.jpg'], 'chemise', false, null, '{yango,main_propre}', 'none', null),
     ('d0000000-0000-4000-8000-000000000003', s, 'Baskets Adidas', '', 8000, 'chaussures', '42', 'homme', 'good', 'Adidas', 'Noir',
-     array[s || '/l3/0.jpg', s || '/l3/1.jpg', s || '/l3/2.jpg'], 'chaussures', false, null, '{relais,yango}', 'none', null),
+     array[s || '/l3/0.jpg', s || '/l3/1.jpg', s || '/l3/2.jpg'], 'chaussures', false, null, '{yango}', 'none', null),
     ('d0000000-0000-4000-8000-000000000007', s, 'Jupe plissée', '', 3000, 'pantalon', '38', 'femme', 'good', '', 'Noir',
-     array[s || '/l7/0.jpg', s || '/l7/1.jpg', s || '/l7/2.jpg'], 'jupe', false, null, '{relais}', 'none', null),
+     array[s || '/l7/0.jpg', s || '/l7/1.jpg', s || '/l7/2.jpg'], 'jupe', false, null, '{yango}', 'none', null),
     ('d0000000-0000-4000-8000-000000000008', s, 'Top dentelle', '', 2500, 'haut', 'S', 'femme', 'excellent', '', 'Rose',
-     array[s || '/l8/0.jpg', s || '/l8/1.jpg'], 'haut', false, null, '{relais}', 'none', null),
+     array[s || '/l8/0.jpg', s || '/l8/1.jpg'], 'haut', false, null, '{yango}', 'none', null),
     ('d0000000-0000-4000-8000-000000000009', s, 'Sac raphia', '', 6000, 'unique', 'Taille unique', 'femme', 'very_good', '', 'Beige',
-     array[s || '/l9/0.jpg', s || '/l9/1.jpg', s || '/l9/2.jpg'], 'sac', false, null, '{relais}', 'none', null);
+     array[s || '/l9/0.jpg', s || '/l9/1.jpg', s || '/l9/2.jpg'], 'sac', false, null, '{yango}', 'none', null);
 
   -- Annonces de Nina (Plateau)
   perform pg_temp.act(n);
@@ -334,7 +334,7 @@ declare
 begin
   -- Réservation : 3 h au lieu de 2 (réglage)
   update public.app_settings set value = '3' where key = 'reservation_hours';
-  update public.app_settings set value = '1200' where key = 'delivery_fee_relay';
+  update public.app_settings set value = '1200' where key = 'delivery_fee_courier';
 
   -- Bea négocie la robe (5 000) à 4 500, Sali accepte
   perform pg_temp.act(pg_temp.id('bea'));
@@ -349,11 +349,13 @@ begin
 
   -- Commande sans téléphone (Bea n'en a pas)
   perform pg_temp.act(pg_temp.id('bea'));
-  v_order := public.create_order('d0000000-0000-4000-8000-000000000001', 'relais', 'wave');
+  perform pg_temp.expect_error($q$select public.create_order('d0000000-0000-4000-8000-000000000001', 'relais', 'wave')$q$, 'pas proposé');
+  perform pg_temp.expect_error($q$select public.create_order('d0000000-0000-4000-8000-000000000001', 'yango', 'wave', '  ')$q$, 'adresse de livraison');
+  v_order := public.create_order('d0000000-0000-4000-8000-000000000001', 'yango', 'wave', '  Cocody Angré, villa 12  ');
   insert into ids values ('o1', v_order);
   perform pg_temp.su();
   select * into o from public.orders where id = v_order;
-  assert o.item_price = 4500 and o.delivery_fee = 1200, 'prix négocié + frais relais (réglage) : ' || o.item_price || ' / ' || o.delivery_fee;
+  assert o.item_price = 4500 and o.delivery_fee = 1200 and o.delivery_address = 'Cocody Angré, villa 12', 'prix négocié + frais domicile (réglage) + adresse : ' || o.item_price || ' / ' || o.delivery_fee;
   assert o.commission_rate = 0.1000 and o.commission_amount = 450 and o.seller_net = 4050, 'commission 4500 : ' || o.commission_amount || ' / ' || o.seller_net;
 
   -- 4 505 → 450.5 arrondi à 451 ; Cora (compte Google, sans téléphone)
@@ -367,11 +369,11 @@ begin
   -- Nouveau taux : seules les nouvelles commandes changent
   update public.app_settings set value = '0.15' where key = 'commission_rate';
   perform pg_temp.act(pg_temp.id('cora'));
-  v_order := public.create_order('d0000000-0000-4000-8000-000000000003', 'yango', 'wave');
+  v_order := public.create_order('d0000000-0000-4000-8000-000000000003', 'yango', 'wave', 'Plateau, immeuble Alpha');
   insert into ids values ('o3', v_order);
   perform pg_temp.su();
   select * into o from public.orders where id = v_order;
-  assert o.commission_rate = 0.15 and o.commission_amount = 1200 and o.seller_net = 6800 and o.delivery_fee = 2500, 'taux 15 % : ' || o.commission_amount;
+  assert o.commission_rate = 0.15 and o.commission_amount = 1200 and o.seller_net = 6800 and o.delivery_fee = 1200, 'taux 15 % : ' || o.commission_amount;
   assert (select commission_rate from public.orders where id = pg_temp.id('o1')) = 0.10, 'o1 garde 10 %';
   assert (select commission_amount from public.orders where id = pg_temp.id('o2')) = 451, 'o2 garde 451';
   -- figée : une mise à jour directe ne change rien

@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { repo } from '@/api';
 import type { Order, Profile } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { DELIVERY, DISPUTE_REASONS, ORDER_STATUS_LABEL, paymentLabel } from '@/lib/catalog';
+import { DELIVERY, deliveryLabel, DISPUTE_REASONS, ORDER_STATUS_LABEL, paymentLabel } from '@/lib/catalog';
 import { confirm, notify } from '@/lib/confirm';
 import { countdown } from '@/lib/dates';
 import { fcfa } from '@/lib/money';
@@ -171,8 +171,8 @@ export function OrderScreen() {
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
             <Icon name={DELIVERY_ICON[order.delivery]} size={22} />
             <View style={{ flex: 1 }}>
-              <Text variant="headline">{d?.label}</Text>
-              <Text variant="footnote" tone="dim">{d?.detail}</Text>
+              <Text variant="headline">{d?.label ?? deliveryLabel(order.delivery)}</Text>
+              {order.deliveryAddress ? <Text variant="callout" testID="order.address">{order.deliveryAddress}</Text> : d?.detail ? <Text variant="footnote" tone="dim">{d.detail}</Text> : null}
             </View>
           </View>
         </Card>
@@ -181,7 +181,7 @@ export function OrderScreen() {
           {buyer ? (
             <>
               <Line label="Article" value={fcfa(order.itemPrice)} />
-              <Line label="Remise" value={order.deliveryFee === 0 ? 'Gratuit' : fcfa(order.deliveryFee)} />
+              <Line label="Livraison" value={order.deliveryFee === 0 ? 'Gratuite' : fcfa(order.deliveryFee)} />
               <Line label={`Total (${paymentLabel(order.payment)})`} value={fcfa(orderTotal(order))} strong />
             </>
           ) : (

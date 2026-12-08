@@ -61,7 +61,7 @@ function cannedReply(prompt: string): string {
   if (/prix|dernier|moins/.test(p)) return "Je peux faire un petit geste. Fais-moi une offre directement sur l'annonce.";
   if (p.includes('dispo')) return 'Oui, toujours disponible !';
   if (p.includes('photo')) return "Je t'envoie ça dès que je peux.";
-  if (/où|ou se voit|livr|relais|récup/.test(p)) return 'Le point relais c’est le plus simple, sinon on peut se voir à Cocody.';
+  if (/où|ou se voit|livr|relais|récup/.test(p)) return 'On peut se voir à Cocody, sinon je te le fais livrer.';
   if (p.includes('merci')) return 'Avec plaisir, bonne journée !';
   const pool = ['D’accord, je regarde et je te redis.', 'Ça marche !', 'Merci pour ton message, je reviens vers toi vite.'];
   return pool[Math.floor(Math.random() * pool.length)];

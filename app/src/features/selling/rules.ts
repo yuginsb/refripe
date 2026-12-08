@@ -24,7 +24,7 @@ export function emptyDraft(): ListingDraft {
   return {
     photos: [], itemType: null, gender: null, sizeType: null, sizeValue: null, condition: null,
     defectLevel: 'none', defectComment: '', brand: '', color: '', title: '', description: '',
-    price: null, negotiable: true, minOffer: null, deliveryMethods: ['relais', 'main_propre'],
+    price: null, negotiable: true, minOffer: null, deliveryMethods: ['main_propre', 'yango'],
   };
 }
 

@@ -21,8 +21,8 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
   return (
     <Screen>
       <View style={styles.wrap} testID="sell.success">
-        <View style={[styles.check, { backgroundColor: c.moneyTint }]}>
-          <Icon name="checkmark" size={34} color={c.money} />
+        <View style={styles.check}>
+          <Icon name="checkmark-circle-outline" size={56} color={c.money} />
         </View>
         <Text variant="largeTitle" center>C'est en ligne !</Text>
         <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]}>
@@ -45,7 +45,7 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: 20, paddingTop: 48 },
-  check: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+  check: { alignItems: 'center', justifyContent: 'center' },
   card: { alignSelf: 'stretch', flexDirection: 'row', gap: 12, padding: 10, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center' },
   photo: { width: 64, height: 84, borderRadius: radius.md },
 });

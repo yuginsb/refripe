@@ -122,7 +122,7 @@ export function demoOrders(db: DemoDB): OrdersRepo {
   }
 
   return {
-    async createOrder(listingId, delivery, payment) {
+    async createOrder(listingId, delivery, payment, address) {
       await delay();
       const me = requireMe(db);
       tick();
@@ -136,6 +136,8 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       }
       if (isBlocked(db, me, l.sellerId)) throw new RepoError('Tu ne peux pas acheter à ce membre.', 'blocked');
       if (!l.deliveryMethods.includes(delivery)) throw new RepoError('Ce mode de livraison n’est pas proposé pour cet article.', 'delivery_unavailable');
+      if (delivery === 'relais') throw new RepoError('Le point relais n’est pas encore disponible.', 'delivery_unavailable');
+      if (delivery === 'yango' && (address ?? '').trim().length < 5) throw new RepoError('Indique ton adresse de livraison.', 'address_required');
       const thread = db.threads.find((t) => t.listingId === listingId && t.buyerId === me && t.status === 'accepted');
       const itemPrice = Math.min(acceptedAmount(thread) ?? l.price, l.price);
       const { commission, net } = sellerNet(itemPrice, db.config.commissionRate);
@@ -145,6 +147,7 @@ export function demoOrders(db: DemoDB): OrdersRepo {
         id: uuid(), listingId: l.id, listingTitle: l.title, listingPhoto: l.photos[0] ?? null,
         sellerId: l.sellerId, buyerId: me, buyerName: me_?.firstName || me_?.username || 'Moi',
         itemPrice, deliveryFee: db.config.deliveryFees[delivery] ?? 0, delivery, payment,
+        deliveryAddress: delivery === 'yango' ? (address ?? '').trim() : null,
         status: 'PAYMENT_PENDING', history: [{ status: 'PAYMENT_PENDING', at: now }], createdAt: now,
         commissionRate: db.config.commissionRate, commissionAmount: commission, sellerNet: net,
         handoffCode: null, escrowReleaseAt: null, paymentReference: null, dispute: null,
@@ -197,7 +200,7 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       await delay();
       const me = requireMe(db);
       const o = mine(orderId, me);
-      if (o.sellerId !== me) throw new RepoError('Le code se donne à la vendeuse, au point relais ou au coursier.', 'forbidden');
+      if (o.sellerId !== me) throw new RepoError('Le code se donne à la vendeuse ou au coursier.', 'forbidden');
       if (o.status !== 'SHIPPED') throw new RepoError(`Cette commande n'attend pas de remise (« ${LABEL[o.status]} »).`, 'invalid_state');
       if ((s.attempts[o.id] ?? 0) >= HANDOFF_MAX_ATTEMPTS) throw new RepoError('Trop d’essais. Contacte le support ReFripe.', 'locked');
       if (code.replace(/\D/g, '') !== db.handoffCodes[o.id]) {
@@ -288,17 +291,17 @@ export function seedOrders(db: DemoDB): void {
   const d3 = new Date(t - 3 * 86400_000);
   const y10 = yesterday(10);
   db.orders.push(
-    order(1, 1, ids.fatouK, 'Fatou K.', 4500, 'relais', 'wave',
+    order(1, 1, ids.fatouK, 'Fatou K.', 4500, 'yango', 'wave',
       [['PAYMENT_PENDING', y1], ['PAID', plus(y1, 1)], ['AWAITING_SHIPMENT', plus(y1, 1)]]),
-    order(2, 5, ids.karim, 'Karim D.', 3000, 'relais', 'orange_money',
+    order(2, 5, ids.karim, 'Karim D.', 3000, 'yango', 'orange_money',
       [['PAYMENT_PENDING', d3], ['PAID', plus(d3, 1)], ['AWAITING_SHIPMENT', plus(d3, 1)], ['SHIPPED', ago(48)]]),
     order(3, 4, ids.awa, 'Awa', 9000, 'yango', 'wave',
       [['PAYMENT_PENDING', y10], ['PAID', plus(y10, 1)], ['AWAITING_SHIPMENT', plus(y10, 1)], ['SHIPPED', yesterday(16)],
         ['DELIVERED', ago(3)], ['BUYER_VALIDATION', ago(3)]]),
-    order(4, 3, ids.awa, 'Awa', 8000, 'relais', 'wave',
+    order(4, 3, ids.awa, 'Awa', 8000, 'yango', 'wave',
       [['PAYMENT_PENDING', past(7, 12)], ['PAID', past(7, 12)], ['AWAITING_SHIPMENT', past(7, 12)], ['SHIPPED', past(7, 13)],
         ['DELIVERED', past(7, 14)], ['BUYER_VALIDATION', past(7, 14)], ['COMPLETED', past(7, 16)]]),
-    order(5, 6, ids.awa, 'Awa', 6500, 'relais', 'orange_money',
+    order(5, 6, ids.awa, 'Awa', 6500, 'main_propre', 'orange_money',
       [['PAYMENT_PENDING', past(6, 2)], ['PAID', past(6, 2)], ['AWAITING_SHIPMENT', past(6, 2)], ['SHIPPED', past(6, 3)],
         ['DELIVERED', past(6, 4)], ['BUYER_VALIDATION', past(6, 4)], ['COMPLETED', past(6, 5)]]),
   );

@@ -16,9 +16,9 @@ export function BigEmpty({ title, message, actionLabel, onAction, icon = 'add', 
     <View style={[styles.wrap, { minHeight: Math.max(320, height * 0.6) }]} testID={testID}>
       <Pressable testID={testID ? `${testID}.action` : undefined} accessibilityRole="button" accessibilityLabel={actionLabel} onPress={onAction}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.plus, {
-          backgroundColor: c.accent, shadowColor: c.accent, transform: [{ scale: pressed ? 0.96 : hovered ? 1.04 : 1 }],
+          borderColor: hovered ? c.text : c.lineStrong, opacity: pressed ? 0.7 : 1,
         }]}>
-        <Icon name={icon} size={48} color={c.onAccent} />
+        <Icon name={icon} size={30} color={c.text} />
       </Pressable>
       <Text style={{ fontFamily: fonts.bold, fontSize: 20, lineHeight: 28, color: c.text, textAlign: 'center' }}>{title}</Text>
       <Text variant="callout" tone="dim" center style={{ maxWidth: 320 }}>{message}</Text>
@@ -31,6 +31,6 @@ export function BigEmpty({ title, message, actionLabel, onAction, icon = 'add', 
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: space.xl },
-  plus: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 8,
-     shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 8 } },
+  // A thin ring, no fill and no glow.
+  plus: { width: 68, height: 68, borderRadius: 34, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
 });

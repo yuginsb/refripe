@@ -24,7 +24,6 @@ export default function CommentCaMarche() {
   const { data: cfg } = useLoad(() => repo.config(), []);
   const rate = cfg ? `${Math.round(cfg.commissionRate * 100)} %` : '10 %';
   const hours = cfg?.escrowHours ?? 72;
-  const relais = cfg?.deliveryFees.relais;
   const yango = cfg?.deliveryFees.yango;
 
   const buy: Step[] = [
@@ -35,8 +34,8 @@ export default function CommentCaMarche() {
   ];
   const sell: Step[] = [
     { icon: 'camera-outline', title: 'Photographie', text: 'Face, dos et un détail, à la lumière du jour. Décris les défauts s’il y en a.' },
-    { icon: 'pricetag-outline', title: 'Fixe ton prix', text: 'Accepte ou non les offres, choisis tes modes de remise.' },
-    { icon: 'cube-outline', title: 'Remets l’article', text: 'Au point relais, en main propre ou par Yango, avec le code de retrait de la commande.' },
+    { icon: 'pricetag-outline', title: 'Fixe ton prix', text: 'Accepte ou non les offres, choisis la main propre, la livraison à domicile ou les deux.' },
+    { icon: 'cube-outline', title: 'Remets l’article', text: 'En main propre ou au coursier qui livre à domicile, avec le code de retrait de la commande.' },
     { icon: 'wallet-outline', title: 'Reçois ton argent', text: `Sur ton compte Wave ou Orange Money, moins la commission ReFripe de ${rate}.` },
   ];
 
@@ -45,7 +44,7 @@ export default function CommentCaMarche() {
       {list.map((s, i) => (
         <View key={s.title} style={[styles.step, { borderColor: c.line, backgroundColor: c.card }, wide && { flex: 1 }]}>
           <View style={styles.stepHead}>
-            <View style={[styles.ic, { backgroundColor: c.accentTint }]}><Icon name={s.icon} size={20} color={c.accentText} /></View>
+            <View style={styles.ic}><Icon name={s.icon} size={24} color={c.accentText} /></View>
             <Text variant="footnote" tone="dim">Étape {i + 1}</Text>
           </View>
           <Text variant="headline">{s.title}</Text>
@@ -59,7 +58,7 @@ export default function CommentCaMarche() {
     <Screen wide>
       <Head>
         <title>Comment ça marche | ReFripe</title>
-        <meta name="description" content="Acheter et vendre de la fripe à Abidjan et Dakar : paiement Wave ou Orange Money protégé jusqu'à la réception, remise en point relais, main propre ou Yango." />
+        <meta name="description" content="Acheter et vendre de la fripe à Abidjan et Dakar : paiement Wave ou Orange Money protégé jusqu'à la réception, remise en main propre ou livraison à domicile." />
       </Head>
       <View style={{ gap: space.xxl, paddingVertical: space.xl }}>
         <View style={{ gap: space.sm, maxWidth: 680 }}>
@@ -78,8 +77,7 @@ export default function CommentCaMarche() {
 
         <View style={[styles.facts, { backgroundColor: c.paperDim }, wide && { flexDirection: 'row' }]}>
           <Fact label="Commission sur la vente" value={rate} note="Déduite au moment du versement" />
-          <Fact label="Point relais" value={relais != null ? fcfa(relais) : '...'} note="Payé à l'achat" />
-          <Fact label="Yango" value={yango != null ? fcfa(yango) : '...'} note="Payé à l'achat" />
+          <Fact label="Livraison à domicile" value={yango != null ? fcfa(yango) : '...'} note="Payée à l'achat" />
           <Fact label="Main propre" value="Gratuit" note="Rendez-vous dans ta commune" />
         </View>
 
@@ -113,7 +111,7 @@ const styles = StyleSheet.create({
   steps: { gap: space.md },
   step: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.xl, padding: space.lg, gap: 6 },
   stepHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-  ic: { width: 40, height: 40, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
+  ic: { width: 28, paddingTop: 2 },
   facts: { borderRadius: radius.xl, padding: space.xl, gap: space.xl, flexWrap: 'wrap' },
   ctas: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
 });

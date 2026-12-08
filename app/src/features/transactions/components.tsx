@@ -22,17 +22,15 @@ export function useNow(ms = 30_000): Date {
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: object }) {
-  const { c } = useTheme();
-  return <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }, style]}>{children}</View>;
+  return <View style={[styles.card, style]}>{children}</View>;
 }
 
 /** Coloured one-line banner: money (green, protected payment), danger, or neutral. */
 export function Banner({ icon, text, tone = 'money', testID }: { icon: IconName; text: string; tone?: 'money' | 'danger' | 'blue'; testID?: string }) {
   const { c } = useTheme();
-  const bg = { money: c.moneyTint, danger: c.dangerTint, blue: c.blueTint }[tone];
   const fg = { money: c.money, danger: c.danger, blue: c.brandBlue }[tone];
   return (
-    <View testID={testID} style={[styles.banner, { backgroundColor: bg }]}>
+    <View testID={testID} style={styles.banner}>
       <Icon name={icon} size={18} color={fg} />
       <Text variant="callout" style={{ color: fg, flex: 1, fontFamily: fonts.medium }}>{text}</Text>
     </View>
@@ -175,8 +173,9 @@ export function OrderRow({ order, role, onPress, last }: { order: Order; role: '
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 10 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderRadius: radius.lg },
+  // Not a box any more: a block under a thin line.
+  card: { paddingHorizontal: 2, gap: 10 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   tracker: { flexDirection: 'row', paddingVertical: 4 },
   trackRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
   trackLine: { flex: 1, height: 2 },
@@ -185,7 +184,7 @@ const styles = StyleSheet.create({
   digit: { width: 56, height: 68, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   hiddenInput: { position: 'absolute', opacity: 0, width: 1, height: 1 },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  radio: { minHeight: 56, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  orderRow: { minHeight: 72, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  radio: { minHeight: 56, paddingHorizontal: 2, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  orderRow: { minHeight: 72, paddingHorizontal: 2, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
   thumb: { width: 52, height: 52, borderRadius: radius.md },
 });

@@ -27,7 +27,12 @@ export function Gallery({ photos, id, title, strip = false }: { photos: PhotoT[]
       </ScrollView>
     );
   }
-  return <Pager photos={photos} id={id} title={title} c={c} />;
+  // Phones: the photos keep a margin on the sides and rounded corners (not edge to edge).
+  return (
+    <View style={styles.inset}>
+      <Pager photos={photos} id={id} title={title} c={c} />
+    </View>
+  );
 }
 
 function Pager({ photos, id, title, c }: { photos: PhotoT[]; id: string; title: string; c: ReturnType<typeof useTheme>['c'] }) {
@@ -40,7 +45,7 @@ function Pager({ photos, id, title, c }: { photos: PhotoT[]; id: string; title: 
     if (i !== index) setIndex(Math.max(0, Math.min(list.length - 1, i)));
   };
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ width: '100%', aspectRatio: 4 / 5, maxHeight: 620 }}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ width: '100%', aspectRatio: 4 / 5, maxHeight: 620, borderRadius: radius.xl, overflow: 'hidden' }}>
       {width ? (
         <ScrollView
           horizontal
@@ -56,7 +61,7 @@ function Pager({ photos, id, title, c }: { photos: PhotoT[]; id: string; title: 
       ) : null}
       {list.length > 1 ? (
         <View style={[styles.counter, { backgroundColor: c.scrim }]} pointerEvents="none">
-          <Text variant="caption" style={{ color: c.onAccent }}>{index + 1} / {list.length}</Text>
+          <Text variant="caption" style={{ color: '#FFFFFF' }}>{index + 1} / {list.length}</Text>
         </View>
       ) : null}
     </View>
@@ -64,5 +69,6 @@ function Pager({ photos, id, title, c }: { photos: PhotoT[]; id: string; title: 
 }
 
 const styles = StyleSheet.create({
+  inset: { paddingHorizontal: 12, paddingTop: 8 },
   counter: { position: 'absolute', right: 12, bottom: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
 });

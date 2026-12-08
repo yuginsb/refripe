@@ -139,6 +139,12 @@ export default function Accueil() {
           {!signedIn ? (
             wide ? null : <Button testID="home.signin" title="Se connecter" kind="secondary" small onPress={() => askSignIn('login')} />
           ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {/* Mes achats (« panier ») just before the bell, on phones. */}
+          <Pressable testID="home.purchases" onPress={() => router.push('/achats')} accessibilityRole="button"
+            accessibilityLabel="Mes achats" style={styles.bell}>
+            <Icon name="bag-handle-outline" size={24} />
+          </Pressable>
           <Pressable
             testID="home.notifications"
             onPress={() => router.push('/notifications')}
@@ -148,6 +154,7 @@ export default function Accueil() {
             <Icon name="notifications-outline" size={24} />
             {unread ? <View style={[styles.dot, { backgroundColor: c.brandOrange, borderColor: c.paper }]} /> : null}
           </Pressable>
+          </View>
           )}
         </View>
         <SearchBox value={text} onChange={setText} />
@@ -182,7 +189,7 @@ export default function Accueil() {
 const styles = StyleSheet.create({
   top: { paddingHorizontal: space.gutter, gap: 10, paddingBottom: 12, width: '100%', maxWidth: 640, alignSelf: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
-  bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
+  bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -6 },
   dot: { position: 'absolute', top: 10, right: 11, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 6, paddingTop: 14, paddingBottom: 12 },
 });

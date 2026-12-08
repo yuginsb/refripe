@@ -64,7 +64,7 @@ describe('offers', () => {
     expect(new Date(l.reservedUntil!).getTime() - clock.getTime()).toBe(2 * 3600_000);
 
     as(ids.awa);
-    await expect(repo.createOrder(ids.listing(3), 'relais', 'wave')).rejects.toMatchObject({ code: 'listing_reserved' });
+    await expect(repo.createOrder(ids.listing(3), 'yango', 'wave', 'Yopougon, Selmer')).rejects.toMatchObject({ code: 'listing_reserved' });
     // Another buyer can't get an offer accepted meanwhile either.
     as(ids.fatou);
     const t2 = await repo.makeOffer(ids.listing(3), 7500);
@@ -73,7 +73,7 @@ describe('offers', () => {
 
     advance(2 * 3600_000 + 1000);
     as(ids.awa);
-    await expect(repo.createOrder(ids.listing(3), 'relais', 'wave')).resolves.toMatchObject({ status: 'PAYMENT_PENDING' });
+    await expect(repo.createOrder(ids.listing(3), 'yango', 'wave', 'Yopougon, Selmer')).resolves.toMatchObject({ status: 'PAYMENT_PENDING' });
   });
 
   it('lets the buyer accept a counter-offer', async () => {
@@ -91,8 +91,14 @@ describe('orders', () => {
     await repo.respondToOffer(t.id, 'counter', 4500);
     as(ids.karim);
     await repo.respondToOffer(t.id, 'accept');
-    const o = await repo.createOrder(ids.listing(6), 'relais', 'wave');
-    expect(o).toMatchObject({ itemPrice: 4500, deliveryFee: 1000, commissionRate: 0.1, commissionAmount: 450, sellerNet: 4050 });
+    const o = await repo.createOrder(ids.listing(6), 'yango', 'wave', 'Almadies, villa 4');
+    expect(o).toMatchObject({ itemPrice: 4500, deliveryFee: 2500, deliveryAddress: 'Almadies, villa 4', commissionRate: 0.1, commissionAmount: 450, sellerNet: 4050 });
+  });
+
+  it('home delivery needs an address; no relay point', async () => {
+    as(ids.karim);
+    await expect(repo.createOrder(ids.listing(6), 'yango', 'wave', ' ')).rejects.toMatchObject({ code: 'address_required' });
+    await expect(repo.createOrder(ids.listing(6), 'relais', 'wave')).rejects.toMatchObject({ code: 'delivery_unavailable' });
   });
 
   it('uses the listed price without an accepted offer', async () => {

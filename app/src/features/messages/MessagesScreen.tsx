@@ -76,7 +76,7 @@ export function MessagesScreen() {
                 {data.todo.map((t, i) => (
                   <Pressable key={t.key} testID={`todo.${i}`} accessibilityRole="button" onPress={() => openTodo(t)}
                     style={({ pressed }) => [styles.todoRow, i < data.todo.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line }, pressed && { opacity: 0.7 }]}>
-                    <View style={[styles.todoIcon, { backgroundColor: c.accentTint }]}><Icon name={t.icon} size={18} color={c.accentText} /></View>
+                    <View style={styles.todoIcon}><Icon name={t.icon} size={22} color={c.accentText} /></View>
                     <View style={{ flex: 1, gap: 1 }}>
                       <Text variant="headline" numberOfLines={1}>{t.label}</Text>
                       <Text variant="footnote" tone="dim" numberOfLines={1}>{t.detail}</Text>
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   bellDot: { position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   group: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   todoRow: { minHeight: 60, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  todoIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  todoIcon: { width: 26, alignItems: 'center' },
   todoThumb: { width: 40, height: 40, borderRadius: radius.sm },
   convRow: { minHeight: 72, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   badge: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },

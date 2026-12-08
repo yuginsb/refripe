@@ -35,6 +35,8 @@ export interface AccountRepo {
   /** Last name and birth date (private to me). */
   details(): Promise<ProfileDetails>;
   saveDetails(d: ProfileDetails): Promise<void>;
+  /** Home-delivery address kept for the next purchases (Réglages and payment). */
+  saveDeliveryAddress(address: string): Promise<void>;
   /** Test phase (web): my colour theme vote and everyone's totals. */
   themeVotes(): Promise<ThemeVotes>;
   voteTheme(theme: string, comment: string): Promise<ThemeVotes>;
@@ -73,7 +75,8 @@ export interface OffersRepo {
 }
 
 export interface OrdersRepo {
-  createOrder(listingId: UUID, delivery: DeliveryMethod, payment: PaymentMethod): Promise<Order>;
+  /** `address`: required for home delivery (« yango »). */
+  createOrder(listingId: UUID, delivery: DeliveryMethod, payment: PaymentMethod, address?: string): Promise<Order>;
   /** Starts (or resumes) payment of a PAYMENT_PENDING order; then poll order(id) until it leaves PAYMENT_PENDING. */
   startPayment(orderId: UUID): Promise<PaymentSession>;
   orders(role: OrderRole): Promise<Order[]>;
