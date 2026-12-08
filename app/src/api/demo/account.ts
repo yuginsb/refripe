@@ -5,6 +5,15 @@ import { USERNAME_RE, usernameCandidates } from '@/lib/usernames';
 import { delay, requireMe, type DemoDB } from './store';
 
 const demoDetails: Record<string, { lastName: string; birthDate: string | null }> = {};
+// Other testers' votes, so the demo shows totals.
+const demoVotes: Record<string, { theme: string; comment: string }> = {
+  t1: { theme: 'refripe', comment: '' }, t2: { theme: 'lagon', comment: '' }, t3: { theme: 'mono', comment: '' }, t4: { theme: 'refripe', comment: '' },
+};
+const tally = (me: string) => {
+  const counts: Record<string, number> = {};
+  for (const v of Object.values(demoVotes)) counts[v.theme] = (counts[v.theme] ?? 0) + 1;
+  return { mine: demoVotes[me]?.theme ?? null, comment: demoVotes[me]?.comment ?? '', total: Object.keys(demoVotes).length, counts };
+};
 
 export function demoAccount(db: DemoDB): AccountRepo {
   return {
@@ -57,6 +66,8 @@ export function demoAccount(db: DemoDB): AccountRepo {
     },
     async details() { return demoDetails[requireMe(db)] ?? { lastName: '', birthDate: null }; },
     async saveDetails(d) { demoDetails[requireMe(db)] = { ...d }; },
+    async themeVotes() { return tally(requireMe(db)); },
+    async voteTheme(theme, comment) { const me = requireMe(db); demoVotes[me] = { theme, comment: comment.trim().slice(0, 500) }; return tally(me); },
     async setPaymentPhone(phone) { db.paymentPhones[requireMe(db)] = phone; },
     async hasPaymentPhone() { return !!db.paymentPhones[requireMe(db)]; },
     async blockedUserIds() {

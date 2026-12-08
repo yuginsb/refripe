@@ -25,16 +25,11 @@ const SLIDES: Slide[] = [
   { eyebrow: 'Abidjan et Dakar', before: 'Des pièces uniques ', hot: 'près de chez toi.', sub: 'Point relais, main propre ou Yango.', cta: 'Voir les nouveautés', action: 'new' },
 ];
 
-/** Night: navy like the photo's background. Day: the light ground of hero-rack-light. */
-const NIGHT = { ground: '#0A1A31', ink: '#F2F5FA', dim: '#B7C2D8', blue: '#6EA0FF', border: 'rgba(255,255,255,0.08)' };
-const DAY = { ground: '#F3F6FA', ink: '#15161A', dim: '#555B66', blue: '#1F5FD6', border: 'rgba(10,20,40,0.08)' };
-const ORANGE = '#EA580C';
-const HOT = '#FF6A2B';
+// Colours come from the theme (theme/themes.ts): grounds match the photos' own backgrounds.
 
 export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
   const { wide, width } = useWebLayout();
-  const { dark } = useTheme();
-  const T = dark ? NIGHT : DAY;
+  const { dark, hero: T, theme, c } = useTheme();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -59,26 +54,26 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
         <View style={styles.row}>
           {roomy ? (
             <View style={styles.mark}>
-              <HeroMark size={78} color={T.ink} leaf={T.blue} ground={T.ground} />
+              <HeroMark size={78} color={T.ink} leaf={T.eyebrow} ground={T.ground} />
             </View>
           ) : null}
           <View style={{ flex: 1, gap: 8 }}>
             <View style={styles.eyebrow}>
-              <Text style={{ color: T.blue, fontFamily: fonts.medium, fontSize: 13.5, letterSpacing: 1, textTransform: 'uppercase' }}>{s.eyebrow}</Text>
-              {wide ? <View style={[styles.line, { backgroundColor: T.blue }]} /> : null}
+              <Text style={{ color: T.eyebrow, fontFamily: fonts.medium, fontSize: 13.5, letterSpacing: 1, textTransform: 'uppercase' }}>{s.eyebrow}</Text>
+              {wide ? <View style={[styles.line, { backgroundColor: T.eyebrow }]} /> : null}
             </View>
             <Text accessibilityRole="header" style={[styles.title, { color: T.ink, fontSize: big ? 38 : wide ? 30 : 26, lineHeight: big ? 46 : wide ? 37 : 33 }]}>
-              {s.before}<Text style={[styles.title, { color: HOT, fontSize: big ? 38 : wide ? 30 : 26, lineHeight: big ? 46 : wide ? 37 : 33 }]}>{s.hot}</Text>
+              {s.before}<Text style={[styles.title, { color: T.hot, fontSize: big ? 38 : wide ? 30 : 26, lineHeight: big ? 46 : wide ? 37 : 33 }]}>{s.hot}</Text>
             </Text>
             <Text style={[styles.sub, { color: T.dim, fontSize: wide ? 18 : 15 }]}>
               {s.sub}
-              {s.brand ? <Text style={{ fontFamily: fonts.brand }}><Text style={{ color: T.blue, fontFamily: fonts.brand }}>Re</Text><Text style={{ color: HOT, fontFamily: fonts.brand }}>Fripe</Text>.</Text> : null}
+              {s.brand ? <Text style={{ fontFamily: fonts.brand }}><Text style={{ color: c.logoRe, fontFamily: fonts.brand }}>Re</Text><Text style={{ color: c.brandOrange, fontFamily: fonts.brand }}>Fripe</Text>.</Text> : null}
             </Text>
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Pressable testID="home.hero.cta" accessibilityRole="button" onPress={() => onAction(s.action)}
-                style={({ hovered, pressed }: { pressed: boolean; hovered?: boolean }) => [styles.cta, { opacity: pressed ? 0.85 : 1, transform: [{ translateY: hovered ? -1 : 0 }] }]}>
-                <Text style={styles.ctaText}>{s.cta}</Text>
-                <Icon name="chevron-forward" size={18} color="#fff" />
+                style={({ hovered, pressed }: { pressed: boolean; hovered?: boolean }) => [styles.cta, { backgroundColor: T.cta, shadowColor: T.cta, opacity: pressed ? 0.85 : 1, transform: [{ translateY: hovered ? -1 : 0 }] }]}>
+                <Text style={[styles.ctaText, { color: T.onCta }]}>{s.cta}</Text>
+                <Icon name="chevron-forward" size={18} color={T.onCta} />
               </Pressable>
             </View>
           </View>
@@ -86,14 +81,14 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
         <View style={[styles.dots, wide ? { position: 'absolute', left: 36, bottom: 24 } : { marginTop: 4 }]} accessibilityRole="tablist">
           {SLIDES.map((x, k) => (
             <Pressable key={k} accessibilityRole="tab" accessibilityLabel={`Bannière ${k + 1} sur ${SLIDES.length}`} accessibilityState={{ selected: k === i }}
-              onPress={() => setI(k)} hitSlop={8} style={[styles.dot, { backgroundColor: k === i ? ORANGE : dark ? 'rgba(255,255,255,0.28)' : 'rgba(10,20,40,0.2)', width: k === i ? 22 : 9 }]} />
+              onPress={() => setI(k)} hitSlop={8} style={[styles.dot, { backgroundColor: k === i ? T.dot : dark ? 'rgba(255,255,255,0.28)' : 'rgba(10,20,40,0.2)', width: k === i ? 22 : 9 }]} />
           ))}
         </View>
       </View>
       {wide ? (
         <View style={[styles.art, !roomy && { flex: 0.75 }]}>
           <Image source={dark ? RACK : RACK_LIGHT} accessibilityIgnoresInvertColors resizeMode="cover"
-            style={[styles.rack, { height: H, width: H * (1094 / 552) }]} />
+            style={[styles.rack, { height: H, width: H * (1094 / 552) }, theme.photoFilter ? ({ filter: theme.photoFilter } as object) : null]} />
           <HeroFade color={T.ground} width={70} />
         </View>
       ) : null}
@@ -110,8 +105,8 @@ const styles = StyleSheet.create({
   line: { height: 1.5, width: 90, opacity: 0.7 },
   title: { fontFamily: fonts.bold },
   sub: { fontFamily: fonts.regular, lineHeight: 26, marginTop: -2 },
-  cta: { backgroundColor: ORANGE, borderRadius: radius.lg + 2, minHeight: 50, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', gap: 10, shadowColor: ORANGE, shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
-  ctaText: { color: '#fff', fontFamily: fonts.medium, fontSize: 16 },
+  cta: { borderRadius: radius.lg + 2, minHeight: 50, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', gap: 10, shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
+  ctaText: { fontFamily: fonts.medium, fontSize: 16 },
   dots: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   dot: { height: 9, borderRadius: 5 },
   art: { flex: 1, minWidth: 0, alignSelf: 'stretch', overflow: 'hidden' },

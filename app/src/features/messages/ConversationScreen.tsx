@@ -15,7 +15,6 @@ import { Avatar, Button, ErrorState, Icon, Loading, Photo, Text, useToast } from
 import { ofRole } from '@/lib/people';
 
 import { acceptedAmount, buyerOfferCount, canMakeOffer, dayLabel, lastRound, MAX_OFFERS } from '../transactions/logic';
-import { pickPhotos } from '../transactions/photos';
 
 type Item =
   | { type: 'day'; key: string; label: string }
@@ -120,17 +119,6 @@ export function ConversationScreen() {
       setMessages((prev) => [...prev, m]);
       setText('');
     } catch (e) { notify('Message non envoyé', e instanceof Error ? e.message : undefined); } finally { setSending(false); }
-  };
-
-  const sendPhoto = async () => {
-    if (!conv) return;
-    try {
-      const [uri] = await pickPhotos(1);
-      if (!uri) return;
-      setSending(true);
-      const m = await repo.sendPhoto(conv.id, uri);
-      setMessages((prev) => [...prev, m]);
-    } catch (e) { notify('Photo non envoyée', e instanceof Error ? e.message : undefined); } finally { setSending(false); }
   };
 
   const respond = async (action: 'accept' | 'refuse') => {
@@ -279,9 +267,6 @@ export function ConversationScreen() {
             ))}
           </ScrollView>
           <View style={styles.composer}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Envoyer une photo" onPress={sendPhoto} style={styles.iconBtn} testID="conversation.photo">
-              <Icon name="image-outline" size={24} color={c.textDim} />
-            </Pressable>
             <TextInput
               testID="conversation.input"
               value={text}

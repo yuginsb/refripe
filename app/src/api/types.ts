@@ -58,6 +58,9 @@ export interface Listing {
 export type CountryCode = string;
 export type Sex = 'f' | 'm';
 /** Private: seen and edited by the person only. */
+/** Test phase: colour theme vote (web). `counts` per theme name. */
+export interface ThemeVotes { mine: string | null; comment: string; total: number; counts: Record<string, number> }
+
 export interface ProfileDetails { lastName: string; birthDate: string | null }
 
 export interface Profile {

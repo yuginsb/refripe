@@ -24,7 +24,7 @@ export interface ButtonProps {
 export function Button({ title, onPress, kind = 'primary', icon, disabled, loading, small, style, testID }: ButtonProps) {
   const { c } = useTheme();
   const bg = { primary: c.accent, secondary: c.accentTint, blue: c.brandBlue, ghost: 'transparent', danger: c.dangerTint }[kind];
-  const fg = { primary: c.onAccent, secondary: c.accentText, blue: c.onAccent, ghost: c.accentText, danger: c.danger }[kind];
+  const fg = { primary: c.onAccent, secondary: c.accentText, blue: c.onBlue, ghost: c.accentText, danger: c.danger }[kind];
   const off = disabled || loading;
   return (
     <Pressable

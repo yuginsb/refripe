@@ -1,7 +1,18 @@
 import { RepoError, type AccountRepo } from '../repository';
-import type { Preferences, Profile } from '../types';
+import type { Preferences, Profile, ThemeVotes } from '../types';
 import { supabase } from '@/lib/supabase';
 import { BUCKETS, PROFILE_COLUMNS, mapProfile, rpc, throwIf, uid, uploadImage } from './shared';
+
+async function loadThemeVotes(): Promise<ThemeVotes> {
+  const me = await uid();
+  const [{ data, error }, res] = await Promise.all([
+    supabase().from('theme_votes').select('theme,comment').eq('user_id', me).maybeSingle(),
+    rpc<{ total: number; counts: Record<string, number> }>('theme_vote_results'),
+  ]);
+  throwIf(error);
+  const counts = Object.fromEntries(Object.entries(res?.counts ?? {}).map(([k, n]) => [k, Number(n) || 0]));
+  return { mine: (data?.theme as string) ?? null, comment: (data?.comment as string) ?? '', total: Number(res?.total ?? 0), counts };
+}
 
 export function supabaseAccount(): AccountRepo {
   return {
@@ -92,6 +103,14 @@ export function supabaseAccount(): AccountRepo {
       const { error } = await supabase().from('profile_details')
         .upsert({ user_id: me, last_name: d.lastName.trim(), birth_date: d.birthDate, updated_at: new Date().toISOString() });
       throwIf(error);
+    },
+    themeVotes: loadThemeVotes,
+    async voteTheme(theme, comment) {
+      const me = await uid();
+      const { error } = await supabase().from('theme_votes')
+        .upsert({ user_id: me, theme, comment: comment.trim().slice(0, 500), updated_at: new Date().toISOString() });
+      throwIf(error);
+      return loadThemeVotes();
     },
     async setPaymentPhone(phone) { await rpc('set_payment_phone', { p_phone: phone }); },
     async hasPaymentPhone() { return !!(await rpc<boolean>('has_payment_phone')); },

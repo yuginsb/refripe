@@ -583,5 +583,28 @@ begin
 end;
 $$;
 
+-- ===========================================================================
+-- 9. Vote pour le thème (phase de test)
+-- ===========================================================================
+do $$
+begin
+  perform pg_temp.act(pg_temp.id('cora'));
+  insert into public.theme_votes (user_id, theme) values (pg_temp.id('cora'), 'mono');
+  update public.theme_votes set theme = 'lagon', comment = 'plus frais' where user_id = pg_temp.id('cora');
+  perform pg_temp.expect_error($q$insert into public.theme_votes (user_id, theme) values ('$q$ || pg_temp.id('nina') || $q$', 'mono')$q$, 'row-level security');
+  perform pg_temp.expect_error($q$insert into public.theme_votes (user_id, theme) values ('$q$ || pg_temp.id('cora') || $q$', 'rose')$q$, '');
+  perform pg_temp.act(pg_temp.id('nina'));
+  insert into public.theme_votes (user_id, theme) values (pg_temp.id('nina'), 'lagon');
+  assert (select count(*) from public.theme_votes) = 1, 'je ne vois que mon vote';
+  assert public.theme_vote_results() = '{"total": 2, "counts": {"lagon": 2}}'::jsonb, 'résultats : ' || public.theme_vote_results()::text;
+  perform pg_temp.act(null);
+  perform pg_temp.expect_error('select public.theme_vote_results()', 'permission denied');
+  perform pg_temp.su();
+  assert not has_column_privilege('authenticated', 'public.messages', 'photo_url', 'insert'), 'plus de photo dans les messages';
+  assert has_column_privilege('authenticated', 'public.messages', 'text', 'insert'), 'texte toujours permis';
+  perform pg_temp.ok('theme_votes (un vote par membre, RLS, résultats réservés aux membres), messages sans photo');
+end;
+$$;
+
 \echo 'v4_scenario : toutes les vérifications sont passées.'
 rollback;

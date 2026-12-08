@@ -69,7 +69,7 @@ export function QuickFilters({ count, onOpen, children }: { count: number; onOpe
         <Text variant="callout" style={{ color: count ? c.brandBlue : c.text, fontFamily: fonts.semibold }}>Filtres</Text>
         {count ? (
           <View style={[styles.count, { backgroundColor: c.brandBlue }]}>
-            <Text variant="caption" style={{ color: c.onAccent }}>{count}</Text>
+            <Text variant="caption" style={{ color: c.onBlue }}>{count}</Text>
           </View>
         ) : null}
       </Pressable>

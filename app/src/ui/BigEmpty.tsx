@@ -16,7 +16,7 @@ export function BigEmpty({ title, message, actionLabel, onAction, icon = 'add', 
     <View style={[styles.wrap, { minHeight: Math.max(320, height * 0.6) }]} testID={testID}>
       <Pressable testID={testID ? `${testID}.action` : undefined} accessibilityRole="button" accessibilityLabel={actionLabel} onPress={onAction}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.plus, {
-          backgroundColor: c.accent, transform: [{ scale: pressed ? 0.96 : hovered ? 1.04 : 1 }],
+          backgroundColor: c.accent, shadowColor: c.accent, transform: [{ scale: pressed ? 0.96 : hovered ? 1.04 : 1 }],
         }]}>
         <Icon name={icon} size={48} color={c.onAccent} />
       </Pressable>
@@ -32,5 +32,5 @@ export function BigEmpty({ title, message, actionLabel, onAction, icon = 'add', 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: space.xl },
   plus: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 8,
-    shadowColor: '#EA580C', shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 8 } },
+     shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 8 } },
 });

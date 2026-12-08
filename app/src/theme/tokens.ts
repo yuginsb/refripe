@@ -17,7 +17,9 @@ export const palette = {
     accentText: '#B33A07',   // orange text on background
     onAccent: '#FFFFFF',
     brandOrange: '#F26419',  // logo "Fripe"
-    brandBlue: '#1F5FD6',    // logo "Re", links, selection
+    brandBlue: '#1F5FD6',    // links, selection
+    onBlue: '#FFFFFF',       // text on brandBlue fills
+    logoRe: '#1F5FD6',       // logo "Re"
     accentTint: 'rgba(204,67,9,0.10)',
     blueTint: 'rgba(31,95,214,0.10)',
     money: '#12805C',
@@ -46,6 +48,8 @@ export const palette = {
     onAccent: '#FFFFFF',
     brandOrange: '#FF7A33',
     brandBlue: '#6EA0FF',
+    onBlue: '#FFFFFF',
+    logoRe: '#6EA0FF',
     accentTint: 'rgba(226,98,27,0.20)',
     blueTint: 'rgba(110,160,255,0.18)',
     money: '#3CC48F',

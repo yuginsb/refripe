@@ -13,7 +13,7 @@ export function Wordmark({ size = 22 }: { size?: number }) {
   const { c } = useTheme();
   const text = (
     <RNText accessibilityLabel="ReFripe" style={{ fontFamily: fonts.brand, fontSize: size, letterSpacing: Platform.OS === 'web' ? 0 : -0.5, lineHeight: size * 1.1 }}>
-      <RNText style={{ color: c.brandBlue }}>Re</RNText>
+      <RNText style={{ color: c.logoRe }}>Re</RNText>
       <RNText style={{ color: c.brandOrange }}>Fripe</RNText>
     </RNText>
   );
