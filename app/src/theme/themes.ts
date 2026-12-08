@@ -2,8 +2,8 @@
 // Same keys and roles as palette.light / webNight: only the colours change. The apps keep ReFripe.
 import { palette, webNight, type Colors } from './tokens';
 
-export type ThemeName = 'refripe' | 'turquoise' | 'lagon' | 'mono';
-export const THEME_NAMES: ThemeName[] = ['refripe', 'turquoise', 'lagon', 'mono'];
+export type ThemeName = 'refripe' | 'turquoise' | 'lagon' | 'mono' | 'sauge' | 'electrique';
+export const THEME_NAMES: ThemeName[] = ['refripe', 'turquoise', 'lagon', 'mono', 'sauge', 'electrique'];
 
 /** Colours of the home banner (its photo has its own background, matched by `ground`). */
 export interface HeroColors {
@@ -18,8 +18,9 @@ export interface Theme {
   light: Colors;
   dark: Colors;
   hero: { day: HeroColors; night: HeroColors };
-  /** CSS filter for the banner photo (mono: black and white). */
+  /** CSS filter for the banner photo (mono: black and white), by day and by night. */
   photoFilter?: string;
+  photoFilterNight?: string;
 }
 
 const NAVY = '#0B1F3A';
@@ -119,5 +120,86 @@ const mono: Theme = {
   photoFilter: 'grayscale(1)',
 };
 
-export const THEMES: Record<ThemeName, Theme> = { refripe, turquoise, lagon, mono };
+/**
+ * Vert sauge et crème (palette proposée, valeurs exactes de jour) : vert foncé #244B3C pour les
+ * boutons principaux et l'identité, vert sauge #8DAA91 pour le secondaire, crème #F5F1E8 en fond,
+ * blanc pour les cartes. La nuit est déduite de ces teintes.
+ */
+const SAUGE = { dark: '#244B3C', sage: '#8DAA91', cream: '#F5F1E8', white: '#FFFFFF' };
+const sauge: Theme = {
+  name: 'sauge',
+  label: 'Vert sauge et crème',
+  blurb: 'Écoresponsable, élégant, seconde main haut de gamme. Vert foncé pour agir, sauge pour le reste, fond crème.',
+  swatches: [SAUGE.dark, SAUGE.sage, SAUGE.cream, SAUGE.white],
+  light: {
+    ...palette.light,
+    paper: SAUGE.cream, paperDim: '#EBE5D7', card: SAUGE.white,
+    line: 'rgba(36,75,60,0.12)', lineStrong: 'rgba(36,75,60,0.24)',
+    text: '#1C2B24', textDim: '#5E6B62',
+    accent: SAUGE.dark, accentText: SAUGE.dark, onAccent: SAUGE.white,
+    brandOrange: SAUGE.dark, brandBlue: SAUGE.dark, onBlue: SAUGE.white, logoRe: SAUGE.sage,
+    accentTint: 'rgba(141,170,145,0.28)', blueTint: 'rgba(141,170,145,0.24)',
+    money: SAUGE.dark, moneyTint: 'rgba(141,170,145,0.24)',
+    ink: SAUGE.dark, onInk: SAUGE.white, overlay: 'rgba(255,255,255,0.92)',
+    teal: SAUGE.sage, tealText: SAUGE.dark, onTeal: '#13231C',
+  },
+  dark: {
+    ...webNight,
+    paper: '#12201A', paperDim: '#1C2E26', card: '#182920',
+    line: 'rgba(245,241,232,0.09)', lineStrong: 'rgba(245,241,232,0.20)',
+    text: SAUGE.cream, textDim: '#B5C0B6',
+    accent: SAUGE.sage, accentText: '#A9C3AC', onAccent: '#12201A',
+    brandOrange: SAUGE.cream, brandBlue: SAUGE.sage, onBlue: '#12201A', logoRe: SAUGE.sage,
+    accentTint: 'rgba(141,170,145,0.18)', blueTint: 'rgba(141,170,145,0.16)',
+    money: '#A9C3AC', moneyTint: 'rgba(141,170,145,0.16)',
+    ink: SAUGE.cream, onInk: '#12201A', overlay: 'rgba(24,41,32,0.9)',
+    teal: SAUGE.sage, tealText: '#A9C3AC', onTeal: '#12201A',
+  },
+  hero: {
+    night: { ground: '#101C17', ink: SAUGE.cream, dim: '#B5C0B6', eyebrow: SAUGE.sage, hot: SAUGE.sage, cta: SAUGE.sage, onCta: '#12201A', dot: SAUGE.sage, border: 'rgba(245,241,232,0.08)' },
+    day: { ground: '#F4F2EC', ink: '#1C2B24', dim: '#5E6B62', eyebrow: SAUGE.dark, hot: SAUGE.sage, cta: SAUGE.dark, onCta: SAUGE.white, dot: SAUGE.dark, border: 'rgba(36,75,60,0.10)' },
+  },
+  photoFilterNight: 'hue-rotate(-65deg) saturate(0.55) brightness(0.9)',
+};
+
+/**
+ * Bleu nuit et bleu électrique (valeurs exactes de jour) : bleu nuit #172554 pour l'identité,
+ * bleu électrique #2563EB pour les boutons, bleu clair #DBEAFE pour les fonds secondaires,
+ * blanc cassé #F8FAFC en fond.
+ */
+const ELEC = { night: '#172554', blue: '#2563EB', pale: '#DBEAFE', off: '#F8FAFC' };
+const electrique: Theme = {
+  name: 'electrique',
+  label: 'Bleu nuit et bleu électrique',
+  blurb: 'Confiance, technologie, marketplace moderne. Bleu électrique pour agir, bleu nuit pour l’identité.',
+  swatches: [ELEC.night, ELEC.blue, ELEC.pale, ELEC.off],
+  light: {
+    ...palette.light,
+    paper: ELEC.off, paperDim: ELEC.pale, card: '#FFFFFF',
+    line: 'rgba(23,37,84,0.09)', lineStrong: 'rgba(23,37,84,0.18)',
+    text: ELEC.night, textDim: '#526079',
+    accent: ELEC.blue, accentText: ELEC.blue, onAccent: '#FFFFFF',
+    brandOrange: ELEC.blue, brandBlue: ELEC.blue, onBlue: '#FFFFFF', logoRe: ELEC.night,
+    accentTint: ELEC.pale, blueTint: ELEC.pale,
+    ink: ELEC.night, onInk: '#FFFFFF', overlay: 'rgba(255,255,255,0.92)',
+    teal: ELEC.night, tealText: ELEC.night, onTeal: '#FFFFFF',
+  },
+  dark: {
+    ...webNight,
+    paper: '#0C1638', paperDim: '#1B2C66', card: ELEC.night,
+    line: 'rgba(219,234,254,0.10)', lineStrong: 'rgba(219,234,254,0.22)',
+    text: ELEC.off, textDim: '#A9B6D6',
+    accent: ELEC.blue, accentText: '#7FA6F8', onAccent: '#FFFFFF',
+    brandOrange: '#5B8DF6', brandBlue: '#7FA6F8', onBlue: ELEC.night, logoRe: ELEC.off,
+    accentTint: 'rgba(37,99,235,0.22)', blueTint: 'rgba(37,99,235,0.20)',
+    ink: ELEC.off, onInk: ELEC.night, overlay: 'rgba(23,37,84,0.9)',
+    teal: ELEC.blue, tealText: '#7FA6F8', onTeal: '#FFFFFF',
+  },
+  hero: {
+    night: { ground: '#0A1A31', ink: ELEC.off, dim: '#A9B6D6', eyebrow: '#7FA6F8', hot: '#5B8DF6', cta: ELEC.blue, onCta: '#FFFFFF', dot: ELEC.blue, border: 'rgba(255,255,255,0.08)' },
+    day: { ground: '#F3F6FA', ink: ELEC.night, dim: '#526079', eyebrow: ELEC.blue, hot: ELEC.blue, cta: ELEC.blue, onCta: '#FFFFFF', dot: ELEC.blue, border: 'rgba(23,37,84,0.08)' },
+  },
+};
+
+export const THEMES: Record<ThemeName, Theme> = { refripe, turquoise, lagon, mono, sauge, electrique };
 export const isThemeName = (v: unknown): v is ThemeName => typeof v === 'string' && (THEME_NAMES as string[]).includes(v);

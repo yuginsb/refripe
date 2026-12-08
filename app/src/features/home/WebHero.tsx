@@ -88,7 +88,7 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
       {wide ? (
         <View style={[styles.art, !roomy && { flex: 0.75 }]}>
           <Image source={dark ? RACK : RACK_LIGHT} accessibilityIgnoresInvertColors resizeMode="cover"
-            style={[styles.rack, { height: H, width: H * (1094 / 552) }, theme.photoFilter ? ({ filter: theme.photoFilter } as object) : null]} />
+            style={[styles.rack, { height: H, width: H * (1094 / 552) }, (dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter) ? ({ filter: dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter } as object) : null]} />
           <HeroFade color={T.ground} width={70} />
         </View>
       ) : null}

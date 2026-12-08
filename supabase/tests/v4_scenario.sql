@@ -589,7 +589,8 @@ $$;
 do $$
 begin
   perform pg_temp.act(pg_temp.id('cora'));
-  insert into public.theme_votes (user_id, theme) values (pg_temp.id('cora'), 'mono');
+  insert into public.theme_votes (user_id, theme) values (pg_temp.id('cora'), 'sauge');
+  update public.theme_votes set theme = 'electrique' where user_id = pg_temp.id('cora');
   update public.theme_votes set theme = 'lagon', comment = 'plus frais' where user_id = pg_temp.id('cora');
   perform pg_temp.expect_error($q$insert into public.theme_votes (user_id, theme) values ('$q$ || pg_temp.id('nina') || $q$', 'mono')$q$, 'row-level security');
   perform pg_temp.expect_error($q$insert into public.theme_votes (user_id, theme) values ('$q$ || pg_temp.id('cora') || $q$', 'rose')$q$, '');
