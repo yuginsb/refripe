@@ -1,7 +1,7 @@
 // OWNER: ACHAT — Profil public d'un membre: dressing et avis. Readable signed out.
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
 import type { Profile } from '@/api/types';
@@ -66,11 +66,12 @@ export default function Membre() {
         options={{
           title: p.username,
           // Opened from a shared link: no history, offer a way home.
-          headerLeft: router.canGoBack() ? undefined : () => (
+          // (Web: the layout's back arrow always shows and goes home without history.)
+          ...(router.canGoBack() || Platform.OS === 'web' ? null : { headerLeft: () => (
             <Pressable onPress={() => router.replace('/')} accessibilityRole="button" accessibilityLabel="Accueil" style={styles.homeBtn}>
               <Icon name="home-outline" size={22} />
             </Pressable>
-          ),
+          ) }),
         }}
       />
       <View style={{ gap: space.lg, paddingTop: space.md }}>

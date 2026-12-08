@@ -13,7 +13,7 @@ import { AuthProvider, useSession } from '@/auth/AuthProvider';
 import { GUEST_BROWSING, takeReturnPath } from '@/auth/guest';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
-import { ToastProvider, TopNav, useWideWeb } from '@/ui';
+import { BackButton, ToastProvider, TopNav, useWideWeb } from '@/ui';
 import { Platform, View } from 'react-native';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -67,10 +67,12 @@ function RootStack() {
           headerTintColor: c.text,
           headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 16, color: c.text },
           headerBackButtonDisplayMode: 'minimal',
+          // Web: a back arrow on every page, even with no history (reload, shared link).
+          ...(Platform.OS === 'web' ? { headerLeft: () => <BackButton /> } : null),
           contentStyle: { backgroundColor: c.paper },
         }}>
         <Stack.Protected guard={status === 'needsProfile'}>
-          <Stack.Screen name="(auth)/profil" options={{ title: 'Ton profil', headerBackVisible: false }} />
+          <Stack.Screen name="(auth)/profil" options={{ title: 'Ton profil', headerBackVisible: false, headerLeft: () => null }} />
         </Stack.Protected>
         {/* Web: the catalogue is the home page, with or without an account (see auth/guest.ts). */}
         <Stack.Protected guard={status === 'ready' || (GUEST_BROWSING && status === 'signedOut')}>

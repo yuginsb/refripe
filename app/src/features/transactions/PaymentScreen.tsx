@@ -113,7 +113,7 @@ export function PaymentScreen() {
       <Screen edges={['bottom']} bottom={session.checkoutUrl || session.ussdCode ? (
         <Button title={session.checkoutUrl ? `Ouvrir ${name}` : `Composer ${session.ussdCode}`} onPress={() => openProvider(session)} testID="pay.open" />
       ) : undefined}>
-        <Stack.Screen options={{ title: 'Paiement', headerBackVisible: false }} />
+        <Stack.Screen options={{ title: 'Paiement', headerBackVisible: false, headerLeft: () => null }} />
         <View style={{ alignItems: 'center', gap: 8, paddingVertical: space.xxl }} testID="pay.pending">
           {session.sandbox ? (
             <View style={[styles.sandbox, { backgroundColor: c.blueTint }]}><Text variant="caption" tone="blue">Paiement test</Text></View>
@@ -139,7 +139,7 @@ export function PaymentScreen() {
       <Screen edges={['bottom']} bottom={
         <Button title="Suivre ma commande" testID="pay.track" onPress={() => router.replace({ pathname: '/commande/[id]', params: { id: o.id } })} />
       }>
-        <Stack.Screen options={{ title: 'Reçu', headerBackVisible: false }} />
+        <Stack.Screen options={{ title: 'Reçu', headerBackVisible: false, headerLeft: () => null }} />
         <View style={{ alignItems: 'center', gap: 8, paddingVertical: space.xxl }} testID="pay.receipt">
           <View style={[styles.check, { backgroundColor: c.moneyTint }]}><Icon name="checkmark" size={36} color={c.money} /></View>
           <Text variant="title" center>Paiement reçu</Text>

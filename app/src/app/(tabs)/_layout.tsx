@@ -1,21 +1,23 @@
-import { Tabs } from 'expo-router';
+import { Tabs, usePathname } from 'expo-router';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
-import { Icon, type IconName, useWideWeb } from '@/ui';
+import { BackButton, Icon, type IconName, useWideWeb } from '@/ui';
 
 /** Accueil · Favoris · Vendre (+) · Messages · Profil — same bar on iOS, Android and web. */
 export default function TabLayout() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const wide = useWideWeb();
+  const pathname = usePathname();
   const icon = (on: IconName, off: IconName) =>
     function TabIcon({ focused, color }: { focused: boolean; color: unknown }) {
       return <Icon name={focused ? on : off} size={24} color={String(color)} />;
     };
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -47,5 +49,9 @@ export default function TabLayout() {
       <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: icon('chatbubble', 'chatbubble-outline'), tabBarButtonTestID: 'tab.messages' }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: icon('person', 'person-outline'), tabBarButtonTestID: 'tab.profil' }} />
     </Tabs>
+    {/* Large web screens have no tab bar: Favoris, Vendre, Messages and Profil get the same back
+        arrow as the other pages (Réglages…), at the same place. */}
+    {wide && pathname !== '/' && pathname !== '/favoris' ? <View style={{ position: 'absolute', left: 20, top: 10 }}><BackButton testID="tabs.back" /></View> : null}
+    </View>
   );
 }

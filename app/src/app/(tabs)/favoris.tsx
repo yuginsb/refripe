@@ -12,7 +12,7 @@ import { withAccount } from '@/features/guest/GuestGate';
 import { useLoad } from '@/lib/useLoad';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, space } from '@/theme/tokens';
-import { BigEmpty, Chip, ErrorState, Icon, Loading, Screen, Text, useWebLayout } from '@/ui';
+import { BackButton, BigEmpty, Chip, ErrorState, Icon, Loading, Screen, Text, useWebLayout } from '@/ui';
 
 export default withAccount('favoris', Favoris);
 
@@ -46,6 +46,8 @@ function Favoris() {
   const header = (
     <View style={{ gap: space.md, paddingBottom: space.md }}>
       <View style={styles.titleRow}>
+        {/* Full-width page: the back arrow sits next to the title (other tabs get it in the layout). */}
+        {wide ? <View style={{ alignSelf: 'flex-start', paddingTop: 0 }}><BackButton testID="favorites.back" /></View> : null}
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: wide ? 30 : 26, lineHeight: wide ? 38 : 32, color: c.text }}>Favoris</Text>
           <Text variant="callout" tone="dim">
