@@ -64,7 +64,7 @@ export default function Accueil() {
   }, [signedIn]));
 
   const sizeOn = mySizes.length > 0 && sameSet(filters.sizes, mySizes);
-  const budgetOn = filters.priceMax === 5000;
+  const budgetOn = filters.priceMax === 2000 && filters.priceMin == null;
   const myDistrict = profile?.district ?? '';
   const nearOn = !!myDistrict && filters.districts.length === 1 && filters.districts[0] === myDistrict;
 
@@ -87,8 +87,8 @@ export default function Accueil() {
         <Chip testID="home.quick.size" label="Ma taille" selected={sizeOn}
           onPress={() => filterStore.patch({ sizes: sizeOn ? [] : mySizes })} />
       ) : null}
-      <Chip testID="home.quick.budget" label="Moins de 5 000" selected={budgetOn}
-        onPress={() => filterStore.patch({ priceMax: budgetOn ? null : 5000 })} />
+      <Chip testID="home.quick.budget" label="Moins de 2 000 F" selected={budgetOn}
+        onPress={() => filterStore.patch({ priceMax: budgetOn ? null : 2000, priceMin: null })} />
       {myDistrict ? (
         <Chip testID="home.quick.near" label="Près de moi" icon="location-outline" selected={nearOn}
           onPress={() => filterStore.patch({ districts: nearOn ? [] : [myDistrict] })} />

@@ -79,11 +79,14 @@ export function FiltersBody({ facets, showSort = true }: { facets: FilterFacets 
         ) : null}
 
         <Section title="Budget">
-          <Chip label="Tout" selected={f.priceMax == null} onPress={() => filterStore.patch({ priceMax: null })} />
-          {BUDGETS.map((b) => (
-            <Chip key={b.value} testID={`filters.budget.${b.value}`} label={`${b.label} F`} selected={f.priceMax === b.value}
-              onPress={() => filterStore.patch({ priceMax: f.priceMax === b.value ? null : b.value })} />
-          ))}
+          <Chip label="Tout" selected={f.priceMax == null && f.priceMin == null} onPress={() => filterStore.patch({ priceMax: null, priceMin: null })} />
+          {BUDGETS.map((b) => {
+            const on = f.priceMin === b.min && f.priceMax === b.max;
+            return (
+              <Chip key={b.key} testID={`filters.budget.${b.key}`} label={b.label} selected={on}
+                onPress={() => filterStore.patch(on ? { priceMax: null, priceMin: null } : { priceMax: b.max, priceMin: b.min })} />
+            );
+          })}
         </Section>
 
         {communes.length ? (

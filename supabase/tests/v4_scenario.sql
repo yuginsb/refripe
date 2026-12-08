@@ -243,6 +243,12 @@ begin
   select array_agg(right(id::text, 1)) into v_ids
     from public.search_listings(p_gender => 'femme', p_price_max => 6000, p_sort => 'price_asc');
   assert v_ids = '{8,7,5,1,6,9}', 'femme ≤ 6000 prix croissant : ' || v_ids::text;
+  -- Budget en plage : 5 000 à 6 000
+  assert not exists (select 1 from public.search_listings(p_gender => 'femme', p_price_min => 5000, p_price_max => 6000)
+                      where price < 5000 or price > 6000), 'plage de prix';
+  assert (select count(*) from public.search_listings(p_gender => 'femme', p_price_min => 5000, p_price_max => 6000)) > 0
+     and (select count(*) from public.search_listings(p_gender => 'femme', p_price_min => 5000, p_price_max => 6000))
+       = (public.search_facets(p_gender => 'femme', p_price_min => 5000, p_price_max => 6000) ->> 'total')::int, 'plage de prix : facettes';
   select array_agg(right(id::text, 1)) into v_ids from public.search_listings(p_sort => 'price_desc', p_limit => 2);
   assert v_ids = '{3,4}', 'prix décroissant, limit 2 : ' || v_ids::text;
   select array_agg(right(id::text, 1)) into v_ids from public.search_listings(p_sort => 'price_desc', p_limit => 2, p_offset => 2);

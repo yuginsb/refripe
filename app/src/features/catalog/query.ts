@@ -6,7 +6,7 @@ import { SEARCH_SYNONYMS } from '@/lib/catalog';
 export type FacetDimension = 'item_types' | 'sizes' | 'districts' | 'conditions';
 
 export const EMPTY_FILTERS: ListingFilters = {
-  query: '', gender: null, itemTypes: [], sizes: [], districts: [], priceMax: null,
+  query: '', gender: null, itemTypes: [], sizes: [], districts: [], priceMax: null, priceMin: null,
   conditions: [], negotiableOnly: false, sort: 'recent',
 };
 
@@ -35,6 +35,7 @@ export function matches(l: Listing, f: ListingFilters, ctx: SearchContext, skip:
   if (ctx.blocked.has(l.sellerId)) return false;
   if (f.gender && l.gender !== f.gender) return false;
   if (f.priceMax != null && l.price > f.priceMax) return false;
+  if (f.priceMin != null && l.price < f.priceMin) return false;
   if (f.negotiableOnly && !l.negotiable) return false;
   if (skip !== 'item_types' && f.itemTypes.length && !f.itemTypes.includes(l.itemType)) return false;
   if (skip !== 'sizes' && f.sizes.length && !f.sizes.some((s) => norm(s) === norm(l.sizeValue))) return false;

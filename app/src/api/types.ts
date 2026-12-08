@@ -103,6 +103,7 @@ export interface ListingFilters {
   sizes: string[];                // values compared with Listing.sizeValue
   districts: string[];
   priceMax: FCFA | null;          // null = no limit
+  priceMin: FCFA | null;          // null = from 0 (budget ranges: « 2 000 à 5 000 F »)
   conditions: ItemCondition[];
   negotiableOnly: boolean;
   sort: ListingSort;

@@ -162,7 +162,7 @@ describe('filter helpers', () => {
   it('size sections follow the selected types', () => {
     expect(sizeSections([], null)).toEqual([]);
     expect(sizeSections(['haut'], null).map((s) => s.values[0])).toEqual(['XS']);
-    expect(sizeSections(['haut', 'jean'], null).map((s) => s.title)).toEqual(['Taille en lettres', 'Taille en chiffres']);
+    expect(sizeSections(['haut', 'jean'], null).map((s) => s.title)).toEqual(['Taille S, M, L', 'Taille 36, 38, 40']);
     expect(sizeSections(['chaussures'], null).map((s) => s.title)).toEqual(['Pointure']);
     expect(sizeSections(['robe', 'chaussures'], null).map((s) => s.title)).toEqual(['Taille', 'Pointure']);
     expect(sizeSections(['sac', 'pagne'], null)).toEqual([]);
@@ -175,9 +175,9 @@ describe('filter helpers', () => {
   });
 
   it('labels and counts active filters', () => {
-    const x = f({ itemTypes: ['pagne'], sizes: ['S', '39'], priceMax: 5000 });
+    const x = f({ itemTypes: ['pagne'], sizes: ['S', '39'], priceMin: 2000, priceMax: 5000 });
     expect(activeFilterCount(x)).toBe(4);
-    expect(activeFilters(x).map((a) => a.label)).toEqual(['Pagne et tissu', 'Taille S', 'Pointure 39', '− 5 000']);
+    expect(activeFilters(x).map((a) => a.label)).toEqual(['Pagne et tissu', 'Taille S', 'Pointure 39', '2 000 à 5 000 F']);
     expect(sizeChipLabel('40', ['chaussures'])).toBe('Pointure 40');
   });
 });

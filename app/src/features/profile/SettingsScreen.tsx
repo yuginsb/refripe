@@ -16,8 +16,8 @@ import { HELP_URL, PRIVACY_URL, TERMS_URL } from './constants';
 
 // Generic scales: an « M » is the same for a dress or a t-shirt, a « 40 » for trousers or shorts.
 const MY_SIZES: { type: SizeType; label: string }[] = [
-  { type: 'haut', label: 'Taille en lettres' },
-  { type: 'pantalon', label: 'Taille en chiffres' },
+  { type: 'haut', label: 'Taille S, M, L' },
+  { type: 'pantalon', label: 'Taille 36, 38, 40' },
   { type: 'chaussures', label: 'Pointure' },
 ];
 

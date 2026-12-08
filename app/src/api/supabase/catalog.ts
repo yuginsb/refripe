@@ -20,6 +20,7 @@ function searchParams(f: ListingFilters): Row {
     p_sizes: orNull(f.sizes),
     p_districts: orNull(f.districts),
     p_price_max: f.priceMax,
+    p_price_min: f.priceMin ?? null,
     p_conditions: orNull(f.conditions),
     p_negotiable_only: f.negotiableOnly || null,
   };

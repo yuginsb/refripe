@@ -72,7 +72,7 @@ export const SIZE_SECTION_LABEL: Record<SizeType, string> = {
 };
 /** Names of the scales where several can show at once (filters, « Mes tailles »). */
 export const SIZE_SCALE_NAME: Record<SizeType, string> = {
-  haut: 'Taille en lettres', pantalon: 'Taille en chiffres', chaussures: 'Pointure', enfant: 'Âge', unique: 'Taille unique',
+  haut: 'Taille S, M, L', pantalon: 'Taille 36, 38, 40', chaussures: 'Pointure', enfant: 'Âge', unique: 'Taille unique',
 };
 /** "Taille M", "Pointure 42", "4 ans", "Taille unique". */
 export function sizeLabel(type: SizeType, value: string): string {
@@ -118,11 +118,15 @@ export const SORTS: { value: ListingSort; label: string }[] = [
   { value: 'popular', label: 'Populaires' },
 ];
 
-export const BUDGETS: { value: number; label: string }[] = [
-  { value: 2000, label: '− 2 000' },
-  { value: 5000, label: '− 5 000' },
-  { value: 10000, label: '− 10 000' },
+/** Budget ranges of the filters (min included, max included; null = open end). */
+export const BUDGETS: { key: string; min: number | null; max: number | null; label: string }[] = [
+  { key: '0-2000', min: null, max: 2000, label: 'Moins de 2 000 F' },
+  { key: '2000-5000', min: 2000, max: 5000, label: '2 000 à 5 000 F' },
+  { key: '5000-10000', min: 5000, max: 10000, label: '5 000 à 10 000 F' },
+  { key: '10000-20000', min: 10000, max: 20000, label: '10 000 à 20 000 F' },
+  { key: '20000+', min: 20000, max: null, label: 'Plus de 20 000 F' },
 ];
+export const budgetOf = (min: number | null, max: number | null) => BUDGETS.find((b) => b.min === min && b.max === max) ?? null;
 
 export { AFRICA, citiesOf, countryLabel, countryOfCity, districtsOf, OTHER_CITY } from './geo';
 
