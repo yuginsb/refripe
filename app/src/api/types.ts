@@ -6,7 +6,9 @@ export type FCFA = number;
 export type UUID = string;
 export type ISODate = string;
 
-export type Gender = 'femme' | 'homme' | 'enfant' | 'bebe';
+export type Gender = 'femme' | 'homme' | 'enfant' | 'bebe' | 'mixte';
+/** Home delivery: who pays the courier (see lib/catalog HOME_DELIVERY). */
+export type HomeDelivery = 'offerte' | 'fixe' | 'adresse';
 export type ItemCondition = 'new_with_tags' | 'excellent' | 'very_good' | 'good' | 'fair';
 export type SizeType = 'haut' | 'pantalon' | 'chaussures' | 'enfant' | 'unique';
 export type ItemType =
@@ -48,6 +50,9 @@ export interface Listing {
   /** Seller's private floor — only ever present on MY listings. */
   minOffer: FCFA | null;
   deliveryMethods: DeliveryMethod[];
+  /** Home delivery terms chosen by the seller (« yango » = à domicile). */
+  homeDelivery?: HomeDelivery;
+  homeDeliveryFee?: FCFA | null;
   status: ListingStatus;
   createdAt: ISODate;
   reservedUntil: ISODate | null;  // only `reservedFor` may buy until then (2 h after an accepted offer)
@@ -155,6 +160,8 @@ export interface Order {
   delivery: DeliveryMethod;
   /** Home delivery (« yango »): where the courier goes. */
   deliveryAddress?: string | null;
+  /** Home delivery « selon l'adresse »: paid to the courier on arrival, not in the total. */
+  deliveryPayOnArrival?: boolean;
   payment: PaymentMethod;
   status: OrderStatus;
   history: { status: OrderStatus; at: ISODate }[];
@@ -266,6 +273,8 @@ export interface ListingDraft {
   negotiable: boolean;
   minOffer: FCFA | null;
   deliveryMethods: DeliveryMethod[];
+  homeDelivery: HomeDelivery;
+  homeDeliveryFee: FCFA | null;
 }
 
 export interface SignupInput {

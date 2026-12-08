@@ -9,7 +9,7 @@ type Row = Record<string, unknown>;
 
 export const PROFILE_COLUMNS = 'id,username,first_name,country,sex,city,district,avatar_url,verified,rating,sales_count,response_time_minutes,created_at,review_count';
 /** Columns of the public catalogue view `listings_public` (v4 adds defect_level). */
-export const LISTING_PUBLIC_COLUMNS = 'id,seller_id,title,description,price,old_price,item_type,size_type,size_value,size_label,gender,condition,defect_level,defect_comment,brand,color,city,district,photos,views_count,favorites_count,negotiable,delivery_methods,status,created_at,reserved_until,reserved_for';
+export const LISTING_PUBLIC_COLUMNS = 'id,seller_id,title,description,price,old_price,item_type,size_type,size_value,size_label,gender,condition,defect_level,defect_comment,brand,color,city,district,photos,views_count,favorites_count,negotiable,delivery_methods,status,created_at,reserved_until,reserved_for,home_delivery,home_delivery_fee';
 /** Same on the `listings` table, readable by the seller only. */
 export const LISTING_OWN_COLUMNS = `${LISTING_PUBLIC_COLUMNS},min_offer`;
 
@@ -80,7 +80,7 @@ export function mapListing(r: Row): Listing {
     itemType: (r.item_type as Listing['itemType']) ?? 'autre',
     sizeType: r.size_type as Listing['sizeType'],
     sizeValue: (r.size_value as string) ?? '',
-    sizeLabel: (r.size_label as string) ?? '',
+    sizeLabel: r.size_label === 'Taille unique' ? '' : ((r.size_label as string) ?? ''),
     gender: r.gender as Listing['gender'],
     condition: r.condition as Listing['condition'],
     defectLevel: (r.defect_level as Listing['defectLevel']) ?? 'none',
@@ -95,6 +95,8 @@ export function mapListing(r: Row): Listing {
     negotiable: !!r.negotiable,
     minOffer: (r.min_offer as number) ?? null,
     deliveryMethods: (r.delivery_methods as Listing['deliveryMethods']) ?? [],
+    homeDelivery: (r.home_delivery as Listing['homeDelivery']) ?? 'fixe',
+    homeDeliveryFee: (r.home_delivery_fee as number | null) ?? null,
     status: r.status as Listing['status'],
     createdAt: r.created_at as string,
     reservedUntil: (r.reserved_until as string) ?? null,

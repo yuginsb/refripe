@@ -1,11 +1,12 @@
-import { StyleSheet, Switch, View } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import type { AppConfig, ListingDraft } from '@/api/types';
-import { DELIVERY, sizeLabel } from '@/lib/catalog';
+import { DELIVERY, HOME_DELIVERY, sizeLabel } from '@/lib/catalog';
 import { fcfa, parseFcfa, sellerNet } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, fonts } from '@/theme/tokens';
-import { Chip, Field, Photo, Text } from '@/ui';
+import { Chip, Field, Icon, Photo, Text } from '@/ui';
 
 import { ChipWrap, percent, Section } from './parts';
 import { draftSizeType, MIN_PRICE } from './rules';
@@ -24,6 +25,13 @@ export function PriceStep({
   const priceError = draft.price != null && draft.price < MIN_PRICE ? 'Minimum 100 FCFA' : null;
   const sizeType = draftSizeType(draft.itemType, draft.gender) ?? 'unique';
   const size = sizeLabel(sizeType, sizeType === 'unique' ? '' : draft.sizeValue ?? '');
+  const home = draft.deliveryMethods.includes('yango');
+  const homeMode = draft.homeDelivery ?? 'fixe';
+  const defaultHomeFee = config.deliveryFees.yango ?? 2500;
+  // Fixed fees start at the usual courier price, which the seller can change.
+  useEffect(() => {
+    if (home && homeMode === 'fixe' && draft.homeDeliveryFee == null) onChange({ homeDeliveryFee: defaultHomeFee });
+  }, [home, homeMode, draft.homeDeliveryFee, defaultHomeFee, onChange]);
 
   return (
     <View style={{ gap: 22 }}>
@@ -31,8 +39,9 @@ export function PriceStep({
 
       <View style={{ gap: 8 }}>
         <Field testID="sell.price" label="Prix" keyboardType="number-pad" inputMode="numeric" placeholder="0" suffix="FCFA"
+          variant="line" width={220}
           value={draft.price != null ? fcfa(draft.price, false) : ''} error={priceError}
-          onChangeText={(t) => onChange({ price: parseFcfa(t) })} style={{ fontSize: 20, fontFamily: fonts.bold }} />
+          onChangeText={(t) => onChange({ price: parseFcfa(t) })} style={{ fontSize: 22, fontFamily: fonts.bold }} />
         {price >= MIN_PRICE ? (
           <View style={[styles.net, { backgroundColor: c.moneyTint }]}>
             <Text variant="body" testID="sell.net">
@@ -53,6 +62,7 @@ export function PriceStep({
         </View>
         {draft.negotiable ? (
           <Field testID="sell.minOffer" label="Offre minimum (privée)" keyboardType="number-pad" inputMode="numeric" suffix="FCFA"
+            variant="line" width={220}
             value={draft.minOffer != null ? fcfa(draft.minOffer, false) : ''} error={minOfferError}
             onChangeText={(t) => onMinOffer(parseFcfa(t))} />
         ) : null}
@@ -62,17 +72,41 @@ export function PriceStep({
         <ChipWrap>
           {DELIVERY.map((d) => {
             const on = draft.deliveryMethods.includes(d.value);
-            const fee = config.deliveryFees[d.value];
             return (
-              <Chip key={d.value} testID={`sell.delivery.${d.value}`} selected={on}
-                label={`${d.label} : ${fee ? fcfa(fee) : 'gratuit'}`}
+              <Chip key={d.value} testID={`sell.delivery.${d.value}`} selected={on} label={d.label}
                 onPress={() => onChange({
                   deliveryMethods: on ? draft.deliveryMethods.filter((x) => x !== d.value) : [...draft.deliveryMethods, d.value],
                 })} />
             );
           })}
         </ChipWrap>
-        <Text variant="footnote" tone="dim">Frais payés par l'acheteur ou l'acheteuse</Text>
+        {home ? (
+          <View style={{ gap: 2 }}>
+            <Text variant="subheadline" tone="dim" style={{ marginTop: 6 }}>Frais de livraison à domicile</Text>
+            {HOME_DELIVERY.map((h) => {
+              const on = homeMode === h.value;
+              return (
+                <Pressable key={h.value} testID={`sell.home.${h.value}`} accessibilityRole="radio" accessibilityState={{ checked: on }}
+                  onPress={() => onChange({ homeDelivery: h.value })} style={styles.radio}>
+                  <Icon name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? c.brandBlue : c.textDim} />
+                  <View style={{ flex: 1, gap: 1 }}>
+                    <Text variant="body">{h.label}</Text>
+                    <Text variant="footnote" tone="dim">{h.detail}</Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+            {homeMode === 'fixe' ? (
+              <View style={{ paddingLeft: 34 }}>
+                <Field testID="sell.homeFee" label="Montant" keyboardType="number-pad" inputMode="numeric" suffix="FCFA"
+                  variant="line" width={180} placeholder={fcfa(defaultHomeFee, false)}
+                  value={draft.homeDeliveryFee != null ? fcfa(draft.homeDeliveryFee, false) : ''}
+                  onChangeText={(t) => onChange({ homeDeliveryFee: parseFcfa(t) })}
+                  hint="Payé par l’acheteur avec l’article" />
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </Section>
 
       <Section label="Aperçu">
@@ -80,7 +114,7 @@ export function PriceStep({
           <Photo photo={draft.photos[0] ? { url: draft.photos[0].uri } : null} id="draft" style={styles.previewPhoto} />
           <View style={{ padding: 10, gap: 2 }}>
             <Text variant="price">{fcfa(price)}</Text>
-            <Text variant="footnote" tone="dim" numberOfLines={1}>{size}{district ? `, ${district}` : ''}</Text>
+            <Text variant="footnote" tone="dim" numberOfLines={1}>{[size, district].filter(Boolean).join(', ')}</Text>
             <Text variant="callout" numberOfLines={2}>{draft.title || 'Titre'}</Text>
           </View>
         </View>
@@ -92,6 +126,7 @@ export function PriceStep({
 const styles = StyleSheet.create({
   net: { borderRadius: radius.lg, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
   switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
+  radio: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 6 },
   preview: { width: 180, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   previewPhoto: { width: '100%', aspectRatio: 3 / 4 },
 });

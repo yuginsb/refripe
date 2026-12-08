@@ -8,7 +8,7 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-n
 import { repo } from '@/api';
 import type { DeliveryMethod, Listing, Order, PaymentMethod, PaymentSession } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { DELIVERY, itemTypeLabel, paymentLabel, paymentsFor } from '@/lib/catalog';
+import { DELIVERY, homeDeliveryTerms, itemTypeLabel, paymentLabel, paymentsFor } from '@/lib/catalog';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
@@ -87,7 +87,15 @@ export function PaymentScreen() {
   if (error) return <Screen edges={[]}><ErrorState error={error} /></Screen>;
   if (!listing || !delivery) return <Screen edges={[]}><Loading /></Screen>;
 
-  const fee = fees[delivery] ?? 0;
+  // Home delivery: terms set by the seller (offered, fixed fee, or paid to the courier on arrival).
+  const homeTerms = listing ? homeDeliveryTerms(listing, fees.yango ?? 0) : null;
+  const feeOf = (m: DeliveryMethod) => (m === 'yango' && homeTerms ? homeTerms.amount : fees[m] ?? 0);
+  const feeText = (m: DeliveryMethod) => {
+    if (m === 'yango' && homeTerms?.onArrival) return 'Au coursier';
+    const f = feeOf(m);
+    return f === 0 ? (m === 'yango' ? 'Offerte' : 'Gratuit') : fcfa(f);
+  };
+  const fee = feeOf(delivery);
   const total = price + fee;
   const provider = paymentLabel(payment);
 
@@ -202,8 +210,8 @@ export function PaymentScreen() {
         <Group title="Livraison">
           {methods.map((m, i) => {
             const d = DELIVERY.find((x) => x.value === m);
-            const f = fees[m] ?? 0;
-            return <RadioRow key={m} testID={`pay.delivery.${m}`} title={d?.label ?? m} subtitle={d?.detail} value={f === 0 ? 'Gratuit' : fcfa(f)} selected={delivery === m} onPress={() => setDelivery(m)} last={i === methods.length - 1} />;
+            const sub = m === 'yango' && homeTerms?.onArrival ? 'Prix selon l’adresse, payé au coursier à l’arrivée' : d?.detail;
+            return <RadioRow key={m} testID={`pay.delivery.${m}`} title={d?.label ?? m} subtitle={sub} value={feeText(m)} selected={delivery === m} onPress={() => setDelivery(m)} last={i === methods.length - 1} />;
           })}
         </Group>
 
@@ -255,7 +263,7 @@ export function PaymentScreen() {
 
         <Card>
           <Line label="Article" value={fcfa(price)} />
-          <Line label="Livraison" value={fee === 0 ? 'Gratuite' : fcfa(fee)} />
+          <Line label="Livraison" value={home && homeTerms?.onArrival ? 'À régler au coursier' : fee === 0 ? (home ? 'Offerte' : 'Gratuite') : fcfa(fee)} />
           <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.line }} />
           <Line label="Total" value={fcfa(total)} strong />
         </Card>

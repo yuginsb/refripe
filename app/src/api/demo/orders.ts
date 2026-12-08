@@ -10,6 +10,7 @@ import { fcfa, sellerNet } from '@/lib/money';
 import { delay, ids, requireMe, uuid, type DemoDB } from './store';
 import { demoSim, isBlocked, notify } from './messages';
 import { acceptedAmount, reservedForOther } from './offers';
+import { homeDeliveryTerms } from '@/lib/catalog';
 
 export const HANDOFF_MAX_ATTEMPTS = 5;
 const CODE_STATUSES: OrderStatus[] = ['SHIPPED', 'DELIVERED', 'BUYER_VALIDATION', 'COMPLETED', 'DISPUTED', 'RETURN_PENDING'];
@@ -146,7 +147,10 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       const o: Order = {
         id: uuid(), listingId: l.id, listingTitle: l.title, listingPhoto: l.photos[0] ?? null,
         sellerId: l.sellerId, buyerId: me, buyerName: me_?.firstName || me_?.username || 'Moi',
-        itemPrice, deliveryFee: db.config.deliveryFees[delivery] ?? 0, delivery, payment,
+        itemPrice,
+        deliveryFee: delivery === 'yango' ? homeDeliveryTerms(l, db.config.deliveryFees.yango ?? 0).amount : db.config.deliveryFees[delivery] ?? 0,
+        deliveryPayOnArrival: delivery === 'yango' && homeDeliveryTerms(l, 0).onArrival,
+        delivery, payment,
         deliveryAddress: delivery === 'yango' ? (address ?? '').trim() : null,
         status: 'PAYMENT_PENDING', history: [{ status: 'PAYMENT_PENDING', at: now }], createdAt: now,
         commissionRate: db.config.commissionRate, commissionAmount: commission, sellerNet: net,

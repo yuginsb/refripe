@@ -241,7 +241,8 @@ export default function Annonce() {
 
 /** "main propre ou livraison à domicile" in the listing's order. */
 function deliveryText(l: Listing): string {
-  const short: Record<string, string> = { main_propre: 'main propre', yango: 'livraison à domicile' };
+  const homeNote = l.homeDelivery === 'offerte' ? ' offerte' : l.homeDelivery === 'adresse' ? ' (selon l’adresse)' : '';
+  const short: Record<string, string> = { main_propre: 'main propre', yango: `livraison à domicile${homeNote}` };
   const list = DELIVERY.filter((d) => l.deliveryMethods.includes(d.value)).map((d) => short[d.value] ?? deliveryLabel(d.value));
   if (!list.length) return 'à convenir';
   return list.length === 1 ? list[0] : `${list.slice(0, -1).join(', ')} ou ${list[list.length - 1]}`;

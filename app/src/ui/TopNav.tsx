@@ -1,6 +1,7 @@
 import { usePathname, useRouter, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { requestNewSale } from '@/features/selling/newSale';
 
 import { repo } from '@/api';
 import { useSession } from '@/auth/AuthProvider';
@@ -140,7 +141,7 @@ export function TopNav() {
 
         <View style={styles.right}>
           <View style={{ marginRight: 8 }}>
-            <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => (signedIn ? goTab('/vendre') : ask('signup', '/vendre'))} />
+            <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => { if (!signedIn) { ask('signup', '/vendre'); return; } requestNewSale(); goTab('/vendre'); }} />
           </View>
           {signedIn ? ICONS.map(iconBtn) : iconBtn(ICONS[2])}
           {compact ? null : <AppearanceButton compact testID="nav.appearance" />}

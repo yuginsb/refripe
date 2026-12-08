@@ -609,5 +609,34 @@ begin
 end;
 $$;
 
+-- ===========================================================================
+-- 10. Genre « mixte » et frais de livraison à domicile choisis par la vendeuse
+-- ===========================================================================
+do $$
+declare
+  v_a uuid; v_b uuid; v_o uuid; v_fee int; v_arrival boolean;
+begin
+  perform pg_temp.act(pg_temp.id('cora'));
+  insert into public.listings (seller_id, title, price, size_type, size_value, gender, condition, photos, item_type, delivery_methods, home_delivery)
+  values (pg_temp.id('cora'), 'Sac test mixte', 3000, 'unique', '', 'mixte', 'good', array[pg_temp.id('cora') || '/m/0.jpg', pg_temp.id('cora') || '/m/1.jpg'], 'sac', '{yango}', 'offerte')
+  returning id into v_a;
+  insert into public.listings (seller_id, title, price, size_type, size_value, gender, condition, photos, item_type, delivery_methods, home_delivery)
+  values (pg_temp.id('cora'), 'Ceinture test', 2000, 'unique', '', 'mixte', 'good', array[pg_temp.id('cora') || '/n/0.jpg', pg_temp.id('cora') || '/n/1.jpg'], 'accessoire', '{yango}', 'adresse')
+  returning id into v_b;
+  perform pg_temp.act(pg_temp.id('nina'));
+  assert exists (select 1 from public.search_listings(p_gender => 'homme') where id = v_a), 'mixte visible côté Homme';
+  assert exists (select 1 from public.search_listings(p_gender => 'femme') where id = v_a), 'mixte visible côté Femme';
+  assert not exists (select 1 from public.search_listings(p_gender => 'enfant') where id = v_a), 'mixte absent côté Enfants';
+  v_o := public.create_order(v_a, 'yango', 'wave', 'Cocody, rue des Jardins');
+  select delivery_fee, delivery_pay_on_arrival into v_fee, v_arrival from public.orders where id = v_o;
+  assert v_fee = 0 and not v_arrival, 'livraison offerte : ' || v_fee;
+  v_o := public.create_order(v_b, 'yango', 'wave', 'Cocody, rue des Jardins');
+  select delivery_fee, delivery_pay_on_arrival into v_fee, v_arrival from public.orders where id = v_o;
+  assert v_fee = 0 and v_arrival, 'selon l''adresse : payé au coursier';
+  perform pg_temp.su();
+  perform pg_temp.ok('genre mixte et frais de livraison choisis par la vendeuse');
+end;
+$$;
+
 \echo 'v4_scenario : toutes les vérifications sont passées.'
 rollback;

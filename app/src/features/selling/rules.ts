@@ -2,7 +2,7 @@
 // supabase/migrations listings constraints + docs/API-v4.md).
 import { RepoError } from '@/api/repository';
 import type {
-  AppConfig, DeliveryMethod, ItemType, ListingDraft, ListingStats, SizeType,
+  AppConfig, DeliveryMethod, ItemType, ListingDraft, ListingStats, SizeType, HomeDelivery,
 } from '@/api/types';
 import { sizeLabel, sizeTypeFor } from '@/lib/catalog';
 
@@ -25,6 +25,7 @@ export function emptyDraft(): ListingDraft {
     photos: [], itemType: null, gender: null, sizeType: null, sizeValue: null, condition: null,
     defectLevel: 'none', defectComment: '', brand: '', color: '', title: '', description: '',
     price: null, negotiable: true, minOffer: null, deliveryMethods: ['main_propre', 'yango'],
+    homeDelivery: 'fixe', homeDeliveryFee: null,
   };
 }
 
@@ -58,6 +59,8 @@ export interface NormalizedDraft {
   negotiable: boolean;
   minOffer: number | null;
   deliveryMethods: DeliveryMethod[];
+  homeDelivery: HomeDelivery;
+  homeDeliveryFee: number | null;
 }
 
 /** Validates a draft like the server and returns the cleaned values; throws RepoError(message, code). */
@@ -86,13 +89,20 @@ export function validateDraft(d: ListingDraft, config: Pick<AppConfig, 'minPhoto
     minOffer = d.minOffer;
   }
   const deliveryMethods = DELIVERY_ORDER.filter((m) => d.deliveryMethods.includes(m));
-  if (!deliveryMethods.length) throw new RepoError('Choisis au moins un mode de remise.', 'delivery');
+  if (!deliveryMethods.length) throw new RepoError('Choisis au moins un mode de livraison.', 'delivery');
+  const home = deliveryMethods.includes('yango');
+  const homeDelivery = d.homeDelivery ?? 'fixe';
+  const homeDeliveryFee = home && homeDelivery === 'fixe' ? d.homeDeliveryFee : null;
+  // null = the usual fee (server default).
+  if (homeDeliveryFee != null && (homeDeliveryFee < 0 || homeDeliveryFee > 50000)) {
+    throw new RepoError('Indique les frais de livraison (0 à 50 000 FCFA).', 'home_delivery_fee');
+  }
   return {
     itemType: d.itemType, gender: d.gender, sizeType, sizeValue, sizeLabel: sizeLabel(sizeType, sizeValue),
     condition: d.condition, defectLevel: d.defectLevel,
     defectComment: d.defectLevel === 'none' ? (defectComment || null) : defectComment,
     title, description, brand: d.brand.trim(), color: d.color.trim(), price,
-    negotiable: d.negotiable, minOffer, deliveryMethods,
+    negotiable: d.negotiable, minOffer, deliveryMethods, homeDelivery, homeDeliveryFee,
   };
 }
 

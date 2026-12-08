@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ListingDraft } from '@/api/types';
-import { CONDITIONS, DEFECT_LEVELS, GENDERS, ITEM_TYPES, SIZES, SIZE_SECTION_LABEL } from '@/lib/catalog';
+import { CONDITIONS, DEFECT_LEVELS, SELL_GENDERS, ITEM_TYPES, SIZES, SIZE_SECTION_LABEL } from '@/lib/catalog';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 import { Button, Chip, Field, Icon, Text } from '@/ui';
@@ -39,7 +39,7 @@ export function ItemStep({
 
       <Section label="Pour qui">
         <ChipWrap>
-          {GENDERS.filter((g) => g.value).map((g) => (
+          {SELL_GENDERS.map((g) => (
             <Chip key={g.label} testID={`sell.gender.${g.value}`} label={g.label} selected={draft.gender === g.value}
               onPress={() => onChange({ gender: g.value })} />
           ))}

@@ -69,7 +69,7 @@ describe('demo selling repo', () => {
     const l = await repo.publish(draft({ itemType: 'sac', sizeValue: 'M' }));
     expect(l.sizeType).toBe('unique');
     expect(l.sizeValue).toBe('');
-    expect(l.sizeLabel).toBe('Taille unique');
+    expect(l.sizeLabel).toBe('');
   });
 
   it('computes the seller net like the server', () => {

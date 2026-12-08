@@ -3,10 +3,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { LocalPhoto } from '@/api/types';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius } from '@/theme/tokens';
-import { Button, Field, Icon, Text } from '@/ui';
+import { fonts, radius } from '@/theme/tokens';
+import { Field, Icon, Text } from '@/ui';
 
-import { GUIDED_SLOTS, slotLabel, type PhotoSlot } from './draftStore';
+import { GUIDED_SLOTS, type PhotoSlot } from './draftStore';
 import { CAN_USE_CAMERA } from './photos';
 
 export function PhotoStep({
@@ -35,9 +35,11 @@ export function PhotoStep({
           <View key={`${p.uri.slice(-24)}-${i}`} style={styles.cell}>
             <View style={[styles.tile, { backgroundColor: c.paperDim }]}>
               <Image source={{ uri: p.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
-              <View style={[styles.badge, { backgroundColor: c.overlay }]}>
-                <Text variant="caption" numberOfLines={1}>{i === 0 ? 'Principale' : slotLabel(slots[i] ?? 'autre')}</Text>
-              </View>
+              {i === 0 ? (
+                <View style={[styles.badge, { backgroundColor: c.overlay }]}>
+                  <Text variant="caption" numberOfLines={1}>Principale</Text>
+                </View>
+              ) : null}
               <Pressable accessibilityRole="button" accessibilityLabel="Retirer la photo" onPress={() => onRemove(i)}
                 hitSlop={8} style={[styles.remove, { backgroundColor: c.overlay }]}>
                 <Icon name="close" size={16} />
@@ -47,7 +49,7 @@ export function PhotoStep({
               <Pressable accessibilityRole="button" onPress={() => onFirst(i)} style={styles.first} hitSlop={6}>
                 <Text variant="footnote" tone="blue">Mettre en premier</Text>
               </Pressable>
-            ) : <View style={styles.first}><Text variant="footnote" tone="dim">{slotLabel(slots[0] ?? 'autre')}</Text></View>}
+            ) : <View style={styles.first} />}
           </View>
         ))}
         {!full && missing.map((g) => (
@@ -55,8 +57,7 @@ export function PhotoStep({
             <Pressable testID={`sell.slot.${g.slot}`} accessibilityRole="button" accessibilityLabel={`Ajouter : ${g.label}`}
               onPress={() => onAdd('ask', g.slot)} disabled={busy}
               style={({ pressed }) => [styles.tile, styles.empty, { borderColor: c.lineStrong, backgroundColor: c.paperDim, opacity: pressed ? 0.7 : 1 }]}>
-              <Icon name={g.slot === 'defaut' ? 'search-outline' : 'camera-outline'} size={24} color={c.textDim} />
-              <Text variant="footnote" tone="dim" center>{g.label}</Text>
+              <Icon name="camera-outline" size={28} color={c.textDim} />
             </Pressable>
             <View style={styles.first} />
           </View>
@@ -67,7 +68,6 @@ export function PhotoStep({
               onPress={() => onAdd('ask', 'autre')} disabled={busy}
               style={({ pressed }) => [styles.tile, styles.empty, { borderColor: c.lineStrong, opacity: pressed ? 0.7 : 1 }]}>
               <Icon name="add" size={28} color={c.textDim} />
-              <Text variant="footnote" tone="dim">Ajouter</Text>
             </Pressable>
             <View style={styles.first} />
           </View>
@@ -75,12 +75,19 @@ export function PhotoStep({
       </View>
 
       {!full ? (
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button testID="sell.library" title="Galerie" icon="images-outline" kind="secondary" loading={busy}
-            onPress={() => onAdd('library', null)} style={{ flex: 1 }} />
+        <View style={{ flexDirection: 'row', gap: 24 }}>
+          {/* Plain text buttons: no box, a bigger icon and label. */}
+          <Pressable testID="sell.library" accessibilityRole="button" disabled={busy} onPress={() => onAdd('library', null)}
+            style={({ pressed }) => [styles.pick, { opacity: busy ? 0.5 : pressed ? 0.6 : 1 }]}>
+            <Icon name="images-outline" size={28} color={c.accentText} />
+            <Text variant="headline" style={{ color: c.accentText, fontFamily: fonts.medium, fontSize: 18 }}>Galerie</Text>
+          </Pressable>
           {CAN_USE_CAMERA ? (
-            <Button title="Appareil photo" icon="camera-outline" kind="secondary" disabled={busy}
-              onPress={() => onAdd('camera', null)} style={{ flex: 1 }} />
+            <Pressable accessibilityRole="button" disabled={busy} onPress={() => onAdd('camera', null)}
+              style={({ pressed }) => [styles.pick, { opacity: busy ? 0.5 : pressed ? 0.6 : 1 }]}>
+              <Icon name="camera-outline" size={28} color={c.accentText} />
+              <Text variant="headline" style={{ color: c.accentText, fontFamily: fonts.medium, fontSize: 18 }}>Appareil photo</Text>
+            </Pressable>
           ) : null}
         </View>
       ) : null}
@@ -99,4 +106,5 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', left: 6, bottom: 6, maxWidth: '88%', paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.sm },
   remove: { position: 'absolute', right: 6, top: 6, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   first: { minHeight: 28, justifyContent: 'center', alignItems: 'center' },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
 });

@@ -181,7 +181,7 @@ export function OrderScreen() {
           {buyer ? (
             <>
               <Line label="Article" value={fcfa(order.itemPrice)} />
-              <Line label="Livraison" value={order.deliveryFee === 0 ? 'Gratuite' : fcfa(order.deliveryFee)} />
+              <Line label="Livraison" value={order.deliveryPayOnArrival ? 'À régler au coursier' : order.deliveryFee === 0 ? (order.delivery === 'yango' ? 'Offerte' : 'Gratuite') : fcfa(order.deliveryFee)} />
               <Line label={`Total (${paymentLabel(order.payment)})`} value={fcfa(orderTotal(order))} strong />
             </>
           ) : (

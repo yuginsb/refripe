@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -18,6 +18,7 @@ import { detectColor } from './detectColor';
 import { CAN_USE_CAMERA, pickFromLibrary, takePhoto } from './photos';
 import { PriceStep } from './PriceStep';
 import { DEFAULT_CONFIG, defaultMinOffer, draftSizeType, MIN_PRICE } from './rules';
+import { onNewSaleRequest, requestNewSale } from './newSale';
 import { SellSuccess } from './SellSuccess';
 import { SIZES } from '@/lib/catalog';
 
@@ -178,10 +179,22 @@ export function SellFlow() {
     } finally { setPublishing(false); }
   };
 
+  // Pressing « Vendre » again from the confirmation starts a new listing.
+  const startAnother = useCallback(() => {
+    setPublished(null); setRestored(false); setState(initialSellState());
+  }, []);
+  const navigation = useNavigation();
+  useEffect(() => onNewSaleRequest(() => { if (published) startAnother(); }), [published, startAnother]);
+  useEffect(() => {
+    // Bottom tab pressed while already on « Vendre ».
+    const nav = navigation as unknown as { addListener?: (e: string, cb: () => void) => () => void };
+    return nav.addListener?.('tabPress', () => requestNewSale());
+  }, [navigation]);
+
   if (published) {
     return (
       <SellSuccess listing={published}
-        onAnother={() => { setPublished(null); setRestored(false); setState(initialSellState()); }}
+        onAnother={startAnother}
         onView={() => router.push({ pathname: '/annonce/[id]', params: { id: published.id } })} />
     );
   }

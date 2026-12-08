@@ -41,7 +41,7 @@ export function demoSelling(db: DemoDB): SellingRepo {
         gender: v.gender, condition: v.condition, defectLevel: v.defectLevel, defectComment: v.defectComment,
         brand: v.brand, color: v.color, city: profile.city, district: profile.district,
         photos: draft.photos.map((p) => ({ url: p.uri })), views: 0, favoritesCount: 0,
-        negotiable: v.negotiable, minOffer: v.negotiable ? v.minOffer : null, deliveryMethods: v.deliveryMethods,
+        negotiable: v.negotiable, minOffer: v.negotiable ? v.minOffer : null, deliveryMethods: v.deliveryMethods, homeDelivery: v.homeDelivery, homeDeliveryFee: v.homeDeliveryFee,
         status: 'active', createdAt: db.now().toISOString(), reservedUntil: null, reservedFor: null,
       };
       db.listings.unshift(listing);

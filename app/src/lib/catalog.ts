@@ -4,6 +4,31 @@ import type {
   OrderStatus, PaymentMethod, ReportReason, SizeType,
 } from '@/api/types';
 
+/** « Pour qui » when selling: « Tout » (mixte) shows in both Femme and Homme. */
+export const SELL_GENDERS: { value: Gender; label: string }[] = [
+  { value: 'femme', label: 'Femme' },
+  { value: 'homme', label: 'Homme' },
+  { value: 'mixte', label: 'Tout' },
+  { value: 'enfant', label: 'Enfants' },
+  { value: 'bebe', label: 'Bébés' },
+];
+
+/** Home delivery terms, as the seller picks them and as buyers read them. */
+export const HOME_DELIVERY: { value: import('@/api/types').HomeDelivery; label: string; detail: string }[] = [
+  { value: 'offerte', label: 'Livraison offerte', detail: 'Tu paies le coursier, l’acheteur ne paie rien en plus' },
+  { value: 'fixe', label: 'Frais fixes', detail: 'Tu fixes le montant, payé par l’acheteur avec l’article' },
+  { value: 'adresse', label: 'Selon l’adresse', detail: 'L’acheteur paie le coursier à la livraison, selon la distance' },
+];
+
+/** What the buyer pays for home delivery on this listing: amount at checkout + how it reads. */
+export function homeDeliveryTerms(l: { homeDelivery?: import('@/api/types').HomeDelivery; homeDeliveryFee?: number | null }, defaultFee: number) {
+  const mode = l.homeDelivery ?? 'fixe';
+  if (mode === 'offerte') return { amount: 0, label: 'Offerte', onArrival: false };
+  if (mode === 'adresse') return { amount: 0, label: 'Au coursier', onArrival: true };
+  const amount = l.homeDeliveryFee ?? defaultFee;
+  return { amount, label: amount === 0 ? 'Offerte' : `${amount.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA`, onArrival: false };
+}
+
 export const GENDERS: { value: Gender | null; label: string }[] = [
   { value: null, label: 'Tout' },
   { value: 'femme', label: 'Femme' },
@@ -76,7 +101,8 @@ export const SIZE_SCALE_NAME: Record<SizeType, string> = {
 };
 /** "Taille M", "Pointure 42", "4 ans", "Taille unique". */
 export function sizeLabel(type: SizeType, value: string): string {
-  if (type === 'unique' || !value) return 'Taille unique';
+  // No size for bags, accessories, fabric…: nothing to show.
+  if (type === 'unique' || !value) return '';
   if (type === 'chaussures') return `Pointure ${value}`;
   if (type === 'enfant') return value;
   return `Taille ${value}`;

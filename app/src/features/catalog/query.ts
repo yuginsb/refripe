@@ -33,7 +33,8 @@ export function matches(l: Listing, f: ListingFilters, ctx: SearchContext, skip:
   // Paid items stay visible with « Vendu » until the buyer confirms reception (then « sold »).
   if (l.status !== 'active' && l.status !== 'reserved') return false;
   if (ctx.blocked.has(l.sellerId)) return false;
-  if (f.gender && l.gender !== f.gender) return false;
+  // « mixte » (Tout) listings show under Femme and Homme too.
+  if (f.gender && l.gender !== f.gender && !(l.gender === 'mixte' && (f.gender === 'femme' || f.gender === 'homme'))) return false;
   if (f.priceMax != null && l.price > f.priceMax) return false;
   if (f.priceMin != null && l.price < f.priceMin) return false;
   if (f.negotiableOnly && !l.negotiable) return false;

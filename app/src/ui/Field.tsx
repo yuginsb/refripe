@@ -7,15 +7,21 @@ import { fonts, radius } from '@/theme/tokens';
 import { Text } from './Text';
 
 /** Labelled text field. `hint` = one short line under it (keep it to a few words). */
-type FieldProps = TextInputProps & { label?: string; hint?: string; error?: string | null; suffix?: string; ref?: React.ComponentProps<typeof TextInput>['ref'] };
+/** `variant="line"`: no box, only a line under the text (amounts); `width` caps the field. */
+type FieldProps = TextInputProps & {
+  label?: string; hint?: string; error?: string | null; suffix?: string; ref?: React.ComponentProps<typeof TextInput>['ref'];
+  variant?: 'box' | 'line'; width?: number;
+};
 
-export function Field({ label, hint, error, suffix, style, ref, ...rest }: FieldProps) {
+export function Field({ label, hint, error, suffix, style, ref, variant = 'box', width, ...rest }: FieldProps) {
   {
     const { c } = useTheme();
     return (
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 6, maxWidth: width, width: width ? '100%' : undefined }}>
         {label ? <Text variant="subheadline" tone="dim">{label}</Text> : null}
-        <View style={[styles.box, { backgroundColor: c.paperDim, borderColor: error ? c.danger : 'transparent' }]}>
+        <View style={variant === 'line'
+          ? [styles.line, { borderBottomColor: error ? c.danger : c.lineStrong }]
+          : [styles.box, { backgroundColor: c.paperDim, borderColor: error ? c.danger : 'transparent' }]}>
           <TextInput
             ref={ref}
             placeholderTextColor={c.textDim}
@@ -33,5 +39,7 @@ export function Field({ label, hint, error, suffix, style, ref, ...rest }: Field
 const styles = StyleSheet.create({
   box: { minHeight: 48, borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   // outlineStyle: no browser focus ring inside the rounded box (web only; ignored on native).
-  input: { flex: 1, fontSize: 15, paddingVertical: 12, outlineStyle: 'none' } as object,
+  line: { minHeight: 44, borderBottomWidth: 1.5, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // minWidth 0: lets the input shrink so the suffix never overflows (web).
+  input: { flex: 1, minWidth: 0, fontSize: 15, paddingVertical: 12, outlineStyle: 'none' } as object,
 });

@@ -51,6 +51,8 @@ export function supabaseSelling(): SellingRepo {
           negotiable: v.negotiable,
           min_offer: v.negotiable ? v.minOffer : null,
           delivery_methods: v.deliveryMethods,
+          home_delivery: v.homeDelivery,
+          home_delivery_fee: v.homeDeliveryFee,
         }).select(LISTING_OWN_COLUMNS).single();
         throwIf(error);
         return mapListing(data as Row);
