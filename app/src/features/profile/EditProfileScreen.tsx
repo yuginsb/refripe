@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
-import type { CountryCode } from '@/api/types';
+import type { CountryCode, Sex } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { citiesOf, COUNTRIES, countryOfCity, DISTRICTS, type City, CITIES } from '@/lib/catalog';
 import { confirm } from '@/lib/confirm';
 import { USERNAME_RE } from '@/lib/usernames';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
-import { Avatar, Button, Field, Icon, Screen, Select, Text, useToast } from '@/ui';
+import { Avatar, Button, Chip, Field, Icon, Screen, Select, Text, useToast } from '@/ui';
 
 import { compress } from '../selling/photos';
 
@@ -28,6 +28,7 @@ export function EditProfileScreen() {
   const [city, setCity] = useState<City>(asCity(profile?.city));
   const [country, setCountry] = useState<CountryCode>(profile?.country ?? countryOfCity(profile?.city ?? ''));
   const [district, setDistrict] = useState<string | null>(profile?.district || null);
+  const [sex, setSex] = useState<Sex | null>(profile?.sex ?? null);
   const [taken, setTaken] = useState(false);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -45,7 +46,7 @@ export function EditProfileScreen() {
 
   const districtOk = !!district && DISTRICTS[city].includes(district);
   const changed = !!profile && (firstName.trim() !== profile.firstName || username !== profile.username
-    || city !== profile.city || district !== profile.district || country !== profile.country);
+    || city !== profile.city || district !== profile.district || country !== profile.country || sex !== profile.sex);
   const ok = firstName.trim().length > 0 && usernameOk && !taken && districtOk && changed;
 
   const onCountry = (v: CountryCode) => {
@@ -58,7 +59,7 @@ export function EditProfileScreen() {
   const save = async () => {
     setBusy(true); setError(null);
     try {
-      await repo.updateProfile({ firstName: firstName.trim(), username, country, city, district: district ?? '' });
+      await repo.updateProfile({ firstName: firstName.trim(), username, country, city, district: district ?? '', sex });
       await refreshProfile();
       toast('Profil enregistré');
       if (router.canGoBack()) router.back();
@@ -110,6 +111,13 @@ export function EditProfileScreen() {
         <Field testID="editProfile.username" label="Pseudo" value={username} onChangeText={(t) => setUsername(t.replace(/\s/g, ''))}
           autoCapitalize="none" autoCorrect={false} maxLength={30} hint="Visible par tous"
           error={username && !usernameOk ? '3 caractères min. : lettres, chiffres, _ ou .' : taken ? 'Déjà pris, choisis-en un autre' : null} />
+        <View style={{ gap: 8 }}>
+          <Text variant="subheadline" tone="dim">Je suis</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Chip testID="editProfile.sex.f" label="Une femme" selected={sex === 'f'} onPress={() => setSex('f')} />
+            <Chip testID="editProfile.sex.m" label="Un homme" selected={sex === 'm'} onPress={() => setSex('m')} />
+          </View>
+        </View>
         <Select testID="editProfile.country" label="Pays" value={country} onChange={onCountry}
           options={COUNTRIES.map((x) => ({ value: x.code, label: x.label }))} />
         <Select testID="editProfile.city" label="Ville" value={city} onChange={(v) => { setCity(v); setDistrict(null); }}

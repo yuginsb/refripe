@@ -33,7 +33,8 @@ export function NotificationsScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const open = (n: AppNotification) => {
-    if (n.conversationId) router.push({ pathname: '/conversation/[id]', params: { id: n.conversationId } });
+    if (n.kind === 'offer_received' && n.listingId) router.push({ pathname: '/offres/[listingId]', params: { listingId: n.listingId } });
+    else if (n.conversationId) router.push({ pathname: '/conversation/[id]', params: { id: n.conversationId } });
     else if (n.orderId) router.push({ pathname: '/commande/[id]', params: { id: n.orderId } });
     else if (n.listingId) router.push({ pathname: '/annonce/[id]', params: { id: n.listingId } });
   };

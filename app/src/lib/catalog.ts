@@ -33,11 +33,11 @@ export const itemTypeLabel = (t: ItemType) => ITEM_TYPES.find((x) => x.value ===
  * the sizes that make sense). `null` = no size (bags, accessories, fabric).
  */
 export function sizeTypeFor(t: ItemType, gender: Gender | null = null): SizeType | null {
-  if (gender === 'enfant' || gender === 'bebe') return t === 'sac' || t === 'accessoire' ? null : 'enfant';
+  if (gender === 'enfant' || gender === 'bebe') return t === 'sac' || t === 'accessoire' || t === 'autre' ? null : 'enfant';
   switch (t) {
     case 'chaussures': return 'chaussures';
     case 'pantalon': case 'jean': return 'pantalon';
-    case 'sac': case 'accessoire': case 'pagne': return null;
+    case 'sac': case 'accessoire': case 'pagne': case 'autre': return null;
     default: return 'haut';
   }
 }

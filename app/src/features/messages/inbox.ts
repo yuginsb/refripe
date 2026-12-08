@@ -10,7 +10,8 @@ import { awaitingBuyer, awaitingSeller, lastRound } from '../transactions/logic'
 export type TodoTarget =
   | { kind: 'order'; orderId: UUID }
   | { kind: 'chat'; userId: UUID; listingId: UUID }
-  | { kind: 'pay'; listingId: UUID };
+  | { kind: 'pay'; listingId: UUID }
+  | { kind: 'offers'; listingId: UUID };
 
 export interface TodoItem {
   key: string;
@@ -65,7 +66,7 @@ export async function loadInbox(now: Date = new Date()): Promise<Inbox> {
     const l = listings[t.listingId];
     if (!l || !awaitingSeller(t)) continue;
     const who = profiles[t.buyerId]?.firstName || profiles[t.buyerId]?.username || '';
-    todo.push({ key: `t${t.id}`, icon: 'pricetag-outline', label: `Offre : ${fcfa(lastRound(t)!.amount)}`, detail: who ? `${l.title}, ${who}` : l.title, at: t.updatedAt, photo: l.photos[0] ?? null, photoId: l.id, target: { kind: 'chat', userId: t.buyerId, listingId: l.id } });
+    todo.push({ key: `t${t.id}`, icon: 'pricetag-outline', label: `Offre : ${fcfa(lastRound(t)!.amount)}`, detail: who ? `${l.title}, ${who}` : l.title, at: t.updatedAt, photo: l.photos[0] ?? null, photoId: l.id, target: { kind: 'offers', listingId: l.id } });
   }
   for (const t of asBuyer) {
     const l = listings[t.listingId];

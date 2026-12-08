@@ -24,6 +24,10 @@ export function supabaseAccount(): AccountRepo {
         if (/username|duplicate|unique/i.test(e.message)) throw new RepoError('Ce pseudo est déjà pris.', 'username_taken');
         throw e;
       });
+      if (input.sex) {
+        const { data: d2, error } = await supabase().from('profiles').update({ sex: input.sex }).eq('id', await uid()).select(PROFILE_COLUMNS).single();
+        if (!error && d2) return mapProfile(d2 as Record<string, unknown>);
+      }
       return mapProfile(data);
     },
     async updateProfile(patch) {
@@ -33,6 +37,7 @@ export function supabaseAccount(): AccountRepo {
       if (patch.firstName !== undefined) row.first_name = patch.firstName;
       if (patch.city !== undefined) row.city = patch.city;
       if (patch.country !== undefined) row.country = patch.country;
+      if (patch.sex !== undefined) row.sex = patch.sex;
       if (patch.district !== undefined) row.district = patch.district;
       const { data, error } = await supabase().from('profiles').update(row).eq('id', me).select(PROFILE_COLUMNS).single();
       throwIf(error);

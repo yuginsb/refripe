@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { repo } from '@/api';
-import type { CountryCode } from '@/api/types';
+import type { CountryCode, Sex } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { citiesOf, COUNTRIES, DISTRICTS, type City } from '@/lib/catalog';
 import { USERNAME_RE } from '@/lib/usernames';
@@ -26,6 +26,7 @@ export default function CompleteProfile() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [check, setCheck] = useState<Check>('idle');
   const [adult, setAdult] = useState(false);
+  const [sex, setSex] = useState<Sex | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
@@ -62,12 +63,12 @@ export default function CompleteProfile() {
     setDistrict(null);
   };
 
-  const ok = firstName.trim().length > 0 && check === 'free' && !!district && adult;
+  const ok = firstName.trim().length > 0 && !!sex && check === 'free' && !!district && adult;
 
   const submit = async () => {
     setBusy(true); setError(null);
     try {
-      await repo.completeSignup({ firstName: firstName.trim(), username: username.trim(), country, city, district: district ?? '', isAdultConfirmed: adult });
+      await repo.completeSignup({ firstName: firstName.trim(), username: username.trim(), country, city, district: district ?? '', isAdultConfirmed: adult, sex });
       await refreshProfile();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Réessaie.');
@@ -88,6 +89,15 @@ export default function CompleteProfile() {
             <Field testID="signup.lastName" label="Nom" value={lastName} onChangeText={setLastName} autoComplete="family-name" maxLength={40}
               hint="Jamais affiché" />
           </View>
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <Text variant="subheadline" tone="dim">Je suis</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Chip testID="signup.sex.f" label="Une femme" selected={sex === 'f'} onPress={() => setSex('f')} />
+            <Chip testID="signup.sex.m" label="Un homme" selected={sex === 'm'} onPress={() => setSex('m')} />
+          </View>
+          <Text variant="footnote" tone="dim">Pour écrire « vendeuse » ou « vendeur » sur tes annonces.</Text>
         </View>
 
         <View style={{ gap: 8 }}>

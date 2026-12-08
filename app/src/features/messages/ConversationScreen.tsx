@@ -12,6 +12,7 @@ import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
 import { Button, ErrorState, Icon, Loading, Photo, Text, useToast } from '@/ui';
+import { ofRole } from '@/lib/people';
 
 import { acceptedAmount, buyerOfferCount, canMakeOffer, dayLabel, lastRound, MAX_OFFERS } from '../transactions/logic';
 import { pickPhotos } from '../transactions/photos';
@@ -199,7 +200,7 @@ export function ConversationScreen() {
           </View>
         ) : null}
         {pending && !sellerActs && !buyerActs ? (
-          <View style={styles.offerBody}><Text variant="footnote" tone="dim">{iAmSeller ? `En attente de ${other1}` : 'En attente de la vendeuse'}</Text></View>
+          <View style={styles.offerBody}><Text variant="footnote" tone="dim">{iAmSeller ? `En attente de ${other1}` : `En attente ${other1 ? `de ${other1}` : ofRole('seller', other?.sex)}`}</Text></View>
         ) : null}
         {showBuy ? (
           <View style={styles.offerBody}>

@@ -436,7 +436,7 @@ begin
     pg_temp.id('sali') || '/' || o1 || '/1.jpg'), 'row-level security');
 
   -- Règles d'ouverture
-  perform pg_temp.expect_error(format($q$select public.open_dispute(%L, 'damaged')$q$, o1), 'Seule l’acheteuse');
+  perform pg_temp.expect_error(format($q$select public.open_dispute(%L, 'damaged')$q$, o1), 'Seule la personne qui a acheté');
   perform pg_temp.act(b);
   perform pg_temp.expect_error(format($q$select public.open_dispute(%L, 'damaged', '', array['x/y.jpg'])$q$, o1), 'Photos invalides');
   perform pg_temp.expect_error(format($q$select public.open_dispute(%L, 'damaged', '', array[%L, %L, %L, %L])$q$, o1,

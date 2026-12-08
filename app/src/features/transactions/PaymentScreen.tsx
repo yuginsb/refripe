@@ -157,7 +157,7 @@ export function PaymentScreen() {
 
   const heldForOther = !!listing.reservedFor && listing.reservedFor !== profile?.id && !!listing.reservedUntil && new Date(listing.reservedUntil) > new Date();
   if (!existing && (listing.status !== 'active' || heldForOther)) {
-    return <Screen edges={[]}><EmptyState icon="lock-closed-outline" title="Plus disponible" message={heldForOther ? 'Réservé pour une autre acheteuse.' : 'Cet article est réservé ou vendu.'} /></Screen>;
+    return <Screen edges={[]}><EmptyState icon="lock-closed-outline" title="Plus disponible" message={heldForOther ? 'Réservé pour une autre personne.' : 'Cet article est réservé ou vendu.'} /></Screen>;
   }
   const methods = sortedDelivery(listing.deliveryMethods, fees);
   return (

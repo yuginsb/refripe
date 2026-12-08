@@ -81,7 +81,7 @@ export function OfferScreen() {
       </View>
       {last && !counter ? (
         <Text variant="callout" tone="dim" style={{ marginBottom: space.md }}>
-          {last.by === 'seller' ? `Contre-offre de la vendeuse : ${fcfa(last.amount)}` : `Ta dernière offre : ${fcfa(last.amount)}`}
+          {last.by === 'seller' ? `Contre-offre reçue : ${fcfa(last.amount)}` : `Ta dernière offre : ${fcfa(last.amount)}`}
         </Text>
       ) : null}
       {counter && last ? <Text variant="callout" tone="dim" style={{ marginBottom: space.md }}>Son offre : {fcfa(last.amount)}</Text> : null}

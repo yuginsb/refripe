@@ -20,7 +20,7 @@ type Slide = { eyebrow: string; before: string; hot: string; sub: string; brand?
 
 const SLIDES: Slide[] = [
   { eyebrow: 'Mode durable, style unique', before: 'Donne une seconde vie à tes ', hot: 'vêtements\u00a0!', sub: 'Achète, vends, recycle avec ', brand: true, cta: 'Explorer la boutique', action: 'shop' },
-  { eyebrow: 'Vide ton dressing', before: 'Tes vêtements dorment\u00a0? ', hot: 'Vends-les.', sub: 'Quelques photos, un prix, payée par Wave ou Orange Money.', cta: 'Vendre un article', action: 'sell' },
+  { eyebrow: 'Vide ton dressing', before: 'Tes vêtements dorment\u00a0? ', hot: 'Vends-les.', sub: 'Quelques photos, un prix, paiement par Wave ou Orange Money.', cta: 'Vendre un article', action: 'sell' },
   { eyebrow: 'Achat protégé', before: 'Paie en toute ', hot: 'sérénité.', sub: 'Ton argent reste bloqué jusqu’à la réception.', cta: 'Comment ça marche', action: 'how' },
   { eyebrow: 'Abidjan et Dakar', before: 'Des pièces uniques ', hot: 'près de chez toi.', sub: 'Point relais, main propre ou Yango.', cta: 'Voir les nouveautés', action: 'new' },
 ];
@@ -93,7 +93,7 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
       {wide ? (
         <View style={[styles.art, !roomy && { flex: 0.75 }]}>
           <Image source={dark ? RACK : RACK_LIGHT} accessibilityIgnoresInvertColors resizeMode="cover"
-            style={[styles.rack, { height: H, width: H * (1106 / 552) }]} />
+            style={[styles.rack, { height: H, width: H * (1094 / 552) }]} />
           <HeroFade color={T.ground} width={70} />
         </View>
       ) : null}

@@ -72,7 +72,7 @@ export function PriceStep({
             );
           })}
         </ChipWrap>
-        <Text variant="footnote" tone="dim">Frais payés par l'acheteuse</Text>
+        <Text variant="footnote" tone="dim">Frais payés par l'acheteur ou l'acheteuse</Text>
       </Section>
 
       <Section label="Aperçu">

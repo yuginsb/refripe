@@ -10,6 +10,7 @@ import { repo } from '@/api';
 import type { Listing, Profile } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
+import { awaitingSeller } from '@/features/transactions/logic';
 import { CardGrid } from '@/features/catalog/components/CardGrid';
 import { EMPTY_FILTERS } from '@/features/catalog/query';
 import { Gallery, STRIP_STEP } from '@/features/catalog/components/Gallery';
@@ -66,6 +67,13 @@ export default function Annonce() {
   }, [id]);
 
   useEffect(() => { if (id) void repo.recordView(id).catch(() => {}); }, [id]);
+  // Seller looking at their own listing: offers waiting for an answer.
+  const [toAnswer, setToAnswer] = useState(0);
+  const ownerId = data?.listing.sellerId;
+  useEffect(() => {
+    if (!id || !userId || ownerId !== userId) { setToAnswer(0); return; }
+    repo.offerThreads('seller').then((ts) => setToAnswer(ts.filter((t) => t.listingId === id && awaitingSeller(t)).length)).catch(() => {});
+  }, [id, userId, ownerId]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const needAccount = (fn: () => void) => () => (signedIn ? fn() : askSignIn('login', pathname));
@@ -136,6 +144,15 @@ export default function Annonce() {
           </View>
 
           <View style={[styles.body, wide && styles.colInfo]}>
+            {mine && toAnswer ? (
+              <Pressable testID="product.offers" accessibilityRole="button" onPress={() => router.push({ pathname: '/offres/[listingId]', params: { listingId: l.id } })}
+                style={[styles.offersBanner, { backgroundColor: c.accentTint, borderColor: c.accent }]}>
+                <Icon name="pricetag" size={20} color={c.accentText} />
+                <Text variant="headline" style={{ flex: 1, color: c.accentText }}>{toAnswer} offre{toAnswer > 1 ? 's' : ''} à traiter</Text>
+                <Text variant="callout" style={{ color: c.accentText }}>Voir</Text>
+                <Icon name="chevron-forward" size={18} color={c.accentText} />
+              </Pressable>
+            ) : null}
             <View style={{ gap: 4 }}>
               <View style={styles.priceRow}>
                 <Text variant="priceLarge">{fcfa(l.price)}</Text>
@@ -279,6 +296,7 @@ const styles = StyleSheet.create({
   maxWide: { maxWidth: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: 40, paddingTop: space.lg },
   colGallery: { flex: 1.6 },
   colInfo: { flex: 1, minWidth: 340, maxWidth: 620, padding: 0, paddingTop: space.sm },
+  offersBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.lg, borderWidth: 1, marginBottom: space.md },
   related: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: space.gutter, gap: space.xxl, marginTop: space.lg },
   relatedWide: { maxWidth: '100%' },
   overlayBar: { position: 'absolute', left: 6, right: 6, flexDirection: 'row', justifyContent: 'space-between' },

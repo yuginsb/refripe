@@ -14,6 +14,7 @@ import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { Button, ErrorState, Icon, Loading, Photo, Screen, Text, useToast } from '@/ui';
+import { agree, cap, theRole } from '@/lib/people';
 
 import { Banner, Card, CodeCard, CodeEntry, Line, StepTracker, useNow } from './components';
 import { dateTime, ESCROW_STATUSES, orderTotal, percent } from './logic';
@@ -62,7 +63,7 @@ export function OrderScreen() {
   if (!order) return <Screen edges={[]}><Loading /></Screen>;
 
   const buyer = order.buyerId === me;
-  const sellerName = buyer ? other?.firstName || other?.username || 'la vendeuse' : '';
+  const sellerName = buyer ? other?.firstName || other?.username || theRole('seller', other?.sex) : '';
   const d = DELIVERY.find((x) => x.value === order.delivery);
   const run = async (key: string, fn: () => Promise<Order>, done?: string) => {
     setBusy(key);
@@ -70,11 +71,11 @@ export function OrderScreen() {
   };
 
   const confirmReception = async () => {
-    if (!(await confirm('Tu as bien reçu l’article ?', `${sellerName} sera payée tout de suite.`, 'Confirmer'))) return;
+    if (!(await confirm('Tu as bien reçu l’article ?', `${sellerName} sera ${agree('payé', other?.sex)} tout de suite.`, 'Confirmer'))) return;
     await run('confirm', () => repo.advanceOrder(order.id, 'COMPLETED'), 'Merci !');
   };
   const ship = async () => {
-    if (!(await confirm('Commande expédiée ?', "L'acheteuse recevra son code de retrait.", 'Oui'))) return;
+    if (!(await confirm('Commande expédiée ?', `${cap(theRole('buyer', other?.sex))} recevra son code de retrait.`, 'Oui'))) return;
     await run('ship', () => repo.advanceOrder(order.id, 'SHIPPED'), 'Commande expédiée');
   };
   const handoff = async () => {
@@ -133,7 +134,7 @@ export function OrderScreen() {
         {!buyer && order.status === 'AWAITING_SHIPMENT' ? <Button title="Marquer expédiée" icon="cube-outline" loading={busy === 'ship'} onPress={ship} testID="order.ship" /> : null}
         {!buyer && order.status === 'SHIPPED' ? (
           <Card style={{ gap: 14, alignItems: 'stretch' }}>
-            <Text variant="headline" center>Code de retrait de l’acheteuse</Text>
+            <Text variant="headline" center>{`Code de retrait de ${order.buyerName || theRole('buyer', other?.sex)}`}</Text>
             <CodeEntry value={code} onChange={(v) => { setCode(v); setCodeError(null); }} error={!!codeError} />
             {codeError ? <Text variant="footnote" tone="danger" center>{codeError}</Text> : null}
             <Button title="Valider la remise" disabled={code.length !== 4} loading={busy === 'code'} onPress={handoff} testID="order.handoff" />
@@ -161,7 +162,7 @@ export function OrderScreen() {
           </Card>
         ) : null}
         {buyer && order.status === 'COMPLETED' && !reviewed ? (
-          <Button title={`Noter ${other?.username ?? 'la vendeuse'}`} icon="star-outline" kind="secondary" onPress={() => router.push({ pathname: '/avis/[orderId]', params: { orderId: order.id } })} testID="order.review" />
+          <Button title={`Noter ${other?.username ?? theRole('seller', other?.sex)}`} icon="star-outline" kind="secondary" onPress={() => router.push({ pathname: '/avis/[orderId]', params: { orderId: order.id } })} testID="order.review" />
         ) : null}
 
         <Card>
@@ -191,7 +192,7 @@ export function OrderScreen() {
           {order.paymentReference ? <Line label="Référence" value={order.paymentReference} tone="dim" /> : null}
         </Card>
 
-        <Button title={buyer ? `Écrire à ${other?.username ?? 'la vendeuse'}` : `Écrire à ${order.buyerName}`} icon="chatbubble-outline" kind="ghost" onPress={write} />
+        <Button title={buyer ? `Écrire à ${other?.username ?? theRole('seller', other?.sex)}` : `Écrire à ${order.buyerName}`} icon="chatbubble-outline" kind="ghost" onPress={write} />
 
         <View style={{ gap: 8 }}>
           <Text variant="headline">Historique</Text>

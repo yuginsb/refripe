@@ -54,12 +54,15 @@ export interface Listing {
 }
 
 export type CountryCode = 'CI' | 'SN';
+export type Sex = 'f' | 'm';
 
 export interface Profile {
   id: UUID;
   username: string;
   firstName: string;
   country: CountryCode;
+  /** f / m, for « vendeuse » or « vendeur » in texts; null = not given. */
+  sex: Sex | null;
   city: string;
   district: string;
   avatarUrl: string | null;
@@ -262,4 +265,5 @@ export interface SignupInput {
   city: 'Abidjan' | 'Dakar';
   district: string;
   isAdultConfirmed: boolean;
+  sex?: Sex | null;
 }

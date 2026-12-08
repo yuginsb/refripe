@@ -23,7 +23,7 @@ export interface AccountRepo {
   /** My profile, or null if the account exists but the profile isn't completed yet (new user). */
   myProfile(): Promise<Profile | null>;
   completeSignup(input: SignupInput): Promise<Profile>;
-  updateProfile(patch: Partial<Pick<Profile, 'username' | 'firstName' | 'country' | 'city' | 'district'>>): Promise<Profile>;
+  updateProfile(patch: Partial<Pick<Profile, 'username' | 'firstName' | 'country' | 'sex' | 'city' | 'district'>>): Promise<Profile>;
   loadPreferences(): Promise<Preferences>;
   savePreferences(prefs: Preferences): Promise<void>;
   /** Up to 4 free handles built from first and last name ("awa.kone", "awakone"…). */

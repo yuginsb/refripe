@@ -10,7 +10,6 @@ import { useAskSignIn } from '@/auth/guest';
 import type { Listing } from '@/api/types';
 import { FiltersPopup } from '@/features/catalog/components/FiltersPopup';
 import { WebCategoryBar } from '@/features/catalog/components/WebCategoryBar';
-import { CategoryCards, type CategoryPick } from '@/features/home/CategoryCards';
 import { Rail } from '@/features/home/Rail';
 import { WebHero, type HeroAction } from '@/features/home/WebHero';
 import { ListingGrid } from '@/features/catalog/components/ListingGrid';
@@ -80,10 +79,7 @@ export default function Accueil() {
     toGrid();
   };
   const browsing = !filters.query && activeFilterCount(filters) === 0;
-  const onCategory = (p: CategoryPick) => {
-    filterStore.patch({ gender: p.gender ?? null, itemTypes: p.itemTypes ?? [] });
-    toGrid();
-  };
+
   const count = feed.total ?? feed.items.length;
   const quick = (
     <>
@@ -105,7 +101,6 @@ export default function Accueil() {
       {WEB && browsing ? <View style={{ paddingHorizontal: wide ? 10 : 6 }}><WebHero onAction={onHero} /></View> : null}
       {wide && browsing ? (
         <View style={{ paddingHorizontal: 10 }}>
-          <CategoryCards onPick={onCategory} onAll={() => setFiltersOpen(true)} />
           <Rail testID="home.coups" title="Nos coups de cœur" icon="heart" sort="popular" action="Voir tous"
             onAction={() => { filterStore.patch({ sort: 'popular' }); toGrid(); }} />
           <Rail testID="home.new" title="Nouveautés" sort="recent" action="Voir toutes les nouveautés"

@@ -7,7 +7,7 @@ import type { Listing, Photo, Profile } from '../types';
 
 type Row = Record<string, unknown>;
 
-export const PROFILE_COLUMNS = 'id,username,first_name,country,city,district,avatar_url,verified,rating,sales_count,response_time_minutes,created_at,review_count';
+export const PROFILE_COLUMNS = 'id,username,first_name,country,sex,city,district,avatar_url,verified,rating,sales_count,response_time_minutes,created_at,review_count';
 /** Columns of the public catalogue view `listings_public` (v4 adds defect_level). */
 export const LISTING_PUBLIC_COLUMNS = 'id,seller_id,title,description,price,old_price,item_type,size_type,size_value,size_label,gender,condition,defect_level,defect_comment,brand,color,city,district,photos,views_count,favorites_count,negotiable,delivery_methods,status,created_at,reserved_until,reserved_for';
 /** Same on the `listings` table, readable by the seller only. */
@@ -56,6 +56,7 @@ export function mapProfile(r: Row): Profile {
     username: (r.username as string) ?? '',
     firstName: (r.first_name as string) ?? '',
     country: r.country === 'SN' ? 'SN' : 'CI',
+    sex: r.sex === 'f' || r.sex === 'm' ? r.sex : null,
     city: (r.city as string) ?? '',
     district: (r.district as string) ?? '',
     avatarUrl: (r.avatar_url as string) ?? null,

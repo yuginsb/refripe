@@ -68,7 +68,7 @@ export function DisputeScreen() {
             ) : null}
           </View>
         </View>
-        <Text variant="footnote" tone="dim">Le versement à la vendeuse est suspendu le temps qu’on regarde.</Text>
+        <Text variant="footnote" tone="dim">Le versement est suspendu le temps qu’on regarde.</Text>
       </View>
     </Screen>
   );

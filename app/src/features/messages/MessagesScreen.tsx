@@ -35,6 +35,7 @@ export function MessagesScreen() {
     try {
       if (t.target.kind === 'order') router.push({ pathname: '/commande/[id]', params: { id: t.target.orderId } });
       else if (t.target.kind === 'pay') router.push({ pathname: '/paiement/[listingId]', params: { listingId: t.target.listingId } });
+      else if (t.target.kind === 'offers') router.push({ pathname: '/offres/[listingId]', params: { listingId: t.target.listingId } });
       else {
         const conv = await repo.conversationWith(t.target.userId, t.target.listingId);
         router.push({ pathname: '/conversation/[id]', params: { id: conv.id } });
@@ -88,7 +89,7 @@ export function MessagesScreen() {
 
           <Text variant="headline" style={{ marginTop: space.xl, marginBottom: 4 }}>Conversations</Text>
           {conversations.length === 0 ? (
-            <EmptyState icon="chatbubbles-outline" title={query ? 'Aucun résultat' : 'Pas encore de message'} message={query ? undefined : 'Écris à une vendeuse depuis une annonce.'} />
+            <EmptyState icon="chatbubbles-outline" title={query ? 'Aucun résultat' : 'Pas encore de message'} message={query ? undefined : 'Écris depuis une annonce pour poser une question.'} />
           ) : conversations.map((cv) => {
             const p = data.profiles[cv.otherUserId];
             const l = cv.listingId ? data.listings[cv.listingId] : undefined;

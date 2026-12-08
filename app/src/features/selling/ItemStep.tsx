@@ -11,9 +11,9 @@ import { ChipWrap, Section } from './parts';
 import { DESCRIPTION_MAX, draftSizeType, TITLE_MAX } from './rules';
 
 export function ItemStep({
-  draft, hasDefectPhoto, onChange, onTitle, onAddDefectPhoto,
+  draft, hasDefectPhoto, onChange, onTitle, onAddDefectPhoto, autoColor = false,
 }: {
-  draft: ListingDraft; hasDefectPhoto: boolean;
+  draft: ListingDraft; hasDefectPhoto: boolean; autoColor?: boolean;
   onChange: (patch: Partial<ListingDraft>) => void; onTitle: (t: string) => void; onAddDefectPhoto: () => void;
 }) {
   const { c } = useTheme();
@@ -88,7 +88,10 @@ export function ItemStep({
       <Field testID="sell.brand" label="Marque (facultatif)" placeholder="Zara, Nike, Wax local…" value={draft.brand}
         onChangeText={(t) => onChange({ brand: t })} maxLength={40} />
 
-      <Section label="Couleur" right={<Text variant="footnote" tone="dim">{draft.color || 'Facultatif'}</Text>}>
+      <Section label="Couleur" right={
+        <Text testID="sell.colorAuto" variant="footnote" tone="dim">
+          {draft.color ? (autoColor ? `${draft.color}, détectée sur ta photo` : draft.color) : 'Facultatif'}
+        </Text>}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {ITEM_COLORS.map((col) => {
             const on = draft.color === col.name;

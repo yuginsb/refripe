@@ -84,6 +84,7 @@ function RootStack() {
           <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
           <Stack.Screen name="conversation/[id]" options={{ title: '' }} />
           <Stack.Screen name="offre/[listingId]" options={{ presentation: 'modal', title: 'Faire une offre' }} />
+          <Stack.Screen name="offres/[listingId]" options={{ title: 'Offres reçues' }} />
           <Stack.Screen name="paiement/[listingId]" options={{ title: 'Paiement' }} />
           <Stack.Screen name="commande/[id]" options={{ title: 'Commande' }} />
           <Stack.Screen name="litige/[orderId]" options={{ presentation: 'modal', title: 'Un problème ?' }} />

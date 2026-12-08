@@ -29,14 +29,14 @@ export default function CommentCaMarche() {
 
   const buy: Step[] = [
     { icon: 'search-outline', title: 'Trouve ta pièce', text: 'Filtre par taille, commune, état et budget. Pas besoin de compte pour regarder.' },
-    { icon: 'chatbubble-outline', title: 'Pose tes questions', text: 'Écris à la vendeuse ou fais une offre si le prix est négociable.' },
-    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: 'Wave ou Orange Money. L’argent reste bloqué chez ReFripe, pas chez la vendeuse.' },
+    { icon: 'chatbubble-outline', title: 'Pose tes questions', text: 'Écris au vendeur ou à la vendeuse, ou fais une offre si le prix est négociable.' },
+    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: 'Wave ou Orange Money. L’argent reste bloqué chez ReFripe jusqu’à la réception.' },
     { icon: 'checkmark-circle-outline', title: 'Confirme la réception', text: `Tu récupères l’article, tu confirmes. Sans réponse de ta part, la vente se termine seule après ${hours} h.` },
   ];
   const sell: Step[] = [
     { icon: 'camera-outline', title: 'Photographie', text: 'Face, dos et un détail, à la lumière du jour. Décris les défauts s’il y en a.' },
     { icon: 'pricetag-outline', title: 'Fixe ton prix', text: 'Accepte ou non les offres, choisis tes modes de remise.' },
-    { icon: 'cube-outline', title: 'Remets l’article', text: 'Au point relais, en main propre ou par Yango, avec le code de l’acheteuse.' },
+    { icon: 'cube-outline', title: 'Remets l’article', text: 'Au point relais, en main propre ou par Yango, avec le code de retrait de la commande.' },
     { icon: 'wallet-outline', title: 'Reçois ton argent', text: `Sur ton compte Wave ou Orange Money, moins la commission ReFripe de ${rate}.` },
   ];
 
@@ -64,7 +64,7 @@ export default function CommentCaMarche() {
       <View style={{ gap: space.xxl, paddingVertical: space.xl }}>
         <View style={{ gap: space.sm, maxWidth: 680 }}>
           <Text variant="largeTitle">Acheter et vendre sans risque</Text>
-          <Text variant="body" tone="dim">ReFripe met en relation des particuliers d&apos;Abidjan et de Dakar. Le paiement passe par nous et n&apos;est versé qu&apos;une fois l&apos;article entre les mains de l&apos;acheteuse.</Text>
+          <Text variant="body" tone="dim">ReFripe met en relation des particuliers d&apos;Abidjan et de Dakar. Le paiement passe par nous et n&apos;est versé qu&apos;une fois l&apos;article reçu.</Text>
         </View>
 
         <View style={{ gap: space.md }}>
@@ -77,9 +77,9 @@ export default function CommentCaMarche() {
         </View>
 
         <View style={[styles.facts, { backgroundColor: c.paperDim }, wide && { flexDirection: 'row' }]}>
-          <Fact label="Commission vendeuse" value={rate} note="Déduite au moment du versement" />
-          <Fact label="Point relais" value={relais != null ? fcfa(relais) : '...'} note="Payé par l'acheteuse" />
-          <Fact label="Yango" value={yango != null ? fcfa(yango) : '...'} note="Payé par l'acheteuse" />
+          <Fact label="Commission sur la vente" value={rate} note="Déduite au moment du versement" />
+          <Fact label="Point relais" value={relais != null ? fcfa(relais) : '...'} note="Payé à l'achat" />
+          <Fact label="Yango" value={yango != null ? fcfa(yango) : '...'} note="Payé à l'achat" />
           <Fact label="Main propre" value="Gratuit" note="Rendez-vous dans ta commune" />
         </View>
 

@@ -14,7 +14,7 @@ export function demoAccount(db: DemoDB): AccountRepo {
       const taken = Object.values(db.profiles).some((p) => p.id !== me && p.username.toLowerCase() === input.username.toLowerCase());
       if (taken) throw new RepoError('Ce pseudo est déjà pris.', 'username_taken');
       const profile: Profile = {
-        id: me, username: input.username, firstName: input.firstName, country: input.country, city: input.city, district: input.district,
+        id: me, username: input.username, firstName: input.firstName, country: input.country, sex: input.sex ?? null, city: input.city, district: input.district,
         avatarUrl: null, verified: false, rating: 0, reviewCount: 0, salesCount: 0, responseTimeMinutes: null,
         memberSince: db.now().toISOString(),
       };

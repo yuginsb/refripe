@@ -127,7 +127,7 @@ export function supabaseOrders(): OrdersRepo {
       const res = await rpc<string>('confirm_handoff', { p_order_id: orderId, p_code: code.replace(/\D/g, '') });
       if (res === 'ok') return fetchOrder(orderId);
       if (res === 'locked') throw new RepoError('Trop d’essais. Contacte le support ReFripe.', 'locked');
-      throw new RepoError("Code incorrect. Demande à l'acheteuse son code à 4 chiffres.", 'wrong_code');
+      throw new RepoError("Code incorrect. Demande le code à 4 chiffres de la commande.", 'wrong_code');
     },
     async openDispute(orderId, reason, details, photoUris) {
       if (photoUris.length > 3) throw new RepoError('3 photos maximum.', 'invalid_photos');

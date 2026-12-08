@@ -14,6 +14,7 @@ import { Button, Icon, Screen, Text } from '@/ui';
 import { clearDraft, initialSellState, isBlank, loadDraft, saveDraft, type PhotoSlot, type SellState, GUIDED_SLOTS } from './draftStore';
 import { ItemStep } from './ItemStep';
 import { PhotoStep } from './PhotoStep';
+import { detectColor } from './detectColor';
 import { CAN_USE_CAMERA, pickFromLibrary, takePhoto } from './photos';
 import { PriceStep } from './PriceStep';
 import { DEFAULT_CONFIG, defaultMinOffer, draftSizeType, MIN_PRICE } from './rules';
@@ -93,6 +94,21 @@ export function SellFlow() {
     if ('price' in patch && !s.minOfferTouched) draft.minOffer = defaultMinOffer(draft.price);
     return { ...s, draft };
   }), [update]);
+
+  // Automatic colour: guessed from the main photo while the person hasn't chosen one.
+  const [autoColor, setAutoColor] = useState(false);
+  const mainPhoto = state.draft.photos[0];
+  const colorEmpty = !state.draft.color;
+  useEffect(() => {
+    if (!mainPhoto || (!colorEmpty && !autoColor)) return undefined;
+    let alive = true;
+    void detectColor(mainPhoto).then((name) => {
+      if (!alive || !name) return;
+      patchDraft({ color: name });
+      setAutoColor(true);
+    });
+    return () => { alive = false; };
+  }, [mainPhoto?.uri]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addPhotos = useCallback((photos: LocalPhoto[], slot: PhotoSlot | null) => update((s) => {
     const room = config.maxPhotos - s.draft.photos.length;
@@ -226,7 +242,8 @@ export function SellFlow() {
               defectLevel: t.trim() ? (state.draft.defectLevel === 'none' ? 'minor' : state.draft.defectLevel) : 'none',
             })} />
         ) : state.step === 1 ? (
-          <ItemStep draft={state.draft} hasDefectPhoto={hasDefectPhoto} onChange={patchDraft}
+          <ItemStep draft={state.draft} hasDefectPhoto={hasDefectPhoto} autoColor={autoColor}
+            onChange={(p) => { if (p.color !== undefined) setAutoColor(false); patchDraft(p); }}
             onTitle={(t) => update((s) => ({ ...s, titleTouched: true, draft: { ...s.draft, title: t } }))}
             onAddDefectPhoto={() => onAdd('ask', 'defaut')} />
         ) : (
