@@ -75,7 +75,7 @@ export function PhotoStep({
       </View>
 
       {!full ? (
-        <View style={{ flexDirection: 'row', gap: 24 }}>
+        <View style={{ flexDirection: 'row', gap: 24, justifyContent: 'center' }}>
           {/* Plain text buttons: no box, a bigger icon and label. */}
           <Pressable testID="sell.library" accessibilityRole="button" disabled={busy} onPress={() => onAdd('library', null)}
             style={({ pressed }) => [styles.pick, { opacity: busy ? 0.5 : pressed ? 0.6 : 1 }]}>

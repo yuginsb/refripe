@@ -12,8 +12,8 @@ export function reservedForOther(l: Listing, me: UUID | null, now = Date.now()):
   return !l.reservedUntil || new Date(l.reservedUntil).getTime() > now;
 }
 
-/** "M", "42", "4 ans", "Unique" — short size for cards. */
-export const shortSize = (l: Listing) => l.sizeValue || 'Unique';
+/** "M", "42", "4 ans"; nothing for items without a size (bags, accessories…). */
+export const shortSize = (l: Listing) => l.sizeValue || '';
 
 /** Small status pill. `onPhoto`: solid background so it stays readable over any picture. */
 export function Badge({ label, tone, onPhoto }: { label: string; tone: 'money' | 'dim' | 'accent' | 'danger'; onPhoto?: boolean }) {
@@ -76,7 +76,7 @@ export function ListingCard({
           <Text variant="price">{fcfa(listing.price)}</Text>
           {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
         </View>
-        <Text variant="footnote" tone="dim" numberOfLines={1}>{shortSize(listing)}, {listing.district}</Text>
+        <Text variant="footnote" tone="dim" numberOfLines={1}>{[shortSize(listing), listing.district].filter(Boolean).join(', ')}</Text>
         <Text variant="subheadline" numberOfLines={1} style={{ color: c.text }}>{listing.title}</Text>
       </View>
     </Pressable>
@@ -136,7 +136,7 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, paddingRight: 44 }}>
           <Icon name="location-outline" size={13} color={c.textDim} />
-          <Text variant="footnote" tone="dim" numberOfLines={1} style={{ flex: 1 }}>{shortSize(listing)}, {listing.district}</Text>
+          <Text variant="footnote" tone="dim" numberOfLines={1} style={{ flex: 1 }}>{[shortSize(listing), listing.district].filter(Boolean).join(', ')}</Text>
         </View>
         <View style={[styles.go, { backgroundColor: c.accent }]} pointerEvents="none">
           <Icon name="bag-handle-outline" size={18} color={c.onAccent} />
