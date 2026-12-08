@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { Gender, ItemType, ListingFilters, SizeType } from '@/api/types';
 import {
-  BUDGETS, GENDERS, SIZES, SIZE_SECTION_LABEL, conditionLabel, itemTypeLabel, sizeTypeFor,
+  BUDGETS, GENDERS, SIZES, SIZE_SCALE_NAME, SIZE_SECTION_LABEL, conditionLabel, itemTypeLabel, sizeTypeFor,
 } from '@/lib/catalog';
 import { fcfa } from '@/lib/money';
 
@@ -47,7 +47,7 @@ export function sizeSections(itemTypes: ItemType[], gender: Gender | null): { ti
   const scales = sizeScales(itemTypes, gender);
   const both = scales.includes('haut') && scales.includes('pantalon');
   return scales.map((s) => ({
-    title: both && s === 'haut' ? 'Taille des hauts et robes' : both && s === 'pantalon' ? 'Taille des pantalons et jeans' : SIZE_SECTION_LABEL[s],
+    title: both && (s === 'haut' || s === 'pantalon') ? SIZE_SCALE_NAME[s] : SIZE_SECTION_LABEL[s],
     values: [...SIZES[s]],
   }));
 }

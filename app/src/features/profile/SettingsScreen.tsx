@@ -14,10 +14,11 @@ import { Chip, Group, Row, Screen, Text, useToast } from '@/ui';
 
 import { HELP_URL, PRIVACY_URL, TERMS_URL } from './constants';
 
+// Generic scales: an « M » is the same for a dress or a t-shirt, a « 40 » for trousers or shorts.
 const MY_SIZES: { type: SizeType; label: string }[] = [
-  { type: 'haut', label: 'Haut' },
-  { type: 'pantalon', label: 'Pantalon' },
-  { type: 'chaussures', label: 'Chaussures' },
+  { type: 'haut', label: 'Taille en lettres' },
+  { type: 'pantalon', label: 'Taille en chiffres' },
+  { type: 'chaussures', label: 'Pointure' },
 ];
 
 export function SettingsScreen() {
@@ -71,6 +72,7 @@ export function SettingsScreen() {
 
         <View style={{ gap: 12 }}>
           <Text variant="headline">Mes tailles</Text>
+          <Text variant="footnote" tone="dim">Pour te proposer des articles à ta taille. Une même taille vaut pour tous les vêtements qui l’utilisent.</Text>
           {MY_SIZES.map((s) => (
             <View key={s.type} style={{ gap: 6 }}>
               <Text variant="subheadline" tone="dim">{s.label}</Text>

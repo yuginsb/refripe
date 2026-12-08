@@ -5,7 +5,7 @@
 // Each domain lives in its own file in both folders (catalog, offers, orders, messages, account, selling).
 
 import type {
-  AppConfig, AppNotification, CountryCode, ChatMessage, Conversation, DeliveryMethod, DisputeReason, FCFA,
+  AppConfig, AppNotification, CountryCode, ProfileDetails, ChatMessage, Conversation, DeliveryMethod, DisputeReason, FCFA,
   FilterFacets, Listing, ListingDraft, ListingFilters, ListingStats, OfferThread, Order, OrderRole,
   OrderStatus, PaymentMethod, PaymentSession, Preferences, Profile, ReportReason, Review,
   SellerSummary, SignupInput, UUID,
@@ -32,6 +32,9 @@ export interface AccountRepo {
   /** Profile photo (Réglages › Modifier le profil): uploads the local image and returns the updated profile. */
   setAvatar(localUri: string): Promise<Profile>;
   removeAvatar(): Promise<Profile>;
+  /** Last name and birth date (private to me). */
+  details(): Promise<ProfileDetails>;
+  saveDetails(d: ProfileDetails): Promise<void>;
   /** Phone used for Wave / Orange Money, asked at first payment. */
   setPaymentPhone(phone: string): Promise<void>;
   hasPaymentPhone(): Promise<boolean>;

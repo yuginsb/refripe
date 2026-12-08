@@ -32,6 +32,9 @@ export function ItemStep({
               onPress={() => onChange({ itemType: t.value })} />
           ))}
         </ChipWrap>
+        {ITEM_TYPES.find((t) => t.value === draft.itemType)?.detail ? (
+          <Text variant="footnote" tone="dim">{ITEM_TYPES.find((t) => t.value === draft.itemType)!.detail}</Text>
+        ) : null}
       </Section>
 
       <Section label="Pour qui">

@@ -7,7 +7,7 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { repo } from '@/api';
 import type { FilterFacets, ListingFilters } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { BUDGETS, CONDITIONS, DISTRICTS, ITEM_TYPES, SORTS } from '@/lib/catalog';
+import { BUDGETS, CONDITIONS, districtsOf, ITEM_TYPES, SORTS } from '@/lib/catalog';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { Chip, Text } from '@/ui';
@@ -38,7 +38,8 @@ export function FiltersBody({ facets, showSort = true }: { facets: FilterFacets 
   const { c } = useTheme();
   const { profile } = useSession();
   const f = useFilters();
-  const city = profile?.city === 'Dakar' ? 'Dakar' : 'Abidjan';
+  // Communes of my city (Abidjan when signed out); none listed → no commune filter.
+  const communes = districtsOf(profile?.city || 'Abidjan');
   const n = (v: number | undefined) => (facets ? v ?? 0 : undefined);
   const sections = sizeSections(f.itemTypes, f.gender);
   // Selected sizes that no section shows (e.g. « Ma taille » then Sac): still removable.
@@ -85,12 +86,14 @@ export function FiltersBody({ facets, showSort = true }: { facets: FilterFacets 
           ))}
         </Section>
 
+        {communes.length ? (
         <Section title="Commune">
-          {DISTRICTS[city].map((d) => (
+          {communes.map((d) => (
             <Chip key={d} label={d} count={n(facets?.districts[d])} selected={f.districts.includes(d)}
               disabled={!!facets && !facets.districts[d]} onPress={() => filterStore.patch({ districts: toggle(f.districts, d) })} />
           ))}
         </Section>
+        ) : null}
 
         <Section title="État">
           {CONDITIONS.map((co) => (

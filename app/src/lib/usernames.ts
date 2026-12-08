@@ -1,5 +1,7 @@
 import type { CountryCode } from '@/api/types';
 
+import { dialCode } from './geo';
+
 export const USERNAME_RE = /^[A-Za-z0-9_.]{3,30}$/;
 
 /** Lowercase, no accents, only [a-z0-9] — same as private.slug_part on the server. */
@@ -12,7 +14,7 @@ export function usernameCandidates(first: string, last: string, country: Country
   const f = slugPart(first).slice(0, 16);
   const l = slugPart(last).slice(0, 16);
   if (f.length < 2) return [];
-  const code = country === 'SN' ? '221' : '225';
+  const code = dialCode(country) || '225';
   const out: string[] = [];
   if (l) out.push(`${f}.${l}`, `${f}${l}`, `${f}_${l[0]}`, `${f[0]}.${l}`);
   out.push(`${f}${code}`, `la.${f}`, `${f}.fripe`);

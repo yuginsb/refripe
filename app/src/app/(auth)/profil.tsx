@@ -4,7 +4,8 @@ import { Pressable, View } from 'react-native';
 import { repo } from '@/api';
 import type { CountryCode, Sex } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { citiesOf, COUNTRIES, DISTRICTS, type City } from '@/lib/catalog';
+import { LocationFields, placeOk, type Place } from '@/features/profile/LocationFields';
+import { ageOf, maskBirth, parseBirth } from '@/lib/birthdate';
 import { USERNAME_RE } from '@/lib/usernames';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -18,14 +19,13 @@ export default function CompleteProfile() {
   const { refreshProfile, signOut } = useSession();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [country, setCountry] = useState<CountryCode>('CI');
-  const [city, setCity] = useState<City>('Abidjan');
-  const [district, setDistrict] = useState<string | null>(null);
+  const [place, setPlace] = useState<Place>({ country: 'CI', city: 'Abidjan', district: '' });
+  const country: CountryCode = place.country;
+  const [birth, setBirth] = useState('');
   const [username, setUsername] = useState('');
   const [touchedUsername, setTouchedUsername] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [check, setCheck] = useState<Check>('idle');
-  const [adult, setAdult] = useState(false);
   const [sex, setSex] = useState<Sex | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,19 +56,17 @@ export default function CompleteProfile() {
     return () => clearTimeout(t);
   }, [username]);
 
-  const onCountry = (v: CountryCode) => {
-    setCountry(v);
-    const first = citiesOf(v)[0];
-    if (first) setCity(first);
-    setDistrict(null);
-  };
+  const birthIso = parseBirth(birth);
+  const adult = !!birthIso && ageOf(birthIso) >= 18;
+  const birthError = birth.length === 10 && !birthIso ? 'Date invalide' : birthIso && !adult ? 'ReFripe est réservé aux 18 ans et plus' : null;
 
-  const ok = firstName.trim().length > 0 && !!sex && check === 'free' && !!district && adult;
+  const ok = firstName.trim().length > 0 && lastName.trim().length > 0 && !!sex && check === 'free' && placeOk(place) && adult;
 
   const submit = async () => {
     setBusy(true); setError(null);
     try {
-      await repo.completeSignup({ firstName: firstName.trim(), username: username.trim(), country, city, district: district ?? '', isAdultConfirmed: adult, sex });
+      await repo.completeSignup({ firstName: firstName.trim(), username: username.trim(), country, city: place.city.trim(), district: place.district.trim(), isAdultConfirmed: adult, sex });
+      await repo.saveDetails({ lastName: lastName.trim(), birthDate: birthIso }).catch(() => {});
       await refreshProfile();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Réessaie.');
@@ -87,12 +85,12 @@ export default function CompleteProfile() {
           </View>
           <View style={{ flex: 1 }}>
             <Field testID="signup.lastName" label="Nom" value={lastName} onChangeText={setLastName} autoComplete="family-name" maxLength={40}
-              hint="Jamais affiché" />
+              hint="Jamais affiché publiquement" />
           </View>
         </View>
 
         <View style={{ gap: 8 }}>
-          <Text variant="subheadline" tone="dim">Je suis</Text>
+          <Text variant="subheadline" tone="dim">Genre</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Chip testID="signup.sex.f" label="Femme" selected={sex === 'f'} onPress={() => setSex('f')} />
             <Chip testID="signup.sex.m" label="Homme" selected={sex === 'm'} onPress={() => setSex('m')} />
@@ -114,18 +112,11 @@ export default function CompleteProfile() {
           ) : null}
         </View>
 
-        <Select testID="signup.country" label="Pays" value={country} onChange={onCountry}
-          options={COUNTRIES.map((x) => ({ value: x.code, label: x.label }))} />
-        <Select testID="signup.city" label="Ville" value={city} onChange={(v) => { setCity(v); setDistrict(null); }}
-          options={citiesOf(country).map((x) => ({ value: x, label: x }))} />
-        <Select testID="signup.district" label="Commune" value={district} onChange={setDistrict} placeholder="Choisis ta commune"
-          options={DISTRICTS[city].map((d) => ({ value: d, label: d }))} />
+        <Field testID="signup.birth" label="Date de naissance" placeholder="JJ/MM/AAAA" value={birth}
+          onChangeText={(t) => setBirth(maskBirth(t))} keyboardType="number-pad" inputMode="numeric" maxLength={10}
+          hint="Jamais affichée. Il faut avoir 18 ans." error={birthError} />
 
-        <Pressable testID="signup.adult" accessibilityRole="checkbox" accessibilityState={{ checked: adult }} onPress={() => setAdult(!adult)}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-          <Icon name={adult ? 'checkbox' : 'square-outline'} color={adult ? c.brandBlue : c.textDim} />
-          <Text variant="body">J'ai 18 ans ou plus</Text>
-        </Pressable>
+        <LocationFields testID="signup" value={place} onChange={setPlace} />
         {error ? <Text variant="footnote" tone="danger">{error}</Text> : null}
         <Button title="Me déconnecter" kind="ghost" small onPress={signOut} />
       </View>

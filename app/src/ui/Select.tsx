@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   field: { minHeight: 48, borderRadius: radius.lg, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   sheet: {
-    position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 520, alignSelf: 'center', width: '100%',
+    position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 520, marginHorizontal: 'auto', width: '100%',
     borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.sm,
   },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, minHeight: 48 },

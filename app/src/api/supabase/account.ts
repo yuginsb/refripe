@@ -81,6 +81,18 @@ export function supabaseAccount(): AccountRepo {
       throwIf(error);
       return mapProfile(data as Record<string, unknown>);
     },
+    async details() {
+      const me = await uid();
+      const { data, error } = await supabase().from('profile_details').select('last_name,birth_date').eq('user_id', me).maybeSingle();
+      throwIf(error);
+      return { lastName: (data?.last_name as string) ?? '', birthDate: (data?.birth_date as string) ?? null };
+    },
+    async saveDetails(d) {
+      const me = await uid();
+      const { error } = await supabase().from('profile_details')
+        .upsert({ user_id: me, last_name: d.lastName.trim(), birth_date: d.birthDate, updated_at: new Date().toISOString() });
+      throwIf(error);
+    },
     async setPaymentPhone(phone) { await rpc('set_payment_phone', { p_phone: phone }); },
     async hasPaymentPhone() { return !!(await rpc<boolean>('has_payment_phone')); },
     async blockedUserIds() {

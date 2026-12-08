@@ -1,6 +1,6 @@
 // French labels and option lists shared by every screen. Keep copy short and human.
 import type {
-  CountryCode, DefectLevel, DeliveryMethod, DisputeReason, Gender, ItemCondition, ItemType, ListingSort,
+  DefectLevel, DeliveryMethod, DisputeReason, Gender, ItemCondition, ItemType, ListingSort,
   OrderStatus, PaymentMethod, ReportReason, SizeType,
 } from '@/api/types';
 
@@ -12,32 +12,46 @@ export const GENDERS: { value: Gender | null; label: string }[] = [
   { value: 'bebe', label: 'Bébés' },
 ];
 
-export const ITEM_TYPES: { value: ItemType; label: string }[] = [
-  { value: 'robe', label: 'Robe' },
-  { value: 'pagne', label: 'Pagne' },
-  { value: 'ensemble', label: 'Ensemble' },
-  { value: 'haut', label: 'Haut' },
-  { value: 'chemise', label: 'Chemise' },
-  { value: 'pantalon', label: 'Pantalon' },
-  { value: 'jean', label: 'Jean' },
-  { value: 'jupe', label: 'Jupe' },
-  { value: 'chaussures', label: 'Chaussures' },
-  { value: 'sac', label: 'Sac' },
-  { value: 'accessoire', label: 'Accessoire' },
-  { value: 'autre', label: 'Autre' },
+/**
+ * What people wear and sell most (v4.5), with what each type covers.
+ * « haut » stays for listings published before v4.5 but is no longer offered.
+ */
+export const ITEM_TYPES: { value: ItemType; label: string; detail: string }[] = [
+  { value: 'robe', label: 'Robe', detail: 'Robe courte, longue, de soirée, en wax' },
+  { value: 'traditionnel', label: 'Tenue traditionnelle', detail: 'Boubou, kaftan, bazin, dashiki, complet pagne' },
+  { value: 'ensemble', label: 'Ensemble', detail: 'Deux-pièces, tailleur, costume, survêtement' },
+  { value: 'tshirt', label: 'T-shirt et polo', detail: 'T-shirt, polo, débardeur, maillot de foot' },
+  { value: 'chemise', label: 'Chemise et chemisier', detail: 'Chemise, chemisier, blouse' },
+  { value: 'pull', label: 'Pull et sweat', detail: 'Pull, sweat, hoodie, gilet' },
+  { value: 'veste', label: 'Veste et manteau', detail: 'Veste, blouson, blazer, manteau' },
+  { value: 'pantalon', label: 'Pantalon', detail: 'Pantalon de ville, chino, cargo, jogging' },
+  { value: 'jean', label: 'Jean', detail: 'Jean droit, slim, large' },
+  { value: 'jupe', label: 'Jupe', detail: 'Jupe courte, longue, en wax' },
+  { value: 'short', label: 'Short et culotte', detail: 'Short, bermuda, culotte' },
+  { value: 'chaussures', label: 'Chaussures', detail: 'Baskets, escarpins, mocassins, bottines' },
+  { value: 'sandales', label: 'Sandales et claquettes', detail: 'Sandales, claquettes, tongs, mules' },
+  { value: 'pagne', label: 'Pagne et tissu', detail: 'Wax, kente, bogolan, au mètre ou en yards' },
+  { value: 'sac', label: 'Sac', detail: 'Sac à main, sac à dos, pochette' },
+  { value: 'accessoire', label: 'Accessoire', detail: 'Bijoux, ceinture, foulard, casquette, lunettes' },
+  { value: 'autre', label: 'Autre', detail: 'Tout le reste' },
 ];
-export const itemTypeLabel = (t: ItemType) => ITEM_TYPES.find((x) => x.value === t)?.label ?? 'Autre';
+const LEGACY_TYPES: { value: ItemType; label: string }[] = [{ value: 'haut', label: 'Haut' }];
+export const itemTypeLabel = (t: ItemType) => [...ITEM_TYPES, ...LEGACY_TYPES].find((x) => x.value === t)?.label ?? 'Autre';
 
 /**
  * Which size scale applies to an item type (v4 audit fix: filters and the sell flow only show
  * the sizes that make sense). `null` = no size (bags, accessories, fabric).
  */
 export function sizeTypeFor(t: ItemType, gender: Gender | null = null): SizeType | null {
-  if (gender === 'enfant' || gender === 'bebe') return t === 'sac' || t === 'accessoire' || t === 'autre' ? null : 'enfant';
+  if (gender === 'enfant' || gender === 'bebe') return t === 'sac' || t === 'accessoire' || t === 'autre' || t === 'pagne' ? null : 'enfant';
   switch (t) {
-    case 'chaussures': return 'chaussures';
-    case 'pantalon': case 'jean': return 'pantalon';
+    // Pointure
+    case 'chaussures': case 'sandales': return 'chaussures';
+    // Taille en chiffres (34, 36, 38…)
+    case 'pantalon': case 'jean': case 'jupe': case 'short': return 'pantalon';
+    // No size
     case 'sac': case 'accessoire': case 'pagne': case 'autre': return null;
+    // Taille en lettres (XS, S, M…): robe, t-shirt, chemise, pull, veste, ensemble, tenue traditionnelle
     default: return 'haut';
   }
 }
@@ -49,8 +63,16 @@ export const SIZES: Record<SizeType, string[]> = {
   enfant: ['0-3 mois', '3-6 mois', '6-12 mois', '1 an', '2 ans', '3 ans', '4 ans', '6 ans', '8 ans', '10 ans', '12 ans'],
   unique: [],
 };
+/**
+ * Size scales are generic: the same « M » fits a dress and a t-shirt, the same « 40 » trousers and
+ * shorts. (Internal keys « haut » / « pantalon » are historical names of the two clothing scales.)
+ */
 export const SIZE_SECTION_LABEL: Record<SizeType, string> = {
   haut: 'Taille', pantalon: 'Taille', chaussures: 'Pointure', enfant: 'Âge', unique: 'Taille',
+};
+/** Names of the scales where several can show at once (filters, « Mes tailles »). */
+export const SIZE_SCALE_NAME: Record<SizeType, string> = {
+  haut: 'Taille en lettres', pantalon: 'Taille en chiffres', chaussures: 'Pointure', enfant: 'Âge', unique: 'Taille unique',
 };
 /** "Taille M", "Pointure 42", "4 ans", "Taille unique". */
 export function sizeLabel(type: SizeType, value: string): string {
@@ -102,21 +124,7 @@ export const BUDGETS: { value: number; label: string }[] = [
   { value: 10000, label: '− 10 000' },
 ];
 
-export const CITIES = ['Abidjan', 'Dakar'] as const;
-export type City = (typeof CITIES)[number];
-
-/** Countries and the cities open at launch (same list as private.city_country on the server). */
-export const COUNTRIES: { code: CountryCode; label: string; cities: City[] }[] = [
-  { code: 'CI', label: "Côte d'Ivoire", cities: ['Abidjan'] },
-  { code: 'SN', label: 'Sénégal', cities: ['Dakar'] },
-];
-export const countryLabel = (c: CountryCode) => COUNTRIES.find((x) => x.code === c)?.label ?? '';
-export const citiesOf = (c: CountryCode): City[] => COUNTRIES.find((x) => x.code === c)?.cities ?? [];
-export const countryOfCity = (city: string): CountryCode => (city === 'Dakar' ? 'SN' : 'CI');
-export const DISTRICTS: Record<(typeof CITIES)[number], string[]> = {
-  Abidjan: ['Cocody', 'Plateau', 'Marcory', 'Yopougon', 'Treichville', 'Koumassi', 'Adjamé', 'Abobo', 'Port-Bouët', 'Riviera', 'Bingerville'],
-  Dakar: ['Plateau', 'Almadies', 'Médina', 'Mermoz', 'Ouakam', 'Parcelles', 'Yoff', 'Sacré-Cœur'],
-};
+export { AFRICA, citiesOf, countryLabel, countryOfCity, districtsOf, OTHER_CITY } from './geo';
 
 export const DISPUTE_REASONS: { value: DisputeReason; label: string }[] = [
   { value: 'not_received', label: 'Pas reçu' },

@@ -30,7 +30,8 @@ export interface SearchContext {
 
 /** Does a listing match every filter (except the skipped dimension)? */
 export function matches(l: Listing, f: ListingFilters, ctx: SearchContext, skip: FacetDimension | null = null): boolean {
-  if (l.status !== 'active') return false;
+  // Paid items stay visible with « Vendu » until the buyer confirms reception (then « sold »).
+  if (l.status !== 'active' && l.status !== 'reserved') return false;
   if (ctx.blocked.has(l.sellerId)) return false;
   if (f.gender && l.gender !== f.gender) return false;
   if (f.priceMax != null && l.price > f.priceMax) return false;

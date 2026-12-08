@@ -93,7 +93,7 @@ describe('demo catalog repo', () => {
     expect((await repo.facets(EMPTY_FILTERS)).total).toBe(after.length);
   });
 
-  it('feed paginates, keeps offer reservations, hides orders in progress and sold items', async () => {
+  it('feed paginates, keeps offer reservations, shows paid items as sold, hides received ones', async () => {
     const { repo, db } = setup();
     db.listings.find((l) => l.id === ids.listing(2))!.status = 'sold';
     db.listings.find((l) => l.id === ids.listing(5))!.status = 'reserved'; // paid, order running
@@ -101,7 +101,7 @@ describe('demo catalog repo', () => {
     r.reservedFor = ids.karim; r.reservedUntil = new Date(NOW.getTime() + 3600_000).toISOString();
     const all = await repo.feed(EMPTY_FILTERS);
     expect(all.map((l) => l.id)).not.toContain(ids.listing(2));
-    expect(all.map((l) => l.id)).not.toContain(ids.listing(5));
+    expect(all.find((l) => l.id === ids.listing(5))?.status).toBe('reserved');
     expect(all.find((l) => l.id === ids.listing(3))?.reservedFor).toBe(ids.karim);
     const p1 = await repo.feed(EMPTY_FILTERS, { limit: 2, offset: 0 });
     const p2 = await repo.feed(EMPTY_FILTERS, { limit: 2, offset: 2 });
@@ -162,7 +162,7 @@ describe('filter helpers', () => {
   it('size sections follow the selected types', () => {
     expect(sizeSections([], null)).toEqual([]);
     expect(sizeSections(['haut'], null).map((s) => s.values[0])).toEqual(['XS']);
-    expect(sizeSections(['haut', 'jean'], null).map((s) => s.title)).toEqual(['Taille des hauts et robes', 'Taille des pantalons et jeans']);
+    expect(sizeSections(['haut', 'jean'], null).map((s) => s.title)).toEqual(['Taille en lettres', 'Taille en chiffres']);
     expect(sizeSections(['chaussures'], null).map((s) => s.title)).toEqual(['Pointure']);
     expect(sizeSections(['robe', 'chaussures'], null).map((s) => s.title)).toEqual(['Taille', 'Pointure']);
     expect(sizeSections(['sac', 'pagne'], null)).toEqual([]);
@@ -177,7 +177,7 @@ describe('filter helpers', () => {
   it('labels and counts active filters', () => {
     const x = f({ itemTypes: ['pagne'], sizes: ['S', '39'], priceMax: 5000 });
     expect(activeFilterCount(x)).toBe(4);
-    expect(activeFilters(x).map((a) => a.label)).toEqual(['Pagne', 'Taille S', 'Pointure 39', '− 5 000']);
+    expect(activeFilters(x).map((a) => a.label)).toEqual(['Pagne et tissu', 'Taille S', 'Pointure 39', '− 5 000']);
     expect(sizeChipLabel('40', ['chaussures'])).toBe('Pointure 40');
   });
 });

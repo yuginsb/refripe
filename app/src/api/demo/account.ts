@@ -4,6 +4,8 @@ import { USERNAME_RE, usernameCandidates } from '@/lib/usernames';
 
 import { delay, requireMe, type DemoDB } from './store';
 
+const demoDetails: Record<string, { lastName: string; birthDate: string | null }> = {};
+
 export function demoAccount(db: DemoDB): AccountRepo {
   return {
     async currentUserId() { return db.me; },
@@ -53,6 +55,8 @@ export function demoAccount(db: DemoDB): AccountRepo {
       db.profiles[me] = { ...db.profiles[me], avatarUrl: null };
       return db.profiles[me];
     },
+    async details() { return demoDetails[requireMe(db)] ?? { lastName: '', birthDate: null }; },
+    async saveDetails(d) { demoDetails[requireMe(db)] = { ...d }; },
     async setPaymentPhone(phone) { db.paymentPhones[requireMe(db)] = phone; },
     async hasPaymentPhone() { return !!db.paymentPhones[requireMe(db)]; },
     async blockedUserIds() {

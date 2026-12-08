@@ -300,11 +300,11 @@ begin
   perform pg_temp.act(pg_temp.id('sali'));
   delete from public.blocks where blocker_id = pg_temp.id('sali');
 
-  -- Annonce réservée (commande en cours) ou vendue : plus dans les recherches (v4.4)
+  -- Annonce en cours de vente (commande payée) : visible (« Vendu » dans l'app) ; vendue : non (v4.5)
   perform pg_temp.su();
   update public.listings set status = 'reserved' where id = 'd0000000-0000-4000-8000-000000000009';
   perform pg_temp.act(pg_temp.id('bea'));
-  assert not exists (select 1 from public.search_listings() where id = 'd0000000-0000-4000-8000-000000000009'), 'reserved invisible';
+  assert exists (select 1 from public.search_listings() where id = 'd0000000-0000-4000-8000-000000000009'), 'reserved visible';
   perform pg_temp.su();
   update public.listings set status = 'sold' where id = 'd0000000-0000-4000-8000-000000000009';
   perform pg_temp.act(pg_temp.id('bea'));

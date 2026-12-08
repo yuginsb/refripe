@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
-import type { CountryCode, LocalPhoto, Sex } from '@/api/types';
+import type { LocalPhoto, Sex } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { citiesOf, COUNTRIES, countryOfCity, DISTRICTS, type City, CITIES } from '@/lib/catalog';
+import { formatBirth, maskBirth, parseBirth, ageOf } from '@/lib/birthdate';
+import { countryOfCity } from '@/lib/geo';
 import { confirm } from '@/lib/confirm';
 import { USERNAME_RE } from '@/lib/usernames';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -16,8 +17,7 @@ import { Avatar, Button, Chip, Field, Icon, Screen, Select, Text, useToast } fro
 import { compress } from '../selling/photos';
 
 import { AvatarCropper } from './AvatarCropper';
-
-const asCity = (v: string | undefined): City => (CITIES.includes(v as City) ? (v as City) : 'Abidjan');
+import { LocationFields, placeOk, type Place } from './LocationFields';
 
 /** Réglages › Modifier le profil: photo, first name, handle, country → city → commune. */
 export function EditProfileScreen() {
@@ -27,9 +27,18 @@ export function EditProfileScreen() {
   const { profile, refreshProfile } = useSession();
   const [firstName, setFirstName] = useState(profile?.firstName ?? '');
   const [username, setUsername] = useState(profile?.username ?? '');
-  const [city, setCity] = useState<City>(asCity(profile?.city));
-  const [country, setCountry] = useState<CountryCode>(profile?.country ?? countryOfCity(profile?.city ?? ''));
-  const [district, setDistrict] = useState<string | null>(profile?.district || null);
+  const initialPlace: Place = { country: profile?.country || countryOfCity(profile?.city) || 'CI', city: profile?.city ?? '', district: profile?.district ?? '' };
+  const [place, setPlace] = useState<Place>(initialPlace);
+  // Private details (last name, birth date): loaded apart, saved apart.
+  const [lastName, setLastName] = useState('');
+  const [birth, setBirth] = useState('');
+  const [details0, setDetails0] = useState<{ lastName: string; birth: string } | null>(null);
+  useEffect(() => {
+    repo.details().then((d) => {
+      const b = formatBirth(d.birthDate);
+      setLastName(d.lastName); setBirth(b); setDetails0({ lastName: d.lastName, birth: b });
+    }).catch(() => setDetails0({ lastName: '', birth: '' }));
+  }, []);
   const [sex, setSex] = useState<Sex | null>(profile?.sex ?? null);
   const [taken, setTaken] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,22 +55,18 @@ export function EditProfileScreen() {
     return () => clearTimeout(t);
   }, [username, usernameOk, profile?.username]);
 
-  const districtOk = !!district && DISTRICTS[city].includes(district);
+  const birthIso = parseBirth(birth);
+  const birthError = birth && !birthIso ? 'Date invalide (JJ/MM/AAAA)' : birthIso && ageOf(birthIso) < 18 ? 'Il faut avoir 18 ans' : null;
+  const detailsChanged = !!details0 && (lastName.trim() !== details0.lastName || birth !== details0.birth);
   const changed = !!profile && (firstName.trim() !== profile.firstName || username !== profile.username
-    || city !== profile.city || district !== profile.district || country !== profile.country || sex !== profile.sex);
-  const ok = firstName.trim().length > 0 && usernameOk && !taken && districtOk && changed;
-
-  const onCountry = (v: CountryCode) => {
-    setCountry(v);
-    const first = citiesOf(v)[0];
-    if (first) setCity(first);
-    setDistrict(null);
-  };
+    || place.city !== profile.city || place.district !== profile.district || place.country !== profile.country || sex !== profile.sex);
+  const ok = firstName.trim().length > 0 && usernameOk && !taken && placeOk(place) && !birthError && (changed || detailsChanged);
 
   const save = async () => {
     setBusy(true); setError(null);
     try {
-      await repo.updateProfile({ firstName: firstName.trim(), username, country, city, district: district ?? '', sex });
+      if (changed) await repo.updateProfile({ firstName: firstName.trim(), username, country: place.country, city: place.city.trim(), district: place.district.trim(), sex });
+      if (detailsChanged) await repo.saveDetails({ lastName: lastName.trim(), birthDate: birthIso });
       await refreshProfile();
       toast('Profil enregistré');
       if (router.canGoBack()) router.back();
@@ -117,22 +122,22 @@ export function EditProfileScreen() {
         </View>
 
         <Field testID="editProfile.firstName" label="Prénom" value={firstName} onChangeText={setFirstName} autoComplete="given-name" maxLength={40} />
+        <Field testID="editProfile.lastName" label="Nom" value={lastName} onChangeText={setLastName} autoComplete="family-name" maxLength={60}
+          hint="Jamais affiché publiquement" />
+        <Field testID="editProfile.birth" label="Date de naissance" placeholder="JJ/MM/AAAA" value={birth}
+          onChangeText={(t) => setBirth(maskBirth(t))} keyboardType="number-pad" inputMode="numeric" maxLength={10}
+          hint="Jamais affichée" error={birthError} />
         <Field testID="editProfile.username" label="Pseudo" value={username} onChangeText={(t) => setUsername(t.replace(/\s/g, ''))}
           autoCapitalize="none" autoCorrect={false} maxLength={30} hint="Visible par tous"
           error={username && !usernameOk ? '3 caractères min. : lettres, chiffres, _ ou .' : taken ? 'Déjà pris, choisis-en un autre' : null} />
         <View style={{ gap: 8 }}>
-          <Text variant="subheadline" tone="dim">Je suis</Text>
+          <Text variant="subheadline" tone="dim">Genre</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Chip testID="editProfile.sex.f" label="Femme" selected={sex === 'f'} onPress={() => setSex('f')} />
             <Chip testID="editProfile.sex.m" label="Homme" selected={sex === 'm'} onPress={() => setSex('m')} />
           </View>
         </View>
-        <Select testID="editProfile.country" label="Pays" value={country} onChange={onCountry}
-          options={COUNTRIES.map((x) => ({ value: x.code, label: x.label }))} />
-        <Select testID="editProfile.city" label="Ville" value={city} onChange={(v) => { setCity(v); setDistrict(null); }}
-          options={citiesOf(country).map((x) => ({ value: x, label: x }))} />
-        <Select testID="editProfile.district" label="Commune" value={district} onChange={setDistrict} placeholder="Choisis ta commune"
-          options={DISTRICTS[city].map((d) => ({ value: d, label: d }))} />
+        <LocationFields testID="editProfile" value={place} onChange={setPlace} />
         {error ? <Text variant="footnote" tone="danger">{error}</Text> : null}
       </View>
     </Screen>

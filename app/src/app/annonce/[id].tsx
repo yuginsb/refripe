@@ -275,7 +275,7 @@ function BottomBar({ listing: l, mine, reserved, onAuth }: {
 }) {
   const router = useRouter();
   if (mine) return <Button testID="product.stats" title="Voir mes statistiques" kind="blue" icon="stats-chart-outline" onPress={() => router.push('/stats')} />;
-  if (l.status === 'sold') return <Button testID="product.buy" title="Vendu" disabled />;
+  if (l.status === 'sold' || l.status === 'reserved') return <Button testID="product.buy" title="Vendu" disabled />;
   if (reserved) {
     return <Button testID="product.buy" title={l.reservedUntil ? `Réservé jusqu'à ${hourMinute(l.reservedUntil)}` : 'Réservé'} disabled />;
   }

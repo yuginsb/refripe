@@ -55,7 +55,7 @@ export function mapProfile(r: Row): Profile {
     id: r.id as string,
     username: (r.username as string) ?? '',
     firstName: (r.first_name as string) ?? '',
-    country: r.country === 'SN' ? 'SN' : 'CI',
+    country: typeof r.country === 'string' && r.country ? r.country : 'CI',
     sex: r.sex === 'f' || r.sex === 'm' ? r.sex : null,
     city: (r.city as string) ?? '',
     district: (r.district as string) ?? '',

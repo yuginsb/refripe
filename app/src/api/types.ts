@@ -11,7 +11,8 @@ export type ItemCondition = 'new_with_tags' | 'excellent' | 'very_good' | 'good'
 export type SizeType = 'haut' | 'pantalon' | 'chaussures' | 'enfant' | 'unique';
 export type ItemType =
   | 'robe' | 'pagne' | 'ensemble' | 'haut' | 'chemise' | 'pantalon'
-  | 'jean' | 'jupe' | 'chaussures' | 'sac' | 'accessoire' | 'autre';
+  | 'jean' | 'jupe' | 'chaussures' | 'sac' | 'accessoire' | 'autre'
+  | 'tshirt' | 'pull' | 'veste' | 'traditionnel' | 'short' | 'sandales';
 export type DeliveryMethod = 'relais' | 'main_propre' | 'yango';
 export type PaymentMethod = 'wave' | 'orange_money';
 export type ListingStatus = 'active' | 'reserved' | 'sold' | 'removed';
@@ -53,8 +54,11 @@ export interface Listing {
   reservedFor: UUID | null;
 }
 
-export type CountryCode = 'CI' | 'SN';
+/** ISO 3166-1 alpha-2 code of an African country (see lib/geo). */
+export type CountryCode = string;
 export type Sex = 'f' | 'm';
+/** Private: seen and edited by the person only. */
+export interface ProfileDetails { lastName: string; birthDate: string | null }
 
 export interface Profile {
   id: UUID;
@@ -262,7 +266,7 @@ export interface SignupInput {
   firstName: string;
   username: string;
   country: CountryCode;
-  city: 'Abidjan' | 'Dakar';
+  city: string;
   district: string;
   isAdultConfirmed: boolean;
   sex?: Sex | null;

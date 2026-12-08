@@ -63,7 +63,7 @@ export function ListingCard({
       <View>
         <Photo photo={listing.photos[0]} id={listing.id} alt={listing.title} style={[styles.photo, { borderRadius: radius.lg }]} />
         <View style={styles.badges} pointerEvents="none">
-          {own ? <Badge label="Ton article" tone="dim" onPhoto /> : reserved ? <Badge label="Réservé" tone="dim" onPhoto /> : listing.oldPrice ? <Badge label="Prix en baisse" tone="money" onPhoto /> : null}
+          {listing.status !== 'active' ? <Badge label="Vendu" tone="danger" onPhoto /> : own ? <Badge label="Ton article" tone="dim" onPhoto /> : reserved ? <Badge label="Réservé" tone="dim" onPhoto /> : listing.oldPrice ? <Badge label="Prix en baisse" tone="money" onPhoto /> : null}
         </View>
         {own ? null : (
           <View style={styles.heartPos}>
@@ -83,8 +83,9 @@ export function ListingCard({
   );
 }
 
-/** « -17 % », « Nouveau » (less than a week old) or « Réservé » for the web card's corner. */
+/** « Vendu », « -17 % », « Nouveau » (less than a week old) or « Réservé » for the web card's corner. */
 function cornerBadge(l: Listing, reserved: boolean, own = false): { label: string; tone: 'deal' | 'new' | 'dim' } | null {
+  if (l.status !== 'active') return { label: 'Vendu', tone: 'deal' };
   if (own) return { label: 'Ton article', tone: 'new' };
   if (reserved) return { label: 'Réservé', tone: 'dim' };
   if (l.oldPrice && l.oldPrice > l.price) return { label: `-${Math.round((1 - l.price / l.oldPrice) * 100)} %`, tone: 'deal' };
