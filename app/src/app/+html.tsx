@@ -15,6 +15,8 @@ export default function Root({ children }: PropsWithChildren) {
             which broke the layout. Pinch-to-zoom still works on iOS. */}
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <ScrollViewStyleReset />
+        {/* Thin, even rendering (Mac/dark mode draws light-on-dark text heavier without it). */}
+        <style dangerouslySetInnerHTML={{ __html: 'html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}' }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>

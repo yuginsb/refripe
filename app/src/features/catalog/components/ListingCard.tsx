@@ -129,9 +129,9 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
         )}
       </View>
       <View style={styles.foot}>
-        <Text variant="callout" numberOfLines={1} style={{ color: c.text, fontFamily: fonts.medium }}>{listing.title}</Text>
+        <Text variant="callout" numberOfLines={1} style={{ color: c.text }}>{listing.title}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-          <Text style={{ fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
+          <Text style={{ fontFamily: fonts.medium, fontSize: 15, lineHeight: 21, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
           {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, paddingRight: 44 }}>

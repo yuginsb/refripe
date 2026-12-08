@@ -181,7 +181,7 @@ export default function Annonce() {
               {detailsOf(l).map(([k, v]) => (
                 <View key={k} style={styles.detailRow}>
                   <Text variant="callout" tone="dim" style={{ width: 110 }}>{k}</Text>
-                  <Text variant="callout" style={{ flex: 1, fontFamily: fonts.medium }}>{v}</Text>
+                  <Text variant="callout" style={{ flex: 1 }}>{v}</Text>
                 </View>
               ))}
             </View>
@@ -361,8 +361,8 @@ const styles = StyleSheet.create({
   body: { padding: space.gutter, gap: space.lg },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  title: { flex: 1, fontFamily: fonts.medium, fontSize: 19, lineHeight: 26 },
-  price: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 22, fontVariant: ['tabular-nums'] },
+  title: { flex: 1, fontFamily: fonts.regular, fontSize: 20, lineHeight: 27 },
+  price: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 22, fontVariant: ['tabular-nums'] },
   details: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10, gap: 8 },
   detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   more: { width: 44, height: 36, alignItems: 'center', justifyContent: 'center', marginRight: -10 },

@@ -125,7 +125,7 @@ export const type = {
   footnote: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16 },
   caption: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14 },
   button: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20 },
-  price: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, fontVariant: ['tabular-nums'] as const },
+  price: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20, fontVariant: ['tabular-nums'] as const },
   priceLarge: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, fontVariant: ['tabular-nums'] as const },
 } as const;
 export type TypeVariant = keyof typeof type;
