@@ -13,7 +13,7 @@ import { THEME_NAMES, THEMES } from '@/theme/themes';
 import { fonts, space } from '@/theme/tokens';
 import { Button, Chip, Group, Icon, Row, Screen, Text, useToast } from '@/ui';
 
-import { HELP_URL, PRIVACY_URL, TERMS_URL } from './constants';
+import { HELP_URL } from './constants';
 
 // Generic scales: an « M » is the same for a dress or a t-shirt, a « 40 » for trousers or shorts.
 const MY_SIZES: { type: SizeType; label: string }[] = [
@@ -110,8 +110,8 @@ export function SettingsScreen() {
         <Group>
           <Row icon="ban-outline" title="Membres bloqués" onPress={() => router.push('/bloques')} testID="settings.blocked" />
           <Row icon="logo-whatsapp" title="Aide" onPress={() => open(HELP_URL)} />
-          <Row icon="document-text-outline" title="Conditions d'utilisation" onPress={() => open(TERMS_URL)} />
-          <Row icon="shield-checkmark-outline" title="Confidentialité" onPress={() => open(PRIVACY_URL)} last />
+          <Row icon="document-text-outline" title="Conditions d'utilisation" onPress={() => router.push('/cgu')} />
+          <Row icon="shield-checkmark-outline" title="Confidentialité" onPress={() => router.push('/confidentialite')} last />
         </Group>
 
         <Group>

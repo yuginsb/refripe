@@ -140,11 +140,6 @@ export default function Accueil() {
             wide ? null : <Button testID="home.signin" title="Se connecter" kind="secondary" small onPress={() => askSignIn('login')} />
           ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          {/* Mes achats (« panier ») just before the bell, on phones. */}
-          <Pressable testID="home.purchases" onPress={() => router.push('/achats')} accessibilityRole="button"
-            accessibilityLabel="Mes achats" style={styles.bell}>
-            <Icon name="bag-handle-outline" size={24} />
-          </Pressable>
           <Pressable
             testID="home.notifications"
             onPress={() => router.push('/notifications')}
