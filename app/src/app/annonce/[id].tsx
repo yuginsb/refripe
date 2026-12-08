@@ -167,7 +167,7 @@ export default function Annonce() {
               </View>
               <Text variant="title3">{l.title}</Text>
               <Text variant="callout" tone="dim">
-                {[l.sizeLabel, conditionLabel(l.condition), l.brand].filter(Boolean).join(', ')}
+                {[l.itemType === 'livre' && l.brand ? `de ${l.brand}` : l.sizeLabel, conditionLabel(l.condition), l.itemType === 'livre' ? '' : l.brand].filter(Boolean).join(', ')}
               </Text>
               {l.defectLevel !== 'none' ? (
                 <View testID="product.defect" style={styles.defect}>

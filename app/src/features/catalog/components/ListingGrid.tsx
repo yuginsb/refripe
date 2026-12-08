@@ -38,7 +38,8 @@ export function ListingGrid({
       ListHeaderComponent={header ?? undefined}
       ListEmptyComponent={empty ?? undefined}
       ListFooterComponent={loadingMore ? <Loading /> : <View style={{ height: space.xxl }} />}
-      columnWrapperStyle={styles.row}
+      // Large screens: an incomplete last row sits in the middle, not against the left edge.
+      columnWrapperStyle={[styles.row, wide && { justifyContent: 'center' }]}
       contentContainerStyle={[styles.content, wide && { maxWidth: '100%', paddingHorizontal: gutter - 10 }]}
       keyboardShouldPersistTaps="handled"
       onEndReached={onEndReached}

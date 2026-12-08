@@ -101,10 +101,8 @@ export default function Accueil() {
       {WEB && browsing ? <View style={{ paddingHorizontal: wide ? 10 : 6 }}><WebHero onAction={onHero} /></View> : null}
       {wide && browsing ? (
         <View style={{ paddingHorizontal: 10 }}>
-          <Rail testID="home.coups" title="Nos coups de cœur" icon="heart" sort="popular" action="Voir tous"
-            onAction={() => { filterStore.patch({ sort: 'popular' }); toGrid(); }} />
-          <Rail testID="home.new" title="Nouveautés" sort="recent" action="Voir toutes les nouveautés"
-            onAction={() => { filterStore.patch({ sort: 'recent' }); toGrid(); }} />
+          <Rail testID="home.coups" title="Nos coups de cœur" icon="heart" sort="popular" />
+          <Rail testID="home.new" title="Nouveautés" sort="recent" />
         </View>
       ) : null}
       <View style={[styles.sectionHead, wide && { paddingTop: 32, paddingHorizontal: 10 }]}>

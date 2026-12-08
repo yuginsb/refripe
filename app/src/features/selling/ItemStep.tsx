@@ -16,6 +16,7 @@ export function ItemStep({
   draft: ListingDraft; hasDefectPhoto: boolean; autoColor?: boolean;
   onChange: (patch: Partial<ListingDraft>) => void; onTitle: (t: string) => void; onAddDefectPhoto: () => void;
 }) {
+  const book = draft.itemType === 'livre';
   const { c } = useTheme();
   const sizeType = draftSizeType(draft.itemType, draft.gender);
   const defect = draft.defectLevel !== 'none';
@@ -88,6 +89,16 @@ export function ItemStep({
         ) : null}
       </Section>
 
+      {book ? (
+        <>
+          {/* Books: the real title and the author (kept in « brand ») instead of brand and colour. */}
+          <Field testID="sell.title" label="Titre du livre" placeholder="L’Enfant noir" value={draft.title} onChangeText={onTitle} maxLength={TITLE_MAX}
+            error={draft.title.length > 0 && draft.title.trim().length < 3 ? '3 caractères minimum' : null} />
+          <Field testID="sell.author" label="Auteur" placeholder="Camara Laye" value={draft.brand}
+            onChangeText={(t) => onChange({ brand: t })} maxLength={40} />
+        </>
+      ) : (
+      <>
       <Field testID="sell.brand" label="Marque (facultatif)" placeholder="Zara, Nike, Wax local…" value={draft.brand}
         onChangeText={(t) => onChange({ brand: t })} maxLength={40} />
 
@@ -113,8 +124,10 @@ export function ItemStep({
 
       <Field testID="sell.title" label="Titre" value={draft.title} onChangeText={onTitle} maxLength={TITLE_MAX}
         error={draft.title.length > 0 && draft.title.trim().length < 3 ? '3 caractères minimum' : null} />
+      </>
+      )}
 
-      <Field testID="sell.description" label="Description (facultatif)" placeholder="Coupe, matière, mesures…" value={draft.description}
+      <Field testID="sell.description" label="Description (facultatif)" placeholder={book ? 'Édition, langue, état des pages…' : 'Coupe, matière, mesures…'} value={draft.description}
         onChangeText={(t) => onChange({ description: t })} maxLength={DESCRIPTION_MAX} multiline
         style={{ minHeight: 96, textAlignVertical: 'top' }} />
     </View>

@@ -634,7 +634,14 @@ begin
   select delivery_fee, delivery_pay_on_arrival into v_fee, v_arrival from public.orders where id = v_o;
   assert v_fee = 0 and v_arrival, 'selon l''adresse : payé au coursier';
   perform pg_temp.su();
-  perform pg_temp.ok('genre mixte et frais de livraison choisis par la vendeuse');
+  perform pg_temp.act(pg_temp.id('cora'));
+  insert into public.listings (seller_id, title, price, size_type, size_value, gender, condition, photos, item_type, brand, delivery_methods)
+  values (pg_temp.id('cora'), 'L''Enfant noir', 2500, 'unique', '', 'mixte', 'good', array[pg_temp.id('cora') || '/b/0.jpg', pg_temp.id('cora') || '/b/1.jpg'], 'livre', 'Camara Laye', '{main_propre}');
+  perform pg_temp.act(pg_temp.id('nina'));
+  assert exists (select 1 from public.search_listings(p_query => 'roman') where title = 'L''Enfant noir'), 'livre trouvé par « roman »';
+  assert exists (select 1 from public.search_listings(p_query => 'Camara Laye') where title = 'L''Enfant noir'), 'livre trouvé par l''auteur';
+  perform pg_temp.su();
+  perform pg_temp.ok('genre mixte et frais de livraison choisis par la vendeuse, livres');
 end;
 $$;
 

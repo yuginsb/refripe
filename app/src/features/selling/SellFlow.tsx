@@ -26,7 +26,8 @@ const STEP_NAMES = ['Photos', "L'article", 'Prix'] as const;
 
 /** "Robe Zara bleu" — type, brand, colour. */
 export function suggestTitle(d: Pick<ListingDraft, 'itemType' | 'brand' | 'color'>): string {
-  if (!d.itemType) return '';
+  // A book's title is its real title, typed by the seller.
+  if (!d.itemType || d.itemType === 'livre') return '';
   return [itemTypeLabel(d.itemType), d.brand.trim(), d.color.toLowerCase()].filter(Boolean).join(' ').slice(0, 80);
 }
 
@@ -91,6 +92,8 @@ export function SellFlow() {
     draft.sizeType = st;
     if (!st || st === 'unique') draft.sizeValue = st === 'unique' ? '' : null;
     else if (draft.sizeValue && !SIZES[st].includes(draft.sizeValue)) draft.sizeValue = null;
+    // Books: no colour (and none guessed from the cover).
+    if (draft.itemType === 'livre') draft.color = '';
     if (!s.titleTouched && ('itemType' in patch || 'brand' in patch || 'color' in patch)) draft.title = suggestTitle(draft);
     if ('price' in patch && !s.minOfferTouched) draft.minOffer = defaultMinOffer(draft.price);
     return { ...s, draft };
@@ -101,7 +104,7 @@ export function SellFlow() {
   const mainPhoto = state.draft.photos[0];
   const colorEmpty = !state.draft.color;
   useEffect(() => {
-    if (!mainPhoto || (!colorEmpty && !autoColor)) return undefined;
+    if (!mainPhoto || (!colorEmpty && !autoColor) || state.draft.itemType === 'livre') return undefined;
     let alive = true;
     void detectColor(mainPhoto).then((name) => {
       if (!alive || !name) return;

@@ -18,7 +18,8 @@ import { Icon, type IconName, Text, useWebLayout } from '@/ui';
 
 const GAP = 20;
 
-export function SectionHead({ title, icon, action, onAction, testID }: { title: string; icon?: IconName; action: string; onAction: () => void; testID?: string }) {
+/** Rail title (no « Voir tout »: the full list is just below, under « Toutes les annonces »). */
+export function SectionHead({ title, icon }: { title: string; icon?: IconName }) {
   const { c } = useTheme();
   return (
     <View style={styles.head}>
@@ -26,21 +27,11 @@ export function SectionHead({ title, icon, action, onAction, testID }: { title: 
         <Text style={{ fontFamily: fonts.bold, fontSize: 22, lineHeight: 30, color: c.text }}>{title}</Text>
         {icon ? <Icon name={icon} size={20} color={c.brandOrange} /> : null}
       </View>
-      <Pressable testID={testID} accessibilityRole="button" onPress={onAction} style={styles.all}>
-        {({ hovered }: { pressed: boolean; hovered?: boolean }) => (
-          <>
-            <Text variant="callout" style={{ color: hovered ? c.text : c.textDim, fontFamily: fonts.medium }}>{action}</Text>
-            <Icon name="arrow-forward" size={18} color={hovered ? c.text : c.textDim} />
-          </>
-        )}
-      </Pressable>
     </View>
   );
 }
 
-export function Rail({ title, icon, sort, action, onAction, testID }: {
-  title: string; icon?: IconName; sort: ListingSort; action: string; onAction: () => void; testID: string;
-}) {
+export function Rail({ title, icon, sort, testID }: { title: string; icon?: IconName; sort: ListingSort; testID: string }) {
   const { c } = useTheme();
   const router = useRouter();
   const { cols } = useWebLayout();
@@ -62,12 +53,13 @@ export function Rail({ title, icon, sort, action, onAction, testID }: {
 
   return (
     <View style={{ marginTop: 34, gap: 16 }} testID={testID}>
-      <SectionHead title={title} icon={icon} action={action} onAction={onAction} testID={`${testID}.all`} />
+      <SectionHead title={title} icon={icon} />
       <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
         {cardW ? (
           <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
             onScroll={(e) => setX(e.nativeEvent.contentOffset.x)} onContentSizeChange={(cw) => setContentW(cw)}
-            contentContainerStyle={{ gap: GAP }}>
+            // Fewer items than room: centred.
+            contentContainerStyle={{ gap: GAP, flexGrow: 1, justifyContent: items.length < n ? 'center' : 'flex-start' }}>
             {items.map((l) => (
               <View key={l.id} style={{ width: cardW }}>
                 <ListingCard listing={l} me={userId} favorite={fav.has(l.id)}
@@ -95,7 +87,6 @@ function Arrow({ side, top, onPress, c }: { side: 'left' | 'right'; top: number;
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  all: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
   arrow: { position: 'absolute', width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginTop: -22,
     shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
 });
