@@ -1,6 +1,6 @@
 import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 import { Inter_400Regular, Inter_500Medium } from '@expo-google-fonts/inter';
-import { Poppins_600SemiBold, Poppins_700Bold } from '@expo-google-fonts/poppins';
+import { Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold } from '@expo-google-fonts/poppins';
 import { Unbounded_900Black } from '@expo-google-fonts/unbounded';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider, useRouter, type Href } from 'expo-router';
@@ -21,7 +21,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 export default function RootLayout() {
   const [loaded] = useFonts({
     DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, Unbounded_900Black,
-    ...(Platform.OS === 'web' ? { Inter_400Regular, Inter_500Medium, Poppins_600SemiBold, Poppins_700Bold } : {}),
+    ...(Platform.OS === 'web' ? { Inter_400Regular, Inter_500Medium, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold } : {}),
   });
   if (!loaded) return null;
   return (

@@ -640,8 +640,13 @@ begin
   perform pg_temp.act(pg_temp.id('nina'));
   assert exists (select 1 from public.search_listings(p_query => 'roman') where title = 'L''Enfant noir'), 'livre trouvé par « roman »';
   assert exists (select 1 from public.search_listings(p_query => 'Camara Laye') where title = 'L''Enfant noir'), 'livre trouvé par l''auteur';
+  perform pg_temp.act(pg_temp.id('cora'));
+  insert into public.listings (seller_id, title, price, size_type, size_value, gender, condition, photos, item_type, delivery_methods)
+  values (pg_temp.id('cora'), 'Ours en tissu', 1500, 'unique', '', 'enfant', 'good', array[pg_temp.id('cora') || '/t/0.jpg', pg_temp.id('cora') || '/t/1.jpg'], 'jouet', '{main_propre}');
+  perform pg_temp.act(pg_temp.id('nina'));
+  assert exists (select 1 from public.search_listings(p_query => 'peluche') where title = 'Ours en tissu'), 'jouet trouvé par « peluche »';
   perform pg_temp.su();
-  perform pg_temp.ok('genre mixte et frais de livraison choisis par la vendeuse, livres');
+  perform pg_temp.ok('genre mixte et frais de livraison choisis par la vendeuse, livres, jouets');
 end;
 $$;
 

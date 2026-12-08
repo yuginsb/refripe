@@ -18,10 +18,10 @@ import { Badge, HeartButton, reservedForOther } from '@/features/catalog/compone
 import { ListingMenu } from '@/features/catalog/components/ListingMenu';
 import { ratingText } from '@/features/catalog/components/Stars';
 import { useFavorites } from '@/features/catalog/favorites';
-import { conditionLabel, defectLabel, deliveryLabel, DELIVERY } from '@/lib/catalog';
+import { conditionLabel, defectLabel, deliveryLabel, DELIVERY, itemTypeLabel } from '@/lib/catalog';
 import { WEB_URL } from '@/lib/config';
 import { confirm, notify } from '@/lib/confirm';
-import { hourMinute } from '@/lib/dates';
+import { hourMinute, relative } from '@/lib/dates';
 import { useLoad } from '@/lib/useLoad';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -153,22 +153,22 @@ export default function Annonce() {
                 <Icon name="chevron-forward" size={18} color={c.accentText} />
               </Pressable>
             ) : null}
-            <View style={{ gap: 4 }}>
-              <View style={styles.priceRow}>
-                <Text variant="priceLarge">{fcfa(l.price)}</Text>
-                {l.oldPrice ? <Text variant="callout" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(l.oldPrice)}</Text> : null}
-                {l.oldPrice ? <Badge label="Prix en baisse" tone="money" /> : null}
-                <View style={{ flex: 1 }} />
+            <View style={{ gap: 6 }}>
+              <View style={styles.titleRow}>
+                <Text testID="product.title" style={[styles.title, { color: c.text }]}>{l.title}</Text>
                 {!mine ? (
                   <Pressable testID="product.more" onPress={() => (signedIn ? setMenu(true) : askSignIn('login', pathname))} accessibilityRole="button" accessibilityLabel="Plus d'options" style={styles.more}>
                     <Icon name="ellipsis-horizontal" size={22} color={c.textDim} />
                   </Pressable>
                 ) : null}
               </View>
-              <Text variant="title3">{l.title}</Text>
-              <Text variant="callout" tone="dim">
-                {[l.itemType === 'livre' && l.brand ? `de ${l.brand}` : l.sizeLabel, conditionLabel(l.condition), l.itemType === 'livre' ? '' : l.brand].filter(Boolean).join(', ')}
-              </Text>
+              <Text variant="callout" tone="dim">{[summaryOf(l), addedText(l.createdAt)].filter(Boolean).join(', ')}</Text>
+              {/* Price: plain, not shouted (Vinted-like). */}
+              <View style={styles.priceRow}>
+                <Text testID="product.price" style={[styles.price, { color: c.text }]}>{fcfa(l.price)}</Text>
+                {l.oldPrice ? <Text variant="callout" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(l.oldPrice)}</Text> : null}
+                {l.oldPrice ? <Badge label="Prix en baisse" tone="money" /> : null}
+              </View>
               {l.defectLevel !== 'none' ? (
                 <View testID="product.defect" style={styles.defect}>
                   <Badge label={defectLabel(l.defectLevel)} tone={l.defectLevel === 'visible' ? 'danger' : 'accent'} />
@@ -177,21 +177,23 @@ export default function Annonce() {
               ) : null}
             </View>
 
+            <View testID="product.details" style={[styles.details, { borderTopColor: c.line, borderBottomColor: c.line }]}>
+              {detailsOf(l).map(([k, v]) => (
+                <View key={k} style={styles.detailRow}>
+                  <Text variant="callout" tone="dim" style={{ width: 110 }}>{k}</Text>
+                  <Text variant="callout" style={{ flex: 1, fontFamily: fonts.medium }}>{v}</Text>
+                </View>
+              ))}
+            </View>
+
             <View style={styles.protect}>
-              <Icon name="lock-closed" size={18} color={c.money} />
+              <Icon name="lock-closed-outline" size={18} color={c.money} />
               <Text variant="callout" style={{ flex: 1 }}>
-                <Text variant="callout" tone="money" style={{ fontFamily: fonts.semibold }}>Paiement protégé</Text> jusqu&apos;à la réception
+                <Text variant="callout" tone="money" style={{ fontFamily: fonts.medium }}>Paiement protégé</Text> jusqu&apos;à la réception
               </Text>
             </View>
 
-            {wide ? <BottomBar listing={l} mine={mine} reserved={reserved} onAuth={needAccount} /> : null}
-
-            <View style={styles.line}>
-              <Icon name="location-outline" size={18} color={c.textDim} />
-              <Text variant="callout" style={{ flex: 1 }}>
-                {l.district}, {deliveryText(l)}
-              </Text>
-            </View>
+            {wide ? <BottomBar listing={l} mine={mine} reserved={reserved} onAuth={needAccount} stacked /> : null}
 
             {seller ? <SellerCard seller={seller} onPress={() => router.push({ pathname: '/membre/[id]', params: { id: seller.id } })} /> : null}
 
@@ -239,6 +241,39 @@ export default function Annonce() {
   );
 }
 
+/** "Taille M, Neuf avec étiquette, Zara" (books: "de Camara Laye, Bon état"). */
+function summaryOf(l: Listing): string {
+  const book = l.itemType === 'livre';
+  return [book && l.brand ? `de ${l.brand}` : l.sizeLabel, conditionLabel(l.condition), book ? '' : l.brand].filter(Boolean).join(', ');
+}
+
+/** "ajouté il y a 34 min", "ajouté hier", "ajouté le 12 juil." */
+function addedText(iso: string): string {
+  const r = relative(iso);
+  return `ajouté ${/^\d/.test(r) ? 'le ' : ''}${r}`;
+}
+
+const GENDER_WORD: Record<string, string> = { femme: 'Femme', homme: 'Homme', mixte: 'Tout le monde', enfant: 'Enfants', bebe: 'Bébés' };
+
+/** Details table, Vinted-like: only what is known. */
+function detailsOf(l: Listing): [string, string][] {
+  const book = l.itemType === 'livre';
+  const rows: [string, string | null | undefined][] = [
+    [book ? 'Auteur' : 'Marque', l.brand],
+    ['Type', itemTypeLabel(l.itemType)],
+    ['Taille', l.sizeLabel ? l.sizeLabel.replace(/^Taille /, '') : null],
+    ['État', conditionLabel(l.condition)],
+    ['Couleur', book ? null : l.color],
+    ['Pour', l.gender ? GENDER_WORD[l.gender] : null],
+    ['Lieu', [l.district, l.city].filter(Boolean).join(', ')],
+    ['Livraison', cap(deliveryText(l))],
+    ['Ajouté', cap(relative(l.createdAt))],
+  ];
+  return rows.filter((r): r is [string, string] => !!r[1]);
+}
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 /** "main propre ou livraison à domicile" in the listing's order. */
 function deliveryText(l: Listing): string {
   const homeNote = l.homeDelivery === 'offerte' ? ' offerte' : l.homeDelivery === 'adresse' ? ' (selon l’adresse)' : '';
@@ -271,23 +306,43 @@ function SellerCard({ seller, onPress }: { seller: Profile; onPress: () => void 
   );
 }
 
-function BottomBar({ listing: l, mine, reserved, onAuth }: {
-  listing: Listing; mine: boolean; reserved: boolean; onAuth: (fn: () => void) => () => void;
+function BottomBar({ listing: l, mine, reserved, onAuth, stacked = false }: {
+  listing: Listing; mine: boolean; reserved: boolean; onAuth: (fn: () => void) => () => void; stacked?: boolean;
 }) {
   const router = useRouter();
+  const [busy, setBusy] = useState(false);
   if (mine) return <Button testID="product.stats" title="Voir mes statistiques" kind="blue" icon="stats-chart-outline" onPress={() => router.push('/stats')} />;
-  if (l.status === 'sold' || l.status === 'reserved') return <Button testID="product.buy" title="Vendu" disabled />;
-  if (reserved) {
-    return <Button testID="product.buy" title={l.reservedUntil ? `Réservé jusqu'à ${hourMinute(l.reservedUntil)}` : 'Réservé'} disabled />;
+  // Message: the conversation about THIS listing (one thread per article and buyer, like leboncoin).
+  const message = onAuth(() => {
+    setBusy(true);
+    repo.conversationWith(l.sellerId, l.id)
+      .then((conv) => router.push({ pathname: '/conversation/[id]', params: { id: conv.id } }))
+      .catch((e) => notify('Conversation impossible', e instanceof Error ? e.message : undefined))
+      .finally(() => setBusy(false));
+  });
+  const msgButton = <Button testID="product.message" title="Message" icon="chatbubble-outline" kind="secondary" loading={busy} onPress={message} style={stacked ? undefined : { flex: 1 }} />;
+  const sold = l.status === 'sold' || l.status === 'reserved';
+  if (sold || reserved) {
+    const label = sold ? 'Vendu' : l.reservedUntil ? `Réservé jusqu'à ${hourMinute(l.reservedUntil)}` : 'Réservé';
+    return (
+      <View style={{ gap: 10 }}>
+        <Button testID="product.buy" title={label} disabled />
+        {!sold ? msgButton : null}
+      </View>
+    );
   }
+  const buy = <Button testID="product.buy" title="Acheter" style={stacked ? undefined : { flex: 1 }}
+    onPress={onAuth(() => router.push({ pathname: '/paiement/[listingId]', params: { listingId: l.id } }))} />;
+  const offer = l.negotiable ? (
+    <Button testID="product.offer" title="Faire une offre" kind="secondary" style={stacked ? undefined : { flex: 1 }}
+      onPress={onAuth(() => router.push({ pathname: '/offre/[listingId]', params: { listingId: l.id } }))} />
+  ) : null;
+  // Large screens: stacked full width. Phones: Acheter on top, offer and message side by side.
+  if (stacked) return <View style={{ gap: 10 }}>{buy}{offer}{msgButton}</View>;
   return (
-    <View style={{ flexDirection: 'row', gap: 10 }}>
-      {l.negotiable ? (
-        <Button testID="product.offer" title="Faire une offre" kind="secondary" style={{ flex: 1 }}
-          onPress={onAuth(() => router.push({ pathname: '/offre/[listingId]', params: { listingId: l.id } }))} />
-      ) : null}
-      <Button testID="product.buy" title="Acheter" style={{ flex: 1 }}
-        onPress={onAuth(() => router.push({ pathname: '/paiement/[listingId]', params: { listingId: l.id } }))} />
+    <View style={{ gap: 8 }}>
+      {buy}
+      <View style={{ flexDirection: 'row', gap: 8 }}>{offer}{msgButton}</View>
     </View>
   );
 }
@@ -304,8 +359,13 @@ const styles = StyleSheet.create({
   roundTarget: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   round: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   body: { padding: space.gutter, gap: space.lg },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  more: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 2 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  title: { flex: 1, fontFamily: fonts.medium, fontSize: 19, lineHeight: 26 },
+  price: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 22, fontVariant: ['tabular-nums'] },
+  details: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10, gap: 8 },
+  detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  more: { width: 44, height: 36, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
   defect: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
   protect: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10 },

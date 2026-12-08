@@ -59,6 +59,7 @@ export const ITEM_TYPES: { value: ItemType; label: string; detail: string }[] = 
   { value: 'sac', label: 'Sac', detail: 'Sac à main, sac à dos, pochette' },
   { value: 'accessoire', label: 'Accessoire', detail: 'Bijoux, ceinture, foulard, casquette, lunettes' },
   { value: 'livre', label: 'Livre', detail: 'Roman, BD, manga, manuel scolaire, livre pour enfants' },
+  { value: 'jouet', label: 'Jouets et jeux', detail: 'Peluches, poupées, jeux de société, puzzles, jeux vidéo' },
   { value: 'autre', label: 'Autre', detail: 'Tout le reste' },
 ];
 const LEGACY_TYPES: { value: ItemType; label: string }[] = [{ value: 'haut', label: 'Haut' }];
@@ -69,14 +70,14 @@ export const itemTypeLabel = (t: ItemType) => [...ITEM_TYPES, ...LEGACY_TYPES].f
  * the sizes that make sense). `null` = no size (bags, accessories, fabric).
  */
 export function sizeTypeFor(t: ItemType, gender: Gender | null = null): SizeType | null {
-  if (gender === 'enfant' || gender === 'bebe') return t === 'sac' || t === 'accessoire' || t === 'autre' || t === 'pagne' || t === 'livre' ? null : 'enfant';
+  if (gender === 'enfant' || gender === 'bebe') return t === 'sac' || t === 'accessoire' || t === 'autre' || t === 'pagne' || t === 'livre' || t === 'jouet' ? null : 'enfant';
   switch (t) {
     // Pointure
     case 'chaussures': case 'sandales': return 'chaussures';
     // Taille en chiffres (34, 36, 38…)
     case 'pantalon': case 'jean': case 'jupe': case 'short': return 'pantalon';
     // No size
-    case 'sac': case 'accessoire': case 'pagne': case 'autre': case 'livre': return null;
+    case 'sac': case 'accessoire': case 'pagne': case 'autre': case 'livre': case 'jouet': return null;
     // Taille en lettres (XS, S, M…): robe, t-shirt, chemise, pull, veste, ensemble, tenue traditionnelle
     default: return 'haut';
   }

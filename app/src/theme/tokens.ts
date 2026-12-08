@@ -108,7 +108,8 @@ export const fonts = {
   regular: WEB ? 'Inter_400Regular' : 'DMSans_400Regular',
   medium: WEB ? 'Inter_500Medium' : 'DMSans_500Medium',
   semibold: WEB ? 'Inter_500Medium' : 'DMSans_600SemiBold',
-  bold: WEB ? 'Poppins_600SemiBold' : 'DMSans_700Bold',
+  // Web: medium weight for titles and prices (less bold than before).
+  bold: WEB ? 'Poppins_500Medium' : 'DMSans_700Bold',
   brand: WEB ? 'Poppins_700Bold' : 'Unbounded_900Black',
 };
 

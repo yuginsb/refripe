@@ -236,7 +236,14 @@ export function ConversationScreen() {
       ) : null}
 
       <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.max, { padding: space.gutter, gap: 6 }]} keyboardShouldPersistTaps="handled">
-        {items.length === 0 ? <Text variant="callout" tone="dim" center style={{ marginTop: 40 }}>Dis bonjour à {other1 || 'ce membre'}.</Text> : null}
+        {items.length === 0 ? (
+          // First message: about this article (quick replies sit above the field).
+          <View style={{ marginTop: 32, gap: 12, alignItems: 'center' }}>
+            <Text variant="callout" tone="dim" center>
+              {listing ? `Ton message à ${other1 || 'ce membre'} à propos de « ${listing.title} »` : `Dis bonjour à ${other1 || 'ce membre'}.`}
+            </Text>
+          </View>
+        ) : null}
         {items.map((it) => {
           if (it.type === 'day') return <Text key={it.key} variant="caption" tone="dim" center style={{ marginVertical: 8 }}>{it.label}</Text>;
           if (it.type === 'offer') return <View key={it.key} style={{ marginVertical: 4 }}>{renderOffer(it.r, it.index)}</View>;

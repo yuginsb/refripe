@@ -10,7 +10,6 @@ import { useAskSignIn } from '@/auth/guest';
 import type { Listing } from '@/api/types';
 import { FiltersPopup } from '@/features/catalog/components/FiltersPopup';
 import { WebCategoryBar } from '@/features/catalog/components/WebCategoryBar';
-import { Rail } from '@/features/home/Rail';
 import { WebHero, type HeroAction } from '@/features/home/WebHero';
 import { ListingGrid } from '@/features/catalog/components/ListingGrid';
 import { GenderTabs, QuickFilters, SearchBox } from '@/features/catalog/components/FilterBar';
@@ -99,12 +98,7 @@ export default function Accueil() {
   const header = useMemo(() => (
     <View>
       {WEB && browsing ? <View style={{ paddingHorizontal: wide ? 10 : 6 }}><WebHero onAction={onHero} /></View> : null}
-      {wide && browsing ? (
-        <View style={{ paddingHorizontal: 10 }}>
-          <Rail testID="home.coups" title="Nos coups de cœur" icon="heart" sort="popular" />
-          <Rail testID="home.new" title="Nouveautés" sort="recent" />
-        </View>
-      ) : null}
+      {/* No « coups de cœur » / « nouveautés » rails: nobody is favoured, the « Nouveau » badge is enough. */}
       <View style={[styles.sectionHead, wide && { paddingTop: 32, paddingHorizontal: 10 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexShrink: 1 }}>
           <Text variant={wide ? 'title' : 'title3'}>{filters.query ? 'Résultats' : wide ? 'Toutes les annonces' : signedIn ? 'Pour toi' : 'Les dernières pièces'}</Text>

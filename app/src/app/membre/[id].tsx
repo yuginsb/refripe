@@ -6,10 +6,8 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { repo } from '@/api';
 import type { Profile } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { useAskSignIn } from '@/auth/guest';
 import { CardGrid } from '@/features/catalog/components/CardGrid';
 import { Stars, ratingText } from '@/features/catalog/components/Stars';
-import { notify } from '@/lib/confirm';
 import { memberSince, relative } from '@/lib/dates';
 import { useLoad } from '@/lib/useLoad';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -23,9 +21,7 @@ export default function Membre() {
   const router = useRouter();
   const { c } = useTheme();
   const { userId, status } = useSession();
-  const askSignIn = useAskSignIn();
   const [tab, setTab] = useState<Tab>('dressing');
-  const [busy, setBusy] = useState(false);
 
   const { data, error, loading, reload } = useLoad(async () => {
     const [profile, listings, reviews, bought] = await Promise.all([
@@ -42,17 +38,6 @@ export default function Membre() {
   if (error || !data) return <Screen><ErrorState error={error} onRetry={reload} /></Screen>;
   const { profile: p, listings, reviews, reviewers, toReview } = data;
   const me = userId === p.id;
-
-  const write = async () => {
-    if (status !== 'ready') { askSignIn('login', `/membre/${p.id}`); return; }
-    setBusy(true);
-    try {
-      const conv = await repo.conversationWith(p.id, null);
-      router.push({ pathname: '/conversation/[id]', params: { id: conv.id } });
-    } catch (e) {
-      notify('Conversation impossible', e instanceof Error ? e.message : undefined);
-    } finally { setBusy(false); }
-  };
 
   const stats = [
     p.reviewCount ? `★ ${ratingText(p.rating)} (${p.reviewCount} avis)` : null,
@@ -90,7 +75,7 @@ export default function Membre() {
           <Button testID="member.review" title={`Donner ton avis sur ${p.username}`} icon="star-outline"
             onPress={() => router.push({ pathname: '/avis/[orderId]', params: { orderId: toReview.id } })} />
         ) : null}
-        {!me ? <Button testID="member.write" title="Écrire" icon="chatbubble-outline" kind="secondary" loading={busy} onPress={write} /> : null}
+        {/* No « Écrire » here: a message is always about an article (« Message » on its page). */}
 
         <View style={[styles.tabs, { borderBottomColor: c.line }]} accessibilityRole="tablist">
           {(['dressing', 'avis'] as Tab[]).map((t) => {

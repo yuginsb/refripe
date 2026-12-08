@@ -14,7 +14,7 @@ export type SizeType = 'haut' | 'pantalon' | 'chaussures' | 'enfant' | 'unique';
 export type ItemType =
   | 'robe' | 'pagne' | 'ensemble' | 'haut' | 'chemise' | 'pantalon'
   | 'jean' | 'jupe' | 'chaussures' | 'sac' | 'accessoire' | 'autre'
-  | 'tshirt' | 'pull' | 'veste' | 'traditionnel' | 'short' | 'sandales' | 'livre';
+  | 'tshirt' | 'pull' | 'veste' | 'traditionnel' | 'short' | 'sandales' | 'livre' | 'jouet';
 export type DeliveryMethod = 'relais' | 'main_propre' | 'yango';
 export type PaymentMethod = 'wave' | 'orange_money';
 export type ListingStatus = 'active' | 'reserved' | 'sold' | 'removed';
