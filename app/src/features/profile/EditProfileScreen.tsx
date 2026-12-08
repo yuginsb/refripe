@@ -6,7 +6,6 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { repo } from '@/api';
 import type { LocalPhoto, Sex } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { formatBirth, maskBirth, parseBirth, ageOf } from '@/lib/birthdate';
 import { countryOfCity } from '@/lib/geo';
 import { confirm } from '@/lib/confirm';
 import { USERNAME_RE } from '@/lib/usernames';
@@ -31,13 +30,10 @@ export function EditProfileScreen() {
   const [place, setPlace] = useState<Place>(initialPlace);
   // Private details (last name, birth date): loaded apart, saved apart.
   const [lastName, setLastName] = useState('');
-  const [birth, setBirth] = useState('');
-  const [details0, setDetails0] = useState<{ lastName: string; birth: string } | null>(null);
+  const [details0, setDetails0] = useState<{ lastName: string; birthDate: string | null } | null>(null);
   useEffect(() => {
-    repo.details().then((d) => {
-      const b = formatBirth(d.birthDate);
-      setLastName(d.lastName); setBirth(b); setDetails0({ lastName: d.lastName, birth: b });
-    }).catch(() => setDetails0({ lastName: '', birth: '' }));
+    repo.details().then((d) => { setLastName(d.lastName); setDetails0(d); })
+      .catch(() => setDetails0({ lastName: '', birthDate: null }));
   }, []);
   const [sex, setSex] = useState<Sex | null>(profile?.sex ?? null);
   const [taken, setTaken] = useState(false);
@@ -55,18 +51,16 @@ export function EditProfileScreen() {
     return () => clearTimeout(t);
   }, [username, usernameOk, profile?.username]);
 
-  const birthIso = parseBirth(birth);
-  const birthError = birth && !birthIso ? 'Date invalide (JJ/MM/AAAA)' : birthIso && ageOf(birthIso) < 18 ? 'Il faut avoir 18 ans' : null;
-  const detailsChanged = !!details0 && (lastName.trim() !== details0.lastName || birth !== details0.birth);
+  const detailsChanged = !!details0 && lastName.trim() !== details0.lastName;
   const changed = !!profile && (firstName.trim() !== profile.firstName || username !== profile.username
     || place.city !== profile.city || place.district !== profile.district || place.country !== profile.country || sex !== profile.sex);
-  const ok = firstName.trim().length > 0 && usernameOk && !taken && placeOk(place) && !birthError && (changed || detailsChanged);
+  const ok = firstName.trim().length > 0 && usernameOk && !taken && placeOk(place) && (changed || detailsChanged);
 
   const save = async () => {
     setBusy(true); setError(null);
     try {
       if (changed) await repo.updateProfile({ firstName: firstName.trim(), username, country: place.country, city: place.city.trim(), district: place.district.trim(), sex });
-      if (detailsChanged) await repo.saveDetails({ lastName: lastName.trim(), birthDate: birthIso });
+      if (detailsChanged) await repo.saveDetails({ lastName: lastName.trim(), birthDate: details0?.birthDate ?? null });
       await refreshProfile();
       toast('Profil enregistré');
       if (router.canGoBack()) router.back();
@@ -124,9 +118,6 @@ export function EditProfileScreen() {
         <Field testID="editProfile.firstName" label="Prénom" value={firstName} onChangeText={setFirstName} autoComplete="given-name" maxLength={40} />
         <Field testID="editProfile.lastName" label="Nom" value={lastName} onChangeText={setLastName} autoComplete="family-name" maxLength={60}
           hint="Jamais affiché publiquement" />
-        <Field testID="editProfile.birth" label="Date de naissance" placeholder="JJ/MM/AAAA" value={birth}
-          onChangeText={(t) => setBirth(maskBirth(t))} keyboardType="number-pad" inputMode="numeric" maxLength={10}
-          hint="Jamais affichée" error={birthError} />
         <Field testID="editProfile.username" label="Pseudo" value={username} onChangeText={(t) => setUsername(t.replace(/\s/g, ''))}
           autoCapitalize="none" autoCorrect={false} maxLength={30} hint="Visible par tous"
           error={username && !usernameOk ? '3 caractères min. : lettres, chiffres, _ ou .' : taken ? 'Déjà pris, choisis-en un autre' : null} />

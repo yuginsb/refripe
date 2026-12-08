@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -101,7 +101,9 @@ export function Select<T extends string>({
           {options.length > 8 ? (
             <View style={[styles.search, { backgroundColor: c.paperDim }]}>
               <Icon name="search" size={18} color={c.textDim} />
-              <TextInput value={q} onChangeText={setQ} placeholder="Rechercher" placeholderTextColor={c.textDim}
+              <TextInput value={q} onChangeText={setQ} placeholder="Rechercher"
+                // Computer (web with a mouse): type right away. Touch screens keep the list visible, no keyboard.
+                autoFocus={Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches} placeholderTextColor={c.textDim}
                 style={[styles.searchInput, { color: c.text, fontFamily: fonts.regular }, { outlineStyle: 'none' } as object]} />
             </View>
           ) : null}

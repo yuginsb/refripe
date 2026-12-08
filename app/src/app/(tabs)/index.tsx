@@ -152,9 +152,10 @@ export default function Accueil() {
         </View>
         <SearchBox value={text} onChange={setText} />
         <GenderTabs value={filters.gender} onChange={(g) => filterStore.patch({ gender: g })} />
-        <QuickFilters count={activeFilterCount(filters)} onOpen={() => router.push('/filtres')}>
+        <QuickFilters count={activeFilterCount(filters)} onOpen={() => setFiltersOpen(true)}>
           {quick}
         </QuickFilters>
+        <FiltersPopup open={filtersOpen} onClose={() => setFiltersOpen(false)} />
       </View>
       )}
       {feed.loading && !feed.items.length ? (

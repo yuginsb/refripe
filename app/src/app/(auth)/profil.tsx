@@ -5,7 +5,6 @@ import { repo } from '@/api';
 import type { CountryCode, Sex } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { LocationFields, placeOk, type Place } from '@/features/profile/LocationFields';
-import { ageOf, maskBirth, parseBirth } from '@/lib/birthdate';
 import { USERNAME_RE } from '@/lib/usernames';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -21,7 +20,7 @@ export default function CompleteProfile() {
   const [lastName, setLastName] = useState('');
   const [place, setPlace] = useState<Place>({ country: 'CI', city: 'Abidjan', district: '' });
   const country: CountryCode = place.country;
-  const [birth, setBirth] = useState('');
+  const [adult, setAdult] = useState(false);
   const [username, setUsername] = useState('');
   const [touchedUsername, setTouchedUsername] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -56,9 +55,6 @@ export default function CompleteProfile() {
     return () => clearTimeout(t);
   }, [username]);
 
-  const birthIso = parseBirth(birth);
-  const adult = !!birthIso && ageOf(birthIso) >= 18;
-  const birthError = birth.length === 10 && !birthIso ? 'Date invalide' : birthIso && !adult ? 'ReFripe est réservé aux 18 ans et plus' : null;
 
   const ok = firstName.trim().length > 0 && lastName.trim().length > 0 && !!sex && check === 'free' && placeOk(place) && adult;
 
@@ -66,7 +62,7 @@ export default function CompleteProfile() {
     setBusy(true); setError(null);
     try {
       await repo.completeSignup({ firstName: firstName.trim(), username: username.trim(), country, city: place.city.trim(), district: place.district.trim(), isAdultConfirmed: adult, sex });
-      await repo.saveDetails({ lastName: lastName.trim(), birthDate: birthIso }).catch(() => {});
+      await repo.saveDetails({ lastName: lastName.trim(), birthDate: null }).catch(() => {});
       await refreshProfile();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Réessaie.');
@@ -112,11 +108,13 @@ export default function CompleteProfile() {
           ) : null}
         </View>
 
-        <Field testID="signup.birth" label="Date de naissance" placeholder="JJ/MM/AAAA" value={birth}
-          onChangeText={(t) => setBirth(maskBirth(t))} keyboardType="number-pad" inputMode="numeric" maxLength={10}
-          hint="Jamais affichée. Il faut avoir 18 ans." error={birthError} />
-
         <LocationFields testID="signup" value={place} onChange={setPlace} />
+
+        <Pressable testID="signup.adult" accessibilityRole="checkbox" accessibilityState={{ checked: adult }} onPress={() => setAdult(!adult)}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
+          <Icon name={adult ? 'checkbox' : 'square-outline'} color={adult ? c.brandBlue : c.textDim} />
+          <Text variant="body">J'ai 18 ans ou plus</Text>
+        </Pressable>
         {error ? <Text variant="footnote" tone="danger">{error}</Text> : null}
         <Button title="Me déconnecter" kind="ghost" small onPress={signOut} />
       </View>

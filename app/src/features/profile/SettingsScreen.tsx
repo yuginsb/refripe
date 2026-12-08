@@ -72,7 +72,6 @@ export function SettingsScreen() {
 
         <View style={{ gap: 12 }}>
           <Text variant="headline">Mes tailles</Text>
-          <Text variant="footnote" tone="dim">Pour te proposer des articles à ta taille. Une même taille vaut pour tous les vêtements qui l’utilisent.</Text>
           {MY_SIZES.map((s) => (
             <View key={s.type} style={{ gap: 6 }}>
               <Text variant="subheadline" tone="dim">{s.label}</Text>
