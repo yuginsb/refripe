@@ -7,7 +7,7 @@ import { repo } from '@/api';
 import type { Order, OrderRole } from '@/api/types';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
-import { EmptyState, ErrorState, Loading, Screen } from '@/ui';
+import { BigEmpty, ErrorState, Loading, Screen } from '@/ui';
 
 import { OrderRow } from './components';
 
@@ -29,8 +29,10 @@ export function OrdersListScreen({ role }: { role: OrderRole }) {
     <Screen edges={[]} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} refreshing={refreshing}>
       {list.length === 0 ? (
         role === 'buyer'
-          ? <EmptyState icon="bag-outline" title="Pas encore d’achat" action="Découvrir" onAction={() => router.push('/')} />
-          : <EmptyState icon="pricetags-outline" title="Pas encore de vente" action="Vendre un article" onAction={() => router.push('/vendre')} />
+          ? <BigEmpty testID="orders.empty" title="Pas encore d’achat" message="Tes achats et leur suivi s’afficheront ici. Appuie sur le « + » pour découvrir les articles."
+              actionLabel="Découvrir les articles" onAction={() => router.navigate('/')} />
+          : <BigEmpty testID="orders.empty" title="Pas encore de vente" message="Tes ventes et leur suivi s’afficheront ici. Appuie sur le « + » pour mettre un article en vente."
+              actionLabel="Vendre un article" onAction={() => router.navigate('/vendre')} />
       ) : (
         <View style={[styles.group, { backgroundColor: c.card, borderColor: c.line }]}>
           {list.map((o, i) => (

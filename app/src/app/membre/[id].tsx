@@ -28,14 +28,19 @@ export default function Membre() {
   const [busy, setBusy] = useState(false);
 
   const { data, error, loading, reload } = useLoad(async () => {
-    const [profile, listings, reviews] = await Promise.all([repo.profile(id), repo.listingsBySeller(id), repo.reviews(id)]);
+    const [profile, listings, reviews, bought] = await Promise.all([
+      repo.profile(id), repo.listingsBySeller(id), repo.reviews(id),
+      status === 'ready' ? repo.orders('buyer').catch(() => []) : Promise.resolve([]),
+    ]);
     const reviewers = await repo.profiles(reviews.map((r) => r.reviewerId)).catch((): Record<string, Profile> => ({}));
-    return { profile, listings: listings.filter((l) => l.status === 'active' || l.status === 'reserved'), reviews, reviewers };
-  }, [id]);
+    // A finished purchase from this member that has no review yet.
+    const toReview = bought.find((o) => o.sellerId === id && o.status === 'COMPLETED' && !reviews.some((r) => r.orderId === o.id)) ?? null;
+    return { profile, listings: listings.filter((l) => l.status === 'active' || l.status === 'reserved'), reviews, reviewers, toReview };
+  }, [id, status]);
 
   if (loading && !data) return <Screen><Loading /></Screen>;
   if (error || !data) return <Screen><ErrorState error={error} onRetry={reload} /></Screen>;
-  const { profile: p, listings, reviews, reviewers } = data;
+  const { profile: p, listings, reviews, reviewers, toReview } = data;
   const me = userId === p.id;
 
   const write = async () => {
@@ -80,6 +85,10 @@ export default function Membre() {
             <Text variant="footnote" tone="dim">{stats}</Text>
           </View>
         </View>
+        {!me && toReview ? (
+          <Button testID="member.review" title={`Donner ton avis sur ${p.username}`} icon="star-outline"
+            onPress={() => router.push({ pathname: '/avis/[orderId]', params: { orderId: toReview.id } })} />
+        ) : null}
         {!me ? <Button testID="member.write" title="Écrire" icon="chatbubble-outline" kind="secondary" loading={busy} onPress={write} /> : null}
 
         <View style={[styles.tabs, { borderBottomColor: c.line }]} accessibilityRole="tablist">

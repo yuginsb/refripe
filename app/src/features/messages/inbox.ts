@@ -11,7 +11,8 @@ export type TodoTarget =
   | { kind: 'order'; orderId: UUID }
   | { kind: 'chat'; userId: UUID; listingId: UUID }
   | { kind: 'pay'; listingId: UUID }
-  | { kind: 'offers'; listingId: UUID };
+  | { kind: 'offers'; listingId: UUID }
+  | { kind: 'review'; orderId: UUID };
 
 export interface TodoItem {
   key: string;
@@ -55,6 +56,12 @@ export async function loadInbox(now: Date = new Date()): Promise<Inbox> {
       todo.push({ key: `o${o.id}`, icon: 'card-outline', label: 'Paiement à finir', detail: o.listingTitle, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
     }
   }
+  // Finished purchases without a review yet (the 3 most recent).
+  const done = bought.filter((o) => o.status === 'COMPLETED').slice(0, 3);
+  const reviewed = await Promise.all(done.map((o) => repo.reviews(o.sellerId).then((rs) => rs.some((r) => r.orderId === o.id)).catch(() => true)));
+  done.forEach((o, k) => {
+    if (!reviewed[k]) todo.push({ key: `r${o.id}`, icon: 'star-outline', label: 'Avis à donner', detail: o.listingTitle, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'review', orderId: o.id } });
+  });
   for (const o of sold) {
     if (o.status === 'AWAITING_SHIPMENT') {
       todo.push({ key: `o${o.id}`, icon: 'cube-outline', label: 'À expédier', detail: `${o.listingTitle}, ${o.buyerName}`, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });

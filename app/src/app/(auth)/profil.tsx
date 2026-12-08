@@ -94,8 +94,8 @@ export default function CompleteProfile() {
         <View style={{ gap: 8 }}>
           <Text variant="subheadline" tone="dim">Je suis</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Chip testID="signup.sex.f" label="Une femme" selected={sex === 'f'} onPress={() => setSex('f')} />
-            <Chip testID="signup.sex.m" label="Un homme" selected={sex === 'm'} onPress={() => setSex('m')} />
+            <Chip testID="signup.sex.f" label="Femme" selected={sex === 'f'} onPress={() => setSex('f')} />
+            <Chip testID="signup.sex.m" label="Homme" selected={sex === 'm'} onPress={() => setSex('m')} />
           </View>
           <Text variant="footnote" tone="dim">Pour écrire « vendeuse » ou « vendeur » sur tes annonces.</Text>
         </View>

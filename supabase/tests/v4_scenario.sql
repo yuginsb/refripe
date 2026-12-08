@@ -273,11 +273,11 @@ begin
   f := public.search_facets(p_query => 'wax');
   assert (f ->> 'total')::int = 3 and f -> 'item_types' = '{"robe": 2, "pagne": 1}', 'facettes wax : ' || f::text;
 
-  -- Mes annonces sont exclues
+  -- Mes annonces sont incluses (v4.4)
   perform pg_temp.act(pg_temp.id('sali'));
   select array_agg(right(id::text, 1) order by id) into v_ids from public.search_listings();
-  assert v_ids = '{4,5,6}', 'Sali ne voit pas ses annonces : ' || v_ids::text;
-  assert (public.search_facets() ->> 'total')::int = 3, 'facettes sans mes annonces';
+  assert v_ids = '{1,2,3,4,5,6,7,8,9}', 'Sali voit aussi ses annonces : ' || v_ids::text;
+  assert (public.search_facets() ->> 'total')::int = 9, 'facettes avec mes annonces';
 
   -- Anonyme : tout le catalogue
   perform pg_temp.act(null);
@@ -300,11 +300,11 @@ begin
   perform pg_temp.act(pg_temp.id('sali'));
   delete from public.blocks where blocker_id = pg_temp.id('sali');
 
-  -- Annonce réservée : toujours visible ; vendue : non
+  -- Annonce réservée (commande en cours) ou vendue : plus dans les recherches (v4.4)
   perform pg_temp.su();
   update public.listings set status = 'reserved' where id = 'd0000000-0000-4000-8000-000000000009';
   perform pg_temp.act(pg_temp.id('bea'));
-  assert exists (select 1 from public.search_listings() where id = 'd0000000-0000-4000-8000-000000000009'), 'reserved visible';
+  assert not exists (select 1 from public.search_listings() where id = 'd0000000-0000-4000-8000-000000000009'), 'reserved invisible';
   perform pg_temp.su();
   update public.listings set status = 'sold' where id = 'd0000000-0000-4000-8000-000000000009';
   perform pg_temp.act(pg_temp.id('bea'));

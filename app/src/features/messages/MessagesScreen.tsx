@@ -35,6 +35,7 @@ export function MessagesScreen() {
     try {
       if (t.target.kind === 'order') router.push({ pathname: '/commande/[id]', params: { id: t.target.orderId } });
       else if (t.target.kind === 'pay') router.push({ pathname: '/paiement/[listingId]', params: { listingId: t.target.listingId } });
+      else if (t.target.kind === 'review') router.push({ pathname: '/avis/[orderId]', params: { orderId: t.target.orderId } });
       else if (t.target.kind === 'offers') router.push({ pathname: '/offres/[listingId]', params: { listingId: t.target.listingId } });
       else {
         const conv = await repo.conversationWith(t.target.userId, t.target.listingId);
@@ -98,7 +99,10 @@ export function MessagesScreen() {
               <Pressable key={cv.id} testID={`conversation.row.${cv.id}`} accessibilityRole="button"
                 onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: cv.id } })}
                 style={({ pressed }) => [styles.convRow, { borderBottomColor: c.line }, pressed && { opacity: 0.7 }]}>
-                <Avatar profile={p} size={48} />
+                <Pressable testID={`conversation.avatar.${cv.id}`} accessibilityRole="button" accessibilityLabel={`Voir le profil de ${p?.username ?? 'ce membre'}`}
+                  hitSlop={6} onPress={() => router.push({ pathname: '/membre/[id]', params: { id: cv.otherUserId } })}>
+                  <Avatar profile={p} size={48} />
+                </Pressable>
                 <View style={{ flex: 1, gap: 2 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Text variant="headline" numberOfLines={1} style={{ flexShrink: 1 }}>{p?.username ?? 'Membre'}</Text>

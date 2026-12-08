@@ -73,6 +73,8 @@ export function OrderScreen() {
   const confirmReception = async () => {
     if (!(await confirm('Tu as bien reçu l’article ?', `${sellerName} sera ${agree('payé', other?.sex)} tout de suite.`, 'Confirmer'))) return;
     await run('confirm', () => repo.advanceOrder(order.id, 'COMPLETED'), 'Merci !');
+    // Straight to the review while the purchase is fresh.
+    router.push({ pathname: '/avis/[orderId]', params: { orderId: order.id } });
   };
   const ship = async () => {
     if (!(await confirm('Commande expédiée ?', `${cap(theRole('buyer', other?.sex))} recevra son code de retrait.`, 'Oui'))) return;

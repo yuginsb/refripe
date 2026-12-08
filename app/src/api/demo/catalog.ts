@@ -119,7 +119,7 @@ export function seedCatalog(db: DemoDB): void {
       price: 7000, oldPrice: null, itemType: 'pagne', sizeType: 'unique', sizeValue: '', sizeLabel: 'Taille unique',
       gender: 'femme', condition: 'new_with_tags', brand: 'Vlisco', color: 'Orange', district: 'Riviera', city: 'Abidjan',
       photos: [{ asset: 'listing-1' }], views: 47, favoritesCount: 9, negotiable: true, minOffer: 6000,
-      deliveryMethods: ['main_propre', 'yango'], status: 'reserved', createdAt: new Date(t - 30 * 3600_000).toISOString(),
+      deliveryMethods: ['main_propre', 'yango'], status: 'active', createdAt: new Date(t - 30 * 3600_000).toISOString(),
       reservedFor: ids.karim, reservedUntil: new Date(t + 90 * 60_000).toISOString(),
     });
   }

@@ -52,7 +52,8 @@ export function ListingCard({
 }) {
   const { c } = useTheme();
   const reserved = reservedForOther(listing, me);
-  if (Platform.OS === 'web') return <WebTile listing={listing} favorite={favorite} onToggleFavorite={onToggleFavorite} onPress={onPress} reserved={reserved} />;
+  const own = !!me && listing.sellerId === me;
+  if (Platform.OS === 'web') return <WebTile listing={listing} favorite={favorite} onToggleFavorite={onToggleFavorite} onPress={onPress} reserved={reserved} own={own} />;
   return (
     <Pressable
       onPress={onPress}
@@ -62,11 +63,13 @@ export function ListingCard({
       <View>
         <Photo photo={listing.photos[0]} id={listing.id} alt={listing.title} style={[styles.photo, { borderRadius: radius.lg }]} />
         <View style={styles.badges} pointerEvents="none">
-          {reserved ? <Badge label="Réservé" tone="dim" onPhoto /> : listing.oldPrice ? <Badge label="Prix en baisse" tone="money" onPhoto /> : null}
+          {own ? <Badge label="Ton article" tone="dim" onPhoto /> : reserved ? <Badge label="Réservé" tone="dim" onPhoto /> : listing.oldPrice ? <Badge label="Prix en baisse" tone="money" onPhoto /> : null}
         </View>
-        <View style={styles.heartPos}>
-          <HeartButton on={favorite} onPress={onToggleFavorite} />
-        </View>
+        {own ? null : (
+          <View style={styles.heartPos}>
+            <HeartButton on={favorite} onPress={onToggleFavorite} />
+          </View>
+        )}
       </View>
       <View style={{ gap: 1, paddingHorizontal: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
@@ -81,7 +84,8 @@ export function ListingCard({
 }
 
 /** « -17 % », « Nouveau » (less than a week old) or « Réservé » for the web card's corner. */
-function cornerBadge(l: Listing, reserved: boolean): { label: string; tone: 'deal' | 'new' | 'dim' } | null {
+function cornerBadge(l: Listing, reserved: boolean, own = false): { label: string; tone: 'deal' | 'new' | 'dim' } | null {
+  if (own) return { label: 'Ton article', tone: 'new' };
   if (reserved) return { label: 'Réservé', tone: 'dim' };
   if (l.oldPrice && l.oldPrice > l.price) return { label: `-${Math.round((1 - l.price / l.oldPrice) * 100)} %`, tone: 'deal' };
   if (Date.now() - new Date(l.createdAt).getTime() < 7 * 86400000) return { label: 'Nouveau', tone: 'new' };
@@ -92,11 +96,11 @@ function cornerBadge(l: Listing, reserved: boolean): { label: string; tone: 'dea
  * Web marketplace card: rounded card, photo inset, badge top-left, heart top-right, title, price
  * (and the old one), size and commune, round « bag » button that opens the listing.
  */
-function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved }: {
-  listing: Listing; favorite: boolean; onToggleFavorite: () => void; onPress: () => void; reserved: boolean;
+function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }: {
+  listing: Listing; favorite: boolean; onToggleFavorite: () => void; onPress: () => void; reserved: boolean; own: boolean;
 }) {
   const { c } = useTheme();
-  const badge = cornerBadge(listing, reserved);
+  const badge = cornerBadge(listing, reserved, own);
   return (
     <Pressable
       onPress={onPress}
@@ -115,11 +119,13 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved }: {
             <Text variant="caption" style={{ color: badge.tone === 'deal' ? c.onAccent : badge.tone === 'new' ? c.onInk : c.text, fontFamily: fonts.medium }}>{badge.label}</Text>
           </View>
         ) : null}
+        {own ? null : (
         <Pressable testID={`card.heart.${listing.id}`} onPress={onToggleFavorite} hitSlop={6} accessibilityRole="button"
           accessibilityLabel={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} accessibilityState={{ selected: favorite }}
           style={[styles.tileHeart, { backgroundColor: c.overlay }]}>
           <Icon name={favorite ? 'heart' : 'heart-outline'} size={18} color={favorite ? c.accent : c.text} />
         </Pressable>
+        )}
       </View>
       <View style={styles.foot}>
         <Text variant="callout" numberOfLines={1} style={{ color: c.text, fontFamily: fonts.medium }}>{listing.title}</Text>

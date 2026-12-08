@@ -11,7 +11,7 @@ import { hourMinute } from '@/lib/dates';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
-import { Button, ErrorState, Icon, Loading, Photo, Text, useToast } from '@/ui';
+import { Avatar, Button, ErrorState, Icon, Loading, Photo, Text, useToast } from '@/ui';
 import { ofRole } from '@/lib/people';
 
 import { acceptedAmount, buyerOfferCount, canMakeOffer, dayLabel, lastRound, MAX_OFFERS } from '../transactions/logic';
@@ -216,8 +216,14 @@ export function ConversationScreen() {
       <Stack.Screen options={{
         title: other?.username ?? '',
         headerTitle: () => (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Profil de ${other?.username ?? ''}`} onPress={() => router.push({ pathname: '/membre/[id]', params: { id: conv.otherUserId } })} style={{ paddingVertical: 6 }}>
-            <Text variant="headline">{other?.username ?? ''}</Text>
+          <Pressable testID="conversation.profile" accessibilityRole="button" accessibilityLabel={`Voir le profil de ${other?.username ?? ''}`}
+            onPress={() => router.push({ pathname: '/membre/[id]', params: { id: conv.otherUserId } })}
+            style={{ paddingVertical: 4, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Avatar profile={other ?? null} size={32} />
+            <View>
+              <Text variant="headline">{other?.username ?? ''}</Text>
+              <Text variant="caption" tone="dim">Voir le profil</Text>
+            </View>
           </Pressable>
         ),
       }} />

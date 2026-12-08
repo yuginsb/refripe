@@ -81,10 +81,10 @@ describe('query (pure)', () => {
 });
 
 describe('demo catalog repo', () => {
-  it('feed excludes my listings and blocked members (both directions)', async () => {
+  it('feed includes my listings, excludes blocked members (both directions)', async () => {
     const { repo, db } = setup();
     const all = await repo.feed(EMPTY_FILTERS);
-    expect(all.some((l) => l.sellerId === ids.awa)).toBe(false);
+    expect(all.some((l) => l.sellerId === ids.awa)).toBe(true);
     expect(all.some((l) => l.sellerId === ids.karim)).toBe(true);
     db.blocks.push({ blocker: ids.awa, blocked: ids.karim });
     db.blocks.push({ blocker: ids.sneak, blocked: ids.awa });
@@ -93,13 +93,15 @@ describe('demo catalog repo', () => {
     expect((await repo.facets(EMPTY_FILTERS)).total).toBe(after.length);
   });
 
-  it('feed paginates and keeps reserved listings, hides sold ones', async () => {
+  it('feed paginates, keeps offer reservations, hides orders in progress and sold items', async () => {
     const { repo, db } = setup();
     db.listings.find((l) => l.id === ids.listing(2))!.status = 'sold';
+    db.listings.find((l) => l.id === ids.listing(5))!.status = 'reserved'; // paid, order running
     const r = db.listings.find((l) => l.id === ids.listing(3))!;
-    r.status = 'reserved'; r.reservedFor = ids.karim; r.reservedUntil = new Date(NOW.getTime() + 3600_000).toISOString();
+    r.reservedFor = ids.karim; r.reservedUntil = new Date(NOW.getTime() + 3600_000).toISOString();
     const all = await repo.feed(EMPTY_FILTERS);
     expect(all.map((l) => l.id)).not.toContain(ids.listing(2));
+    expect(all.map((l) => l.id)).not.toContain(ids.listing(5));
     expect(all.find((l) => l.id === ids.listing(3))?.reservedFor).toBe(ids.karim);
     const p1 = await repo.feed(EMPTY_FILTERS, { limit: 2, offset: 0 });
     const p2 = await repo.feed(EMPTY_FILTERS, { limit: 2, offset: 2 });
@@ -107,11 +109,11 @@ describe('demo catalog repo', () => {
     expect(p2[0].id).toBe(all[2].id);
   });
 
-  it('seeds a wax pagne reserved for Karim (visible as reserved to others)', async () => {
+  it('seeds a wax pagne held for Karim after an accepted offer (still listed)', async () => {
     const { repo } = setup();
     const res = await repo.feed({ ...EMPTY_FILTERS, query: 'wax', itemTypes: ['pagne'] });
     expect(res).toHaveLength(1);
-    expect(res[0].status).toBe('reserved');
+    expect(res[0].status).toBe('active');
     expect(res[0].reservedFor).toBe(ids.karim);
   });
 
@@ -158,7 +160,9 @@ describe('demo catalog repo', () => {
 
 describe('filter helpers', () => {
   it('size sections follow the selected types', () => {
-    expect(sizeSections([], null).map((s) => s.title)).toEqual(['Taille', 'Pointure']);
+    expect(sizeSections([], null)).toEqual([]);
+    expect(sizeSections(['haut'], null).map((s) => s.values[0])).toEqual(['XS']);
+    expect(sizeSections(['haut', 'jean'], null).map((s) => s.title)).toEqual(['Taille des hauts et robes', 'Taille des pantalons et jeans']);
     expect(sizeSections(['chaussures'], null).map((s) => s.title)).toEqual(['Pointure']);
     expect(sizeSections(['robe', 'chaussures'], null).map((s) => s.title)).toEqual(['Taille', 'Pointure']);
     expect(sizeSections(['sac', 'pagne'], null)).toEqual([]);

@@ -30,8 +30,7 @@ export interface SearchContext {
 
 /** Does a listing match every filter (except the skipped dimension)? */
 export function matches(l: Listing, f: ListingFilters, ctx: SearchContext, skip: FacetDimension | null = null): boolean {
-  if (l.status !== 'active' && l.status !== 'reserved') return false;
-  if (ctx.me && l.sellerId === ctx.me) return false;
+  if (l.status !== 'active') return false;
   if (ctx.blocked.has(l.sellerId)) return false;
   if (f.gender && l.gender !== f.gender) return false;
   if (f.priceMax != null && l.price > f.priceMax) return false;

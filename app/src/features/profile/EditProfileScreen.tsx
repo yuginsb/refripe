@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
-import type { CountryCode, Sex } from '@/api/types';
+import type { CountryCode, LocalPhoto, Sex } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { citiesOf, COUNTRIES, countryOfCity, DISTRICTS, type City, CITIES } from '@/lib/catalog';
 import { confirm } from '@/lib/confirm';
@@ -14,6 +14,8 @@ import { space } from '@/theme/tokens';
 import { Avatar, Button, Chip, Field, Icon, Screen, Select, Text, useToast } from '@/ui';
 
 import { compress } from '../selling/photos';
+
+import { AvatarCropper } from './AvatarCropper';
 
 const asCity = (v: string | undefined): City => (CITIES.includes(v as City) ? (v as City) : 'Abidjan');
 
@@ -69,18 +71,24 @@ export function EditProfileScreen() {
     } finally { setBusy(false); }
   };
 
+  // Pick → frame in the cropper → saved only on « Valider ».
+  const [framing, setFraming] = useState<LocalPhoto | null>(null);
   const pickPhoto = async () => {
     setError(null);
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 1 });
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
     if (res.canceled || !res.assets[0]) return;
+    setFraming(await compress(res.assets[0]));
+  };
+  const savePhoto = async (uri: string) => {
     setPhotoBusy(true);
     try {
-      const small = await compress(res.assets[0]);
-      await repo.setAvatar(small.uri);
+      await repo.setAvatar(uri);
       await refreshProfile();
+      setFraming(null);
       toast('Photo enregistrée');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Envoi de la photo impossible.');
+      setFraming(null);
     } finally { setPhotoBusy(false); }
   };
 
@@ -93,6 +101,7 @@ export function EditProfileScreen() {
   return (
     <Screen edges={['bottom']} bottom={<Button testID="editProfile.save" title="Enregistrer" disabled={!ok} loading={busy} onPress={save} />}>
       <Stack.Screen options={{ title: 'Modifier le profil' }} />
+      <AvatarCropper photo={framing} busy={photoBusy} onCancel={() => setFraming(null)} onConfirm={(uri) => void savePhoto(uri)} />
       <View style={{ gap: space.lg, paddingTop: space.lg }}>
         <View style={styles.photoRow}>
           <Pressable testID="editProfile.photo" accessibilityRole="button" accessibilityLabel="Changer la photo de profil" onPress={pickPhoto}>
@@ -114,8 +123,8 @@ export function EditProfileScreen() {
         <View style={{ gap: 8 }}>
           <Text variant="subheadline" tone="dim">Je suis</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Chip testID="editProfile.sex.f" label="Une femme" selected={sex === 'f'} onPress={() => setSex('f')} />
-            <Chip testID="editProfile.sex.m" label="Un homme" selected={sex === 'm'} onPress={() => setSex('m')} />
+            <Chip testID="editProfile.sex.f" label="Femme" selected={sex === 'f'} onPress={() => setSex('f')} />
+            <Chip testID="editProfile.sex.m" label="Homme" selected={sex === 'm'} onPress={() => setSex('m')} />
           </View>
         </View>
         <Select testID="editProfile.country" label="Pays" value={country} onChange={onCountry}

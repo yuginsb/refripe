@@ -90,7 +90,7 @@ export function ItemStep({
 
       <Section label="Couleur" right={
         <Text testID="sell.colorAuto" variant="footnote" tone="dim">
-          {draft.color ? (autoColor ? `${draft.color}, détectée sur ta photo` : draft.color) : 'Facultatif'}
+          {draft.color || 'Facultatif'}
         </Text>}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {ITEM_COLORS.map((col) => {

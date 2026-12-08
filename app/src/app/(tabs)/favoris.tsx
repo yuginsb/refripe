@@ -12,7 +12,7 @@ import { withAccount } from '@/features/guest/GuestGate';
 import { useLoad } from '@/lib/useLoad';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, space } from '@/theme/tokens';
-import { Chip, ErrorState, Icon, Loading, Screen, Text, useWebLayout } from '@/ui';
+import { BigEmpty, Chip, ErrorState, Icon, Loading, Screen, Text, useWebLayout } from '@/ui';
 
 export default withAccount('favoris', Favoris);
 
@@ -72,20 +72,9 @@ function Favoris() {
   );
 
   const empty = (
-    <View style={styles.empty} testID="favorites.empty">
-      <Pressable testID="favorites.add" accessibilityRole="button" accessibilityLabel="Voir les articles disponibles" onPress={browse}
-        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.plus, {
-          backgroundColor: c.accent, transform: [{ scale: pressed ? 0.96 : hovered ? 1.04 : 1 }],
-        }]}>
-        <Icon name="add" size={48} color={c.onAccent} />
-      </Pressable>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 20, lineHeight: 28, color: c.text, textAlign: 'center' }}>
-        {tab === 'all' ? 'Aucun favori pour l’instant' : 'Rien dans cette catégorie'}
-      </Text>
-      <Text variant="callout" tone="dim" center style={{ maxWidth: 320 }}>
-        Touche le cœur sur un article pour le retrouver ici. Appuie sur le « + » pour voir les articles disponibles.
-      </Text>
-    </View>
+    <BigEmpty testID="favorites.empty" title={tab === 'all' ? 'Aucun favori pour l’instant' : 'Rien dans cette catégorie'}
+      message="Touche le cœur sur un article pour le retrouver ici. Appuie sur le « + » pour voir les articles disponibles."
+      actionLabel="Voir les articles" onAction={browse} />
   );
 
   return (
@@ -107,7 +96,4 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   more: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 42, paddingHorizontal: 16, borderRadius: 21, borderWidth: 1 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: space.xl, paddingBottom: 80 },
-  plus: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 8,
-    shadowColor: '#EA580C', shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 8 } },
 });

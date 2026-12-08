@@ -34,24 +34,22 @@ export const toggle = <T,>(list: T[], v: T): T[] => (list.includes(v) ? list.fil
 
 /** Size scales to show for the selected types (and gender). Empty = no size for these types. */
 export function sizeScales(itemTypes: ItemType[], gender: Gender | null): SizeType[] {
-  if (!itemTypes.length) {
-    return gender === 'enfant' || gender === 'bebe' ? ['enfant'] : ['haut', 'pantalon', 'chaussures'];
-  }
+  // No type chosen: sizes would mix letters, numbers and shoe sizes, so none are shown (except
+  // ages for children, which fit every type).
+  if (!itemTypes.length) return gender === 'enfant' || gender === 'bebe' ? ['enfant'] : [];
   const order: SizeType[] = ['haut', 'pantalon', 'chaussures', 'enfant'];
   const set = new Set(itemTypes.map((t) => sizeTypeFor(t, gender)).filter((s): s is SizeType => !!s));
   return order.filter((s) => set.has(s));
 }
 
-/** Size sections: scales sharing a header ("Taille" for tops and trousers) are merged. */
+/** One section per size scale of the selected types; titles say which garments they are for. */
 export function sizeSections(itemTypes: ItemType[], gender: Gender | null): { title: string; values: string[] }[] {
-  const sections: { title: string; values: string[] }[] = [];
-  for (const s of sizeScales(itemTypes, gender)) {
-    const title = SIZE_SECTION_LABEL[s];
-    const existing = sections.find((x) => x.title === title);
-    if (existing) existing.values.push(...SIZES[s].filter((v) => !existing.values.includes(v)));
-    else sections.push({ title, values: [...SIZES[s]] });
-  }
-  return sections;
+  const scales = sizeScales(itemTypes, gender);
+  const both = scales.includes('haut') && scales.includes('pantalon');
+  return scales.map((s) => ({
+    title: both && s === 'haut' ? 'Taille des hauts et robes' : both && s === 'pantalon' ? 'Taille des pantalons et jeans' : SIZE_SECTION_LABEL[s],
+    values: [...SIZES[s]],
+  }));
 }
 
 /** Keeps only the selected sizes that still apply to the selected types. */
