@@ -1,0 +1,13 @@
+# Mises à jour de sécurité automatiques (audit 12/2026).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directory: /app
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      expo:
+        patterns: ["expo*", "@expo/*", "react-native*"]

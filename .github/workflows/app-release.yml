@@ -18,6 +18,10 @@ concurrency:
   group: app-release
   cancel-in-progress: false
 
+
+permissions:
+  contents: read
+
 jobs:
   ios:
     name: iPhone → TestFlight

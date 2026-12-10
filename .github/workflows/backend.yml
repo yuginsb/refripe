@@ -26,6 +26,7 @@ jobs:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SANDBOX_WEBHOOK_SECRET: ${{ secrets.SANDBOX_WEBHOOK_SECRET }}
+      PAYMENT_MODE: ${{ vars.PAYMENT_MODE }}
       SUPABASE_TELEMETRY_DISABLED: '1'
     steps:
       - name: Check required secrets
@@ -63,7 +64,15 @@ jobs:
 
       - name: Set function secrets
         run: |
-          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
-            PAYMENT_MODE=sandbox \
-            SANDBOX_WEBHOOK_SECRET="$SANDBOX_WEBHOOK_SECRET" \
-            APP_URL_SCHEME=refripe
+          # Sécurité (audit 12/2026) : PAYMENT_MODE vient de la variable de dépôt PAYMENT_MODE
+          # (Settings → Variables). Avant, chaque déploiement remettait « sandbox » : un passage
+          # en paiement réel était annulé en silence et les commandes se confirmaient sans argent.
+          # En live, le secret sandbox n'est plus poussé (le webhook sandbox est fermé de toute façon).
+          if [ "${PAYMENT_MODE:-sandbox}" = "live" ]; then
+            supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" PAYMENT_MODE=live APP_URL_SCHEME=refripe
+          else
+            supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
+              PAYMENT_MODE=sandbox \
+              SANDBOX_WEBHOOK_SECRET="$SANDBOX_WEBHOOK_SECRET" \
+              APP_URL_SCHEME=refripe
+          fi
