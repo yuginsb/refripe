@@ -29,6 +29,6 @@ export function AppearanceButton({ compact, testID = 'appearance.toggle' }: { co
 }
 
 const styles = StyleSheet.create({
-  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill },
+  btn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.control },
   compact: { width: 40, height: 40, paddingHorizontal: 0, justifyContent: 'center' },
 });

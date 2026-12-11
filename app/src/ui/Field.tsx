@@ -37,7 +37,7 @@ export function Field({ label, hint, error, suffix, style, ref, variant = 'box',
 }
 
 const styles = StyleSheet.create({
-  box: { minHeight: 48, borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  box: { minHeight: 48, borderRadius: radius.control, borderWidth: 1, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   // outlineStyle: no browser focus ring inside the rounded box (web only; ignored on native).
   line: { minHeight: 44, borderBottomWidth: 1.5, flexDirection: 'row', alignItems: 'center', gap: 8 },
   // minWidth 0: lets the input shrink so the suffix never overflows (web).

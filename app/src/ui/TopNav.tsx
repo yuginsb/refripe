@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   bar: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.lg },
   inner: { width: '100%', alignSelf: 'center', minHeight: 84, flexDirection: 'row', alignItems: 'center', gap: space.xl },
   searchWrap: { flex: 1, alignItems: 'center' },
-  search: { width: '100%', maxWidth: 680, minHeight: 52, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  search: { width: '100%', maxWidth: 680, minHeight: 52, borderRadius: radius.control + 2, borderWidth: 1, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },
   searchInput: { flex: 1, fontSize: 16, paddingVertical: 12, outlineStyle: 'none' } as object,
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   iconBtn: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },

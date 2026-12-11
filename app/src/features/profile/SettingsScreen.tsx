@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { Stack, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 
 import { repo } from '@/api';
 import type { Preferences, SizeType } from '@/api/types';
@@ -9,9 +9,8 @@ import { useSession } from '@/auth/AuthProvider';
 import { SIZES } from '@/lib/catalog';
 import { confirm, notify } from '@/lib/confirm';
 import { APPEARANCE_LABEL, useTheme, type AppearanceMode } from '@/theme/ThemeProvider';
-import { THEME_NAMES, THEMES } from '@/theme/themes';
-import { fonts, space } from '@/theme/tokens';
-import { Button, Chip, Group, Icon, Row, Screen, Text, useToast } from '@/ui';
+import { space } from '@/theme/tokens';
+import { Chip, Group, Row, Screen, Text, useToast } from '@/ui';
 
 import { HELP_URL } from './constants';
 
@@ -23,7 +22,7 @@ const MY_SIZES: { type: SizeType; label: string }[] = [
 ];
 
 export function SettingsScreen() {
-  const { c, mode, setMode, theme, setTheme } = useTheme();
+  const { c, mode, setMode } = useTheme();
   const router = useRouter();
   const toast = useToast();
   const { signOut } = useSession();
@@ -71,26 +70,6 @@ export function SettingsScreen() {
           </View>
         </View>
 
-        {Platform.OS === 'web' ? (
-          <View style={{ gap: 10 }} testID="settings.themes">
-            <Text variant="headline">Thème de couleurs (test)</Text>
-            {THEME_NAMES.map((n) => {
-              const t = THEMES[n];
-              const on = theme.name === n;
-              return (
-                <Pressable key={n} testID={`settings.theme.${n}`} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setTheme(n)}
-                  style={[styles.themeRow, { borderBottomColor: c.line }]}>
-                  <View style={{ flexDirection: 'row', gap: 4 }}>
-                    {t.swatches.map((sw) => <View key={sw} style={[styles.swatch, { backgroundColor: sw, borderColor: c.lineStrong }]} />)}
-                  </View>
-                  <Text variant="body" style={{ flex: 1, fontFamily: on ? fonts.semibold : undefined }}>{t.label}</Text>
-                  {on ? <Icon name="checkmark" size={20} color={c.brandBlue} /> : null}
-                </Pressable>
-              );
-            })}
-            <Button testID="settings.themes.vote" title="Voter pour mon thème préféré" kind="secondary" icon="heart-outline" onPress={() => router.push('/themes')} />
-          </View>
-        ) : null}
 
         <View style={{ gap: 12 }}>
           <Text variant="headline">Mes tailles</Text>
@@ -126,7 +105,3 @@ export function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  themeRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 2, minHeight: 52, borderBottomWidth: StyleSheet.hairlineWidth },
-  swatch: { width: 16, height: 16, borderRadius: 8, borderWidth: 1 },
-});

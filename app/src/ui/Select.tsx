@@ -137,8 +137,8 @@ export function Select<T extends string>({
 const styles = StyleSheet.create({
   drop: { position: 'absolute', width: 230, borderRadius: 14, borderWidth: 1, paddingVertical: 6, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
   dropRow: { minHeight: 42, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  pill: { minHeight: 42, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  field: { minHeight: 48, borderRadius: radius.lg, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pill: { minHeight: 42, paddingHorizontal: 16, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  field: { minHeight: 48, borderRadius: radius.control, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   sheet: {
     position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 520, marginHorizontal: 'auto', width: '100%',
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, minHeight: 48 },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  search: { marginHorizontal: space.lg, marginBottom: space.sm, minHeight: 44, borderRadius: radius.lg, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
+  search: { marginHorizontal: space.lg, marginBottom: space.sm, minHeight: 44, borderRadius: radius.control, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
   searchInput: { flex: 1, fontSize: 15, paddingVertical: 10 },
   row: { minHeight: 52, paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
 });

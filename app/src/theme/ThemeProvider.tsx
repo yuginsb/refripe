@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
-import { THEMES, isThemeName, type HeroColors, type Theme, type ThemeName } from './themes';
+import { THEME, type HeroColors, type Theme } from './themes';
 import { palette, type Colors } from './tokens';
 
 const WEB = Platform.OS === 'web';
@@ -11,16 +11,14 @@ const WEB = Platform.OS === 'web';
 export type AppearanceMode = 'system' | 'light' | 'dark';
 export const APPEARANCE_LABEL: Record<AppearanceMode, string> = { system: 'Système', light: 'Clair', dark: 'Sombre' };
 const KEY = 'appearanceMode';
-const THEME_KEY = 'colorTheme';
 
 interface ThemeValue {
   c: Colors;
   dark: boolean;
   mode: AppearanceMode;
   setMode: (m: AppearanceMode) => void;
-  /** Colour theme under test (web only; the apps always use ReFripe). */
+  /** Web colours (sauge et crème); the apps keep their palette. */
   theme: Theme;
-  setTheme: (t: ThemeName) => void;
   hero: HeroColors;
 }
 
@@ -30,34 +28,28 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   // The web site is dark by default (night mock-up); the apps follow the phone.
   const [mode, setModeState] = useState<AppearanceMode>(WEB ? 'dark' : 'system');
-  const [themeName, setThemeName] = useState<ThemeName>('refripe');
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((v) => {
       if (v === 'light' || v === 'dark' || v === 'system') setModeState(v);
     }).catch(() => {});
-    if (WEB) AsyncStorage.getItem(THEME_KEY).then((v) => { if (isThemeName(v)) setThemeName(v); }).catch(() => {});
   }, []);
 
   const value = useMemo<ThemeValue>(() => {
     const dark = mode === 'dark' || (mode === 'system' && system === 'dark');
-    const theme = THEMES[WEB ? themeName : 'refripe'];
+    const theme = THEME;
     return {
       c: WEB ? (dark ? theme.dark : theme.light) : dark ? palette.dark : palette.light,
       dark,
       mode,
       theme,
       hero: dark ? theme.hero.night : theme.hero.day,
-      setTheme: (t) => {
-        setThemeName(t);
-        AsyncStorage.setItem(THEME_KEY, t).catch(() => {});
-      },
       setMode: (m) => {
         setModeState(m);
         AsyncStorage.setItem(KEY, m).catch(() => {});
       },
     };
-  }, [mode, system, themeName]);
+  }, [mode, system]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

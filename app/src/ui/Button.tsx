@@ -50,6 +50,6 @@ export function Button({ title, onPress, kind = 'primary', icon, disabled, loadi
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
+  base: { borderRadius: radius.control, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

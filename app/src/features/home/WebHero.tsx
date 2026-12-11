@@ -8,7 +8,6 @@ import { fonts, radius } from '@/theme/tokens';
 import { Icon, Text, useWebLayout } from '@/ui';
 
 import { HeroFade } from './HeroFade';
-import { HeroMark } from './HeroMark';
 
 // The clothes rack of the web mock-up, used as is (arcs in ReFripe blue).
 const RACK = require('../../../assets/web/hero-rack.webp');
@@ -52,11 +51,6 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
       testID="home.hero">
       <View style={[styles.text, wide ? { paddingTop: 30, paddingBottom: 52, paddingLeft: 36, paddingRight: 8 } : { padding: 22 }]}>
         <View style={styles.row}>
-          {roomy ? (
-            <View style={styles.mark}>
-              <HeroMark size={78} color={T.ink} leaf={T.eyebrow} ground={T.ground} />
-            </View>
-          ) : null}
           <View style={{ flex: 1, gap: 8 }}>
             <View style={styles.eyebrow}>
               <Text style={{ color: T.eyebrow, fontFamily: fonts.medium, fontSize: 13.5, letterSpacing: 1, textTransform: 'uppercase' }}>{s.eyebrow}</Text>
@@ -100,12 +94,11 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.xl + 4, borderWidth: 1, overflow: 'hidden', flexDirection: 'row', marginTop: 18, cursor: 'auto' } as object,
   text: { flex: 1, justifyContent: 'space-between', gap: 22, minWidth: 0 },
   row: { flexDirection: 'row', gap: 22, alignItems: 'flex-start' },
-  mark: { width: 80, paddingTop: 36 },
   eyebrow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   line: { height: 1.5, width: 90, opacity: 0.7 },
   title: { fontFamily: fonts.bold },
   sub: { fontFamily: fonts.regular, lineHeight: 26, marginTop: -2 },
-  cta: { borderRadius: radius.lg + 2, minHeight: 50, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', gap: 10, shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
+  cta: { borderRadius: radius.control, minHeight: 50, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', gap: 10, shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
   ctaText: { fontFamily: fonts.medium, fontSize: 16 },
   dots: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   dot: { height: 9, borderRadius: 5 },

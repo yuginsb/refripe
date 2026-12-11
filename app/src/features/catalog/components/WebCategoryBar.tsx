@@ -66,6 +66,6 @@ const styles = StyleSheet.create({
   pills: { flexDirection: 'row', alignItems: 'stretch', gap: 28, flexWrap: 'wrap', alignSelf: 'stretch' },
   pill: { minHeight: 46, justifyContent: 'center', borderBottomWidth: 3, marginBottom: -14, paddingBottom: 11 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  btn: { minHeight: 42, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  btn: { minHeight: 42, paddingHorizontal: 16, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   count: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
 });

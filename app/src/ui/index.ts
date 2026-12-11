@@ -13,6 +13,5 @@ export * from './Wordmark';
 export * from './AppearanceButton';
 export * from './TopNav';
 export * from './Select';
-export * from './Hanger';
 export * from './BigEmpty';
 export * from './BackButton';

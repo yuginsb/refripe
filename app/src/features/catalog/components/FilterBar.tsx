@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, gap: 18 },
   tab: { minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, marginBottom: -StyleSheet.hairlineWidth },
   quickRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  filterBtn: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  filterBtn: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   count: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   chips: { gap: 8, paddingRight: space.gutter },
 });

@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 8 },
   bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.gutter, paddingTop: 8, paddingBottom: 10 },
   quick: { gap: 8, paddingBottom: 8 },
-  quickChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  quickChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.control, flexDirection: 'row', alignItems: 'center', gap: 6 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontSize: 15 },

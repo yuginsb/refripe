@@ -1,13 +1,11 @@
-import { Platform, Text as RNText, View } from 'react-native';
+import { Platform, Text as RNText } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 
-import { Hanger } from './Hanger';
-
 /**
  * The ReFripe logo. Apps: « Re » blue, « Fripe » orange.
- * Web: the same colours, with a coat hanger above « Re ».
+ * Web: theme colours (« Re » sauge, « Fripe » vert foncé, crème la nuit).
  */
 export function Wordmark({ size = 22 }: { size?: number }) {
   const { c } = useTheme();
@@ -17,11 +15,5 @@ export function Wordmark({ size = 22 }: { size?: number }) {
       <RNText style={{ color: c.brandOrange }}>Fripe</RNText>
     </RNText>
   );
-  if (Platform.OS !== 'web') return text;
-  return (
-    <View style={{ alignItems: 'flex-start' }}>
-      <View style={{ marginLeft: size * 0.28, marginBottom: -size * 0.08 }}><Hanger size={size * 0.75} color={c.brandOrange} /></View>
-      {text}
-    </View>
-  );
+  return text;
 }

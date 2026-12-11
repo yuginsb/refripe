@@ -40,7 +40,7 @@ export function Chip({
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1,
+    minHeight: 36, paddingHorizontal: 14, borderRadius: radius.control, borderWidth: 1,
     flexDirection: 'row', alignItems: 'center', gap: 6,
   },
 });
