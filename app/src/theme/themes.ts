@@ -58,9 +58,8 @@ const sauge: Theme = {
   },
   hero: {
     night: { ground: '#121212', ink: COAL.text, dim: COAL.textDim, eyebrow: SAUGE.sage, hot: SAUGE.sage, cta: SAUGE.sage, onCta: '#141413', dot: SAUGE.sage, border: 'rgba(243,240,232,0.08)' },
-    day: { ground: '#F4F2EC', ink: '#1C2B24', dim: '#5E6B62', eyebrow: SAUGE.dark, hot: SAUGE.sage, cta: SAUGE.dark, onCta: SAUGE.white, dot: SAUGE.dark, border: 'rgba(36,75,60,0.10)' },
+    day: { ground: '#F6F3EC', ink: '#1C2B24', dim: '#5E6B62', eyebrow: SAUGE.dark, hot: SAUGE.sage, cta: SAUGE.dark, onCta: SAUGE.white, dot: SAUGE.dark, border: 'rgba(36,75,60,0.10)' },
   },
-  photoFilterNight: 'saturate(0) brightness(0.62) contrast(1.05)',
 };
 
 export const THEME: Theme = sauge;

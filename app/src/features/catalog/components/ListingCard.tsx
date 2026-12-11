@@ -39,7 +39,7 @@ export function HeartButton({ on, onPress, overlay = true, testID }: { on: boole
       accessibilityState={{ selected: on }}
       style={styles.heartTarget}>
       <View style={[styles.heart, overlay && { backgroundColor: c.overlay }]}>
-        <Icon name={on ? 'heart' : 'heart-outline'} size={18} color={on ? c.accent : c.text} />
+        <Icon name={on ? 'heart' : 'heart-outline'} size={18} color={on ? c.danger : c.text} />
       </View>
     </Pressable>
   );
@@ -124,7 +124,7 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
         <Pressable testID={`card.heart.${listing.id}`} onPress={onToggleFavorite} hitSlop={6} accessibilityRole="button"
           accessibilityLabel={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} accessibilityState={{ selected: favorite }}
           style={[styles.tileHeart, { backgroundColor: c.overlay }]}>
-          <Icon name={favorite ? 'heart' : 'heart-outline'} size={18} color={favorite ? c.accent : c.text} />
+          <Icon name={favorite ? 'heart' : 'heart-outline'} size={18} color={favorite ? c.danger : c.text} />
         </Pressable>
         )}
       </View>
