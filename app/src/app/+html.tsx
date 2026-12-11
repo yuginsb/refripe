@@ -18,6 +18,10 @@ export default function Root({ children }: PropsWithChildren) {
         {/* Thin, even rendering (Mac/dark mode draws light-on-dark text heavier without it). */}
         <style dangerouslySetInnerHTML={{ __html: 'html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}' }} />
         {headNodes}
+        {/* « Re » icon; ThemeProvider swaps it between the light and dark versions with the site's mode. */}
+        <link rel="icon" type="image/png" sizes="192x192" href="/favicon-dark.png" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-dark-48.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon-dark.png" />
       </head>
       <body {...bodyAttributes}>
         {children}

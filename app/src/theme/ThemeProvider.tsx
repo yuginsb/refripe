@@ -51,7 +51,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
   }, [mode, system]);
 
+  useWebIcons(value.dark);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+/** Web: favicon and home-screen icon follow the site's light / dark mode. */
+function useWebIcons(dark: boolean) {
+  useEffect(() => {
+    if (!WEB || typeof document === 'undefined') return;
+    const v = dark ? 'dark' : 'light';
+    document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((l) => {
+      if (l.rel === 'apple-touch-icon') l.href = `/apple-touch-icon-${v}.png`;
+      else l.href = l.sizes?.value === '48x48' ? `/favicon-${v}-48.png` : `/favicon-${v}.png`;
+    });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#161514' : '#FBFAF7');
+  }, [dark]);
 }
 
 export function useTheme(): ThemeValue {

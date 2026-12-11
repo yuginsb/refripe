@@ -17,12 +17,17 @@
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Pour ajouter les photos de tes articles.",
         "NSCameraUsageDescription": "Pour photographier tes articles."
+      },
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon-dark.png",
+        "tinted": "./assets/images/icon-tinted.png"
       }
     },
     "android": {
       "package": "dev.eugenebessan.refripe",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#FBFAF7",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -35,8 +40,8 @@
       "name": "ReFripe",
       "shortName": "ReFripe",
       "lang": "fr",
-      "themeColor": "#FFFFFF",
-      "backgroundColor": "#FFFFFF"
+      "themeColor": "#FBFAF7",
+      "backgroundColor": "#FBFAF7"
     },
     "plugins": [
       "expo-router",
@@ -53,12 +58,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#FBFAF7",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120,
           "dark": {
-            "backgroundColor": "#0B1630",
-            "image": "./assets/images/splash-icon.png"
+            "backgroundColor": "#161514",
+            "image": "./assets/images/splash-icon-dark.png"
           }
         }
       ]

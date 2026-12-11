@@ -22,11 +22,11 @@ export interface Theme {
 
 /**
  * Vert sauge et crème : vert foncé #244B3C pour les
- * boutons principaux et l'identité, vert sauge #8DAA91 pour le secondaire, crème éclairci #F9F7F2 en fond,
+ * boutons principaux et l'identité, vert sauge #8DAA91 pour le secondaire, crème éclairci #FBFAF7 en fond,
  * blanc pour les cartes. La nuit : charbon chaud, texte crème, sauge pour agir.
  */
-// Cream whitened a little (was #F5F1E8).
-const SAUGE = { dark: '#244B3C', sage: '#8DAA91', cream: '#F9F7F2', white: '#FFFFFF' };
+// Cream whitened (was #F5F1E8, then #F9F7F2).
+const SAUGE = { dark: '#244B3C', sage: '#8DAA91', cream: '#FBFAF7', white: '#FFFFFF' };
 // Night: warm charcoal instead of green, cream text, sage for actions.
 const COAL = { paper: '#161514', dim: '#201F1D', card: '#1D1C1A', text: '#F3F0E8', textDim: '#A8A49B' };
 const sauge: Theme = {
@@ -34,7 +34,7 @@ const sauge: Theme = {
   label: 'Vert sauge et crème',
   light: {
     ...palette.light,
-    paper: SAUGE.cream, paperDim: '#F0EDE5', card: SAUGE.white,
+    paper: SAUGE.cream, paperDim: '#F3F1EC', card: SAUGE.white,
     line: 'rgba(36,75,60,0.12)', lineStrong: 'rgba(36,75,60,0.24)',
     text: '#1C2B24', textDim: '#5E6B62',
     accent: SAUGE.dark, accentText: SAUGE.dark, onAccent: SAUGE.white,
@@ -58,7 +58,7 @@ const sauge: Theme = {
   },
   hero: {
     night: { ground: '#121212', ink: COAL.text, dim: COAL.textDim, eyebrow: SAUGE.sage, hot: SAUGE.sage, cta: SAUGE.sage, onCta: '#141413', dot: SAUGE.sage, border: 'rgba(243,240,232,0.08)' },
-    day: { ground: '#F6F3EC', ink: '#1C2B24', dim: '#5E6B62', eyebrow: SAUGE.dark, hot: SAUGE.sage, cta: SAUGE.dark, onCta: SAUGE.white, dot: SAUGE.dark, border: 'rgba(36,75,60,0.10)' },
+    day: { ground: '#FAF8F4', ink: '#1C2B24', dim: '#5E6B62', eyebrow: SAUGE.dark, hot: SAUGE.sage, cta: SAUGE.dark, onCta: SAUGE.white, dot: SAUGE.dark, border: 'rgba(36,75,60,0.10)' },
   },
 };
 

@@ -1,10 +1,11 @@
 // OWNER: ACHAT — Accueil: search, gender tabs, filters, "Pour toi" grid.
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import Head from 'expo-router/head';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
+import { useUnreadCounts } from '@/features/messages/unread';
 import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
 import type { Listing } from '@/api/types';
@@ -18,7 +19,7 @@ import { activeFilterCount, filterStore, useFilters } from '@/features/catalog/f
 import { useFeed } from '@/features/catalog/useFeed';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
-import { Button, Chip, ErrorState, Icon, Loading, Screen, Text, Wordmark, useWebLayout, useWideWeb } from '@/ui';
+import { Button, Chip, CountPin, ErrorState, Icon, Loading, Screen, Text, Wordmark, useWebLayout, useWideWeb } from '@/ui';
 
 const WEB = Platform.OS === 'web';
 
@@ -52,15 +53,7 @@ export default function Accueil() {
       .catch(() => setMySizes([]));
   }, [signedIn]);
 
-  const [unread, setUnread] = useState(false);
-  useFocusEffect(useCallback(() => {
-    let alive = true;
-    if (!signedIn) { setUnread(false); return () => { alive = false; }; }
-    Promise.resolve().then(() => repo.notifications())
-      .then((n) => { if (alive) setUnread(n.some((x) => !x.read)); })
-      .catch(() => { if (alive) setUnread(false); });
-    return () => { alive = false; };
-  }, [signedIn]));
+  const unread = useUnreadCounts().notifications;
 
   const sizeOn = mySizes.length > 0 && sameSet(filters.sizes, mySizes);
   const budgetOn = filters.priceMax === 2000 && filters.priceMin == null;
@@ -136,10 +129,10 @@ export default function Accueil() {
             testID="home.notifications"
             onPress={() => router.push('/notifications')}
             accessibilityRole="button"
-            accessibilityLabel={unread ? 'Notifications, nouvelles' : 'Notifications'}
+            accessibilityLabel={unread ? `Notifications, ${unread} non lues` : 'Notifications'}
             style={styles.bell}>
             <Icon name="notifications-outline" size={24} />
-            {unread ? <View style={[styles.dot, { backgroundColor: c.brandOrange, borderColor: c.paper }]} /> : null}
+            <CountPin count={unread} top={5} right={3} />
           </Pressable>
           </View>
           )}

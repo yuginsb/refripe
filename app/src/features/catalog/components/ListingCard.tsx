@@ -85,7 +85,7 @@ export function ListingCard({
 
 /** « Vendu », « -17 % », « Nouveau » (less than a week old) or « Réservé » for the web card's corner. */
 function cornerBadge(l: Listing, reserved: boolean, own = false): { label: string; tone: 'deal' | 'new' | 'dim' } | null {
-  if (l.status !== 'active') return { label: 'Vendu', tone: 'deal' };
+  if (l.status !== 'active') return { label: 'Vendu', tone: 'dim' };
   if (own) return { label: 'Ton article', tone: 'new' };
   if (reserved) return { label: 'Réservé', tone: 'dim' };
   if (l.oldPrice && l.oldPrice > l.price) return { label: `-${Math.round((1 - l.price / l.oldPrice) * 100)} %`, tone: 'deal' };
@@ -100,8 +100,10 @@ function cornerBadge(l: Listing, reserved: boolean, own = false): { label: strin
 function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }: {
   listing: Listing; favorite: boolean; onToggleFavorite: () => void; onPress: () => void; reserved: boolean; own: boolean;
 }) {
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const badge = cornerBadge(listing, reserved, own);
+  // Light orange badges (« Nouveau », « -17 % », « Ton article »); « Réservé » / « Vendu » stay neutral.
+  const orange = dark ? { bg: '#4A2B1B', fg: '#FFB68E' } : { bg: '#FDE6D4', fg: '#A8441A' };
   return (
     <Pressable
       onPress={onPress}
@@ -115,9 +117,9 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
         <Photo photo={listing.photos[0]} id={listing.id} alt={listing.title} style={styles.tilePhoto} />
         {badge ? (
           <View pointerEvents="none" style={[styles.corner, {
-            backgroundColor: badge.tone === 'deal' ? c.accent : badge.tone === 'new' ? c.ink : c.overlay,
+            backgroundColor: badge.tone === 'dim' ? c.overlay : orange.bg,
           }]}>
-            <Text variant="caption" style={{ color: badge.tone === 'deal' ? c.onAccent : badge.tone === 'new' ? c.onInk : c.text, fontFamily: fonts.medium }}>{badge.label}</Text>
+            <Text variant="caption" style={{ color: badge.tone === 'dim' ? c.text : orange.fg, fontFamily: fonts.medium }}>{badge.label}</Text>
           </View>
         ) : null}
         {own ? null : (
@@ -129,9 +131,10 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
         )}
       </View>
       <View style={styles.foot}>
-        <Text variant="callout" numberOfLines={1} style={{ color: c.text }}>{listing.title}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-          <Text style={{ fontFamily: fonts.medium, fontSize: 15, lineHeight: 21, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
+        {/* The article first: title above, a discreet price under it. */}
+        <Text numberOfLines={1} style={{ color: c.text, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 }}>{listing.title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 3 }}>
+          <Text style={{ fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
           {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, paddingRight: 44 }}>

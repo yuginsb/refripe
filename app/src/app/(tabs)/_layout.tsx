@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
-import { BackButton, Icon, type IconName, useWideWeb } from '@/ui';
+import { useUnreadCounts } from '@/features/messages/unread';
+import { BackButton, Icon, type IconName, PIN_ORANGE, useWideWeb } from '@/ui';
 
 /** Accueil · Favoris · Vendre (+) · Messages · Profil — same bar on iOS, Android and web. */
 export default function TabLayout() {
@@ -12,6 +13,7 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const wide = useWideWeb();
   const pathname = usePathname();
+  const unread = useUnreadCounts();
   const icon = (on: IconName, off: IconName) =>
     function TabIcon({ focused, color }: { focused: boolean; color: unknown }) {
       return <Icon name={focused ? on : off} size={24} color={String(color)} />;
@@ -46,7 +48,9 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: icon('chatbubble', 'chatbubble-outline'), tabBarButtonTestID: 'tab.messages' }} />
+      <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: icon('chatbubble', 'chatbubble-outline'), tabBarButtonTestID: 'tab.messages',
+        tabBarBadge: unread.messages > 0 ? (unread.messages > 9 ? '9+' : unread.messages) : undefined,
+        tabBarBadgeStyle: { backgroundColor: PIN_ORANGE, color: '#FFFFFF', fontFamily: fonts.medium, fontSize: 10 } }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: icon('person', 'person-outline'), tabBarButtonTestID: 'tab.profil' }} />
     </Tabs>
     {/* Large web screens have no tab bar: Favoris, Vendre, Messages and Profil get the same back

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { requestNewSale } from '@/features/selling/newSale';
 
-import { repo } from '@/api';
+import { useUnreadCounts } from '@/features/messages/unread';
 import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -13,6 +13,7 @@ import { fonts, radius, space } from '@/theme/tokens';
 import { AppearanceButton } from './AppearanceButton';
 import { Avatar } from './Avatar';
 import { Button } from './Button';
+import { CountPin } from './CountPin';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Wordmark } from './Wordmark';
@@ -83,14 +84,9 @@ export function TopNav() {
     return () => clearTimeout(t);
   }, [text, filters.query, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Red dot on the bell when something is unread.
-  const [unread, setUnread] = useState(false);
-  useEffect(() => {
-    if (!signedIn) { setUnread(false); return undefined; }
-    let alive = true;
-    repo.notifications().then((n) => { if (alive) setUnread(n.some((x) => !x.read)); }).catch(() => {});
-    return () => { alive = false; };
-  }, [signedIn, pathname]);
+  // Orange pins: unread notifications on the bell, unread messages on the bubble.
+  const unread = useUnreadCounts();
+  const countOf = (href: unknown) => (href === '/notifications' ? unread.notifications : href === '/messages' ? unread.messages : 0);
 
   const iconBtn = (l: IconLink) => {
     const active = l.match(pathname);
@@ -99,12 +95,12 @@ export function TopNav() {
         key={l.testID}
         testID={l.testID}
         accessibilityRole="link"
-        accessibilityLabel={l.href === '/notifications' && unread ? 'Notifications, nouvelles' : l.label}
+        accessibilityLabel={countOf(l.href) ? `${l.label}, ${countOf(l.href)} non lus` : l.label}
         accessibilityState={{ selected: active }}
         onPress={() => (signedIn ? goTab(l.href) : l.href === '/favoris' ? goTab(l.href) : ask('login', String(l.href)))}
         style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.iconBtn, { backgroundColor: active ? c.accentTint : hovered ? c.paperDim : 'transparent' }]}>
         <Icon name={active ? l.iconOn : l.icon} size={24} color={active ? c.accentText : c.text} />
-        {l.href === '/notifications' && unread ? <View style={[styles.dot, { backgroundColor: c.danger, borderColor: c.paper }]} /> : null}
+        <CountPin count={countOf(l.href)} top={3} right={1} />
       </Pressable>
     );
   };

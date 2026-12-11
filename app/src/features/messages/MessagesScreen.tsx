@@ -6,7 +6,7 @@ import { repo } from '@/api';
 import { relative } from '@/lib/dates';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
-import { Avatar, EmptyState, ErrorState, Field, Icon, Loading, Photo, Screen, Text } from '@/ui';
+import { Avatar, CountPin, EmptyState, ErrorState, Field, Icon, Loading, Photo, Screen, PIN_ORANGE, Text } from '@/ui';
 import { notify } from '@/lib/confirm';
 
 import { useNow } from '../transactions/components';
@@ -62,7 +62,7 @@ export function MessagesScreen() {
         <Pressable testID="messages.notifications" accessibilityRole="button" accessibilityLabel="Notifications" hitSlop={8}
           onPress={() => router.push('/notifications')} style={styles.bell}>
           <Icon name="notifications-outline" size={24} />
-          {unreadNotifs > 0 ? <View style={[styles.bellDot, { backgroundColor: c.accent, borderColor: c.paper }]} /> : null}
+          <CountPin count={unreadNotifs} top={5} right={3} />
         </Pressable>
       </View>
       <Field testID="messages.search" placeholder="Rechercher" value={query} onChangeText={setQuery} returnKeyType="search" accessibilityLabel="Rechercher une conversation" />
@@ -113,8 +113,8 @@ export function MessagesScreen() {
                   </Text>
                 </View>
                 {unread ? (
-                  <View style={[styles.badge, { backgroundColor: c.accent }]} accessibilityLabel={`${cv.unreadCount} non lu`}>
-                    <Text variant="caption" tone="onAccent">{cv.unreadCount}</Text>
+                  <View style={[styles.badge, { backgroundColor: PIN_ORANGE }]} accessibilityLabel={`${cv.unreadCount} non lu`}>
+                    <Text variant="caption" style={{ color: '#FFFFFF' }}>{cv.unreadCount}</Text>
                   </View>
                 ) : null}
                 {l ? <Photo photo={l.photos[0]} id={l.id} style={styles.convThumb} /> : null}

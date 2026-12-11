@@ -1,6 +1,6 @@
 // Web home banner: four slides that rotate (pause on hover), clothes-rack illustration on the right.
 // Always on a navy ground, whatever the theme, like the web mock-up.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -36,6 +36,18 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
     const t = setTimeout(() => setI((x) => (x + 1) % SLIDES.length), 7000);
     return () => clearTimeout(t);
   }, [i, paused]);
+  // Swipe (touch) or drag (mouse) to change slide.
+  const startX = useRef<number | null>(null);
+  const go = (d: number) => setI((x) => (x + d + SLIDES.length) % SLIDES.length);
+  const swipeStart = (x: number) => { startX.current = x; setPaused(true); };
+  const swipeEnd = (x: number) => {
+    if (startX.current != null) {
+      const dx = x - startX.current;
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    }
+    startX.current = null;
+    setPaused(false);
+  };
   const s = SLIDES[i];
   const big = width >= 1200;
   const roomy = width >= 1100;
@@ -47,6 +59,9 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
       accessibilityRole="none"
       onHoverIn={() => setPaused(true)}
       onHoverOut={() => setPaused(false)}
+      onTouchStart={(e) => swipeStart(e.nativeEvent.touches[0]?.pageX ?? 0)}
+      onTouchEnd={(e) => swipeEnd(e.nativeEvent.changedTouches[0]?.pageX ?? 0)}
+      {...({ onMouseDown: (e: { pageX: number }) => swipeStart(e.pageX), onMouseUp: (e: { pageX: number }) => swipeEnd(e.pageX) } as object)}
       style={[styles.card, { backgroundColor: T.ground, borderColor: T.border }, wide && { height: H }]}
       testID="home.hero">
       <View style={[styles.text, wide ? { paddingTop: 30, paddingBottom: 52, paddingLeft: 36, paddingRight: 8 } : { padding: 22 }]}>

@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   title: { flex: 1, fontFamily: fonts.regular, fontSize: 20, lineHeight: 27 },
-  price: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 22, fontVariant: ['tabular-nums'] },
+  price: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, fontVariant: ['tabular-nums'] },
   details: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10, gap: 8 },
   detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   more: { width: 44, height: 36, alignItems: 'center', justifyContent: 'center', marginRight: -10 },

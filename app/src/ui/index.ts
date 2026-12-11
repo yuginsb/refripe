@@ -15,3 +15,4 @@ export * from './TopNav';
 export * from './Select';
 export * from './BigEmpty';
 export * from './BackButton';
+export * from './CountPin';
