@@ -98,6 +98,7 @@ function RootStack() {
           <Stack.Screen name="modifier-profil" options={{ title: 'Modifier le profil' }} />
           <Stack.Screen name="bloques" options={{ title: 'Membres bloqués' }} />
           <Stack.Screen name="mes-annonces" options={{ title: 'Mon dressing' }} />
+          <Stack.Screen name="parrainage" options={{ title: 'Parrainage' }} />
         </Stack.Protected>
         {/* Public pages (shared on WhatsApp): readable without an account; actions ask to sign in. */}
         <Stack.Protected guard={status === 'ready' || status === 'signedOut'}>

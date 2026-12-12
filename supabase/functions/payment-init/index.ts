@@ -41,6 +41,7 @@ interface OrderRow {
   listing_title: string;
   item_price: number;
   delivery_fee: number;
+  buyer_fee: number;
   payment: PaymentMethod;
   status: string;
 }
@@ -68,13 +69,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const admin = adminClient();
     const { data: order, error: orderError } = await admin
       .from("orders")
-      .select("id, buyer_id, listing_title, item_price, delivery_fee, payment, status")
+      .select("id, buyer_id, listing_title, item_price, delivery_fee, buyer_fee, payment, status")
       .eq("id", orderId)
       .maybeSingle<OrderRow>();
     if (orderError) throw orderError;
     if (!order || order.buyer_id !== userId) return errorResponse("Commande introuvable.", 404, "not_found");
 
-    const amount = order.item_price + order.delivery_fee;
+    // Montant payé = article + livraison + frais de protection (même calcul que confirm_payment).
+    const amount = order.item_price + order.delivery_fee + (order.buyer_fee ?? 0);
     const { data: profile } = await admin
       .from("profiles")
       .select("phone")

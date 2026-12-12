@@ -9,7 +9,7 @@ import { repo } from '@/api';
 import type { DeliveryMethod, Listing, Order, PaymentMethod, PaymentSession } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { DELIVERY, homeDeliveryTerms, itemTypeLabel, paymentLabel, paymentsFor } from '@/lib/catalog';
-import { fcfa } from '@/lib/money';
+import { buyerFee, fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
 import { Button, EmptyState, ErrorState, Field, Group, Icon, Loading, PhoneField, Photo, Screen, Text } from '@/ui';
@@ -42,6 +42,8 @@ export function PaymentScreen() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState<Phase>({ kind: 'form' });
+  // Frais de protection for this price (0 when a referral perk applies); the server recomputes at order time.
+  const [quote, setQuote] = useState<{ buyerFee: number; waived: boolean } | null>(null);
   const fees = config!.deliveryFees;
 
   useEffect(() => {
@@ -79,6 +81,16 @@ export function PaymentScreen() {
     return () => clearInterval(t);
   }, [pendingId]);
 
+  const sellerId = listing?.sellerId;
+  useEffect(() => {
+    if (!sellerId || !price) return;
+    let live = true;
+    repo.quoteBuyerFee(sellerId, price)
+      .then((q) => { if (live) setQuote(q); })
+      .catch(() => { if (live) setQuote(null); });
+    return () => { live = false; };
+  }, [sellerId, price]);
+
   const openProvider = useCallback(async (s: PaymentSession) => {
     if (s.checkoutUrl) await WebBrowser.openBrowserAsync(s.checkoutUrl).catch(() => Linking.openURL(s.checkoutUrl!));
     else if (s.ussdCode) await Linking.openURL(`tel:${encodeURIComponent(s.ussdCode)}`).catch(() => {});
@@ -96,7 +108,9 @@ export function PaymentScreen() {
     return f === 0 ? (m === 'yango' ? 'Offerte' : 'Gratuit') : fcfa(f);
   };
   const fee = feeOf(delivery);
-  const total = price + fee;
+  const protection = existing ? { buyerFee: existing.buyerFee, waived: !!existing.buyerFeeWaived } : quote;
+  const protectionFee = protection?.buyerFee ?? (config ? buyerFee(price, config.buyerFeeRate, config.buyerFeeMin) : 0);
+  const total = price + fee + protectionFee;
   const provider = paymentLabel(payment);
 
   const home = delivery === 'yango';
@@ -264,6 +278,9 @@ export function PaymentScreen() {
         <Card>
           <Line label="Article" value={fcfa(price)} />
           <Line label="Livraison" value={home && homeTerms?.onArrival ? 'À régler au coursier' : fee === 0 ? (home ? 'Offerte' : 'Gratuite') : fcfa(fee)} />
+          {protectionFee > 0 || protection?.waived ? (
+            <Line label="Frais de protection" value={protection?.waived ? 'Offerts (parrainage)' : fcfa(protectionFee)} />
+          ) : null}
           <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.line }} />
           <Line label="Total" value={fcfa(total)} strong />
         </Card>

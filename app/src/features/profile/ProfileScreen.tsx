@@ -106,6 +106,7 @@ export function ProfileScreen() {
           <Row testID="profile.purchases" icon="bag-handle-outline" title="Mes achats" onPress={() => router.push('/achats')} />
           <Row testID="profile.sales" icon="cash-outline" title="Mes ventes" onPress={() => router.push('/ventes')} />
           <Row testID="profile.stats" icon="stats-chart-outline" title="Statistiques" onPress={() => router.push('/stats')} />
+          <Row testID="profile.referral" icon="gift-outline" title="Parrainage" subtitle="Invite tes proches" onPress={() => router.push('/parrainage')} />
           <Row testID="profile.help" icon="logo-whatsapp" title="Aide" subtitle="Sur WhatsApp" onPress={help} last />
         </Group>
       </View>

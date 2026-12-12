@@ -37,6 +37,9 @@ create table public.app_settings (
 - La livraison n'entre pas dans la commission ; l'acheteuse paie `item_price + delivery_fee`.
 - Les versements (`payouts` / montants affichés à la vendeuse) utilisent `seller_net`.
 
+> Décembre 2026 : commission à 5 % et frais de protection acheteur (3 %, 150 FCFA minimum) ; l'acheteuse paie
+> `item_price + delivery_fee + buyer_fee`. Parrainage et nouvelles RPC : voir `docs/PARRAINAGE.md`.
+
 ## Annonces
 
 - `listings.defect_level public.defect_level not null default 'none'`,

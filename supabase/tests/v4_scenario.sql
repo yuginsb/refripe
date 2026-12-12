@@ -57,6 +57,10 @@ create function pg_temp.ok(p_msg text) returns void language plpgsql as $$ begin
 
 -- Base propre pour des compteurs déterministes : les annonces du seed sortent du catalogue.
 update public.listings set status = 'removed' where status <> 'removed';
+-- Ce scénario vérifie la tarification v4 (10 %, sans frais acheteur) : on la remet en place.
+-- Les frais de protection et le parrainage ont leur propre scénario (tests/referral_scenario.sql).
+update public.app_settings set value = '0.10' where key = 'commission_rate';
+update public.app_settings set value = '0' where key in ('buyer_fee_rate', 'buyer_fee_min');
 
 -- Utilisatrices (auth) : Sali et Bea par e-mail, Cora par Google, aucune n'a de téléphone.
 insert into auth.users (id, aud, role, email, raw_app_meta_data) values
@@ -115,9 +119,9 @@ declare
 begin
   perform pg_temp.act(null); -- anon
   c := public.app_config();
-  assert c = '{"commission_rate": 0.10, "min_photos": 2, "max_photos": 8, "escrow_hours": 72, "reservation_hours": 2,
+  assert c @> '{"commission_rate": 0.10, "min_photos": 2, "max_photos": 8, "escrow_hours": 72, "reservation_hours": 2,
                "delivery_fees": {"main_propre": 0, "relais": 1000, "yango": 2500}}'::jsonb, 'app_config : ' || c::text;
-  assert (select count(*) from public.app_settings) = 14, 'app_settings lisible par anon'; -- 8 + 6 limites anti-abus (sécurité 12/2026)
+  assert (select count(*) from public.app_settings) = 21, 'app_settings lisible par anon'; -- 8 + 6 limites anti-abus (sécurité 12/2026) + 7 frais/parrainage
   perform pg_temp.act(pg_temp.id('bea'));
   assert (select (value #>> '{}')::numeric from public.app_settings where key = 'commission_rate') = 0.10, 'lecture authenticated';
   perform pg_temp.expect_error($q$update public.app_settings set value = '0' where key = 'commission_rate'$q$, 'permission denied');

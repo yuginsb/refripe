@@ -16,8 +16,10 @@ const DELIVERY_ORDER: DeliveryMethod[] = ['relais', 'main_propre', 'yango'];
 
 /** Used until app_config() has loaded (same values as the server defaults). */
 export const DEFAULT_CONFIG: AppConfig = {
-  commissionRate: 0.1, minPhotos: 2, maxPhotos: 8, escrowHours: 72, reservationHours: 2,
+  commissionRate: 0.05, minPhotos: 2, maxPhotos: 8, escrowHours: 72, reservationHours: 2,
   deliveryFees: { main_propre: 0, relais: 1000, yango: 2500 },
+  buyerFeeRate: 0.03, buyerFeeMin: 150,
+  referral: { enabled: true, sellerSales: 3, perkDays: 60, minOrder: 2000, monthlyCap: 10 },
 };
 
 export function emptyDraft(): ListingDraft {

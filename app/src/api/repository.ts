@@ -7,7 +7,7 @@
 import type {
   AppConfig, AppNotification, CountryCode, ProfileDetails, ThemeVotes, ChatMessage, Conversation, DeliveryMethod, DisputeReason, FCFA,
   FilterFacets, Listing, ListingDraft, ListingFilters, ListingStats, OfferThread, Order, OrderRole,
-  OrderStatus, PaymentMethod, PaymentSession, Preferences, Profile, ReportReason, Review,
+  OrderStatus, PaymentMethod, PaymentSession, Preferences, Profile, ReferralInfo, ReportReason, Review,
   SellerSummary, SignupInput, UUID,
 } from './types';
 
@@ -43,6 +43,12 @@ export interface AccountRepo {
   /** Phone used for Wave / Orange Money, asked at first payment. */
   setPaymentPhone(phone: string): Promise<void>;
   hasPaymentPhone(): Promise<boolean>;
+  /** Parrainage: my code, counters and perks (creates the code on first call). */
+  myReferral(): Promise<ReferralInfo>;
+  /** Referee enters a referrer's code, before the first purchase. Needs a payment phone. */
+  applyReferralCode(code: string): Promise<ReferralInfo>;
+  /** Frais de protection I would pay for this price from this seller (0 when a referral perk applies). */
+  quoteBuyerFee(sellerId: UUID, itemPrice: FCFA): Promise<{ buyerFee: FCFA; waived: boolean }>;
   blockedUserIds(): Promise<UUID[]>;
   block(userId: UUID): Promise<void>;
   unblock(userId: UUID): Promise<void>;

@@ -1,5 +1,5 @@
 import { RepoError, type AccountRepo } from '../repository';
-import type { Preferences, Profile, ThemeVotes } from '../types';
+import type { Preferences, Profile, ReferralInfo, ThemeVotes } from '../types';
 import { supabase } from '@/lib/supabase';
 import { BUCKETS, PROFILE_COLUMNS, mapProfile, rpc, throwIf, uid, uploadImage } from './shared';
 
@@ -12,6 +12,27 @@ async function loadThemeVotes(): Promise<ThemeVotes> {
   throwIf(error);
   const counts = Object.fromEntries(Object.entries(res?.counts ?? {}).map(([k, n]) => [k, Number(n) || 0]));
   return { mine: (data?.theme as string) ?? null, comment: (data?.comment as string) ?? '', total: Number(res?.total ?? 0), counts };
+}
+
+type Row = Record<string, unknown>;
+
+function mapReferral(r: Row): ReferralInfo {
+  return {
+    code: (r.code as string) ?? '',
+    enabled: r.enabled !== false,
+    referredBy: (r.referred_by as string) ?? null,
+    canApplyCode: !!r.can_apply_code,
+    invited: Number(r.invited ?? 0),
+    qualified: Number(r.qualified ?? 0),
+    rewardedLast30Days: Number(r.rewarded_last_30_days ?? 0),
+    monthlyCap: Number(r.monthly_cap ?? 0),
+    sellerSales: Number(r.seller_sales ?? 0),
+    perkDays: Number(r.perk_days ?? 0),
+    minOrder: Number(r.min_order ?? 0),
+    perks: ((r.perks as Row[]) ?? []).map((p) => ({
+      kind: p.kind as ReferralInfo['perks'][number]['kind'], count: Number(p.count ?? 0), nextExpiry: p.next_expiry as string,
+    })),
+  };
 }
 
 export function supabaseAccount(): AccountRepo {
@@ -120,6 +141,12 @@ export function supabaseAccount(): AccountRepo {
     },
     async setPaymentPhone(phone) { await rpc('set_payment_phone', { p_phone: phone }); },
     async hasPaymentPhone() { return !!(await rpc<boolean>('has_payment_phone')); },
+    async myReferral() { return mapReferral(await rpc<Row>('my_referral')); },
+    async applyReferralCode(code) { return mapReferral(await rpc<Row>('apply_referral_code', { p_code: code })); },
+    async quoteBuyerFee(sellerId, itemPrice) {
+      const r = await rpc<Row>('quote_buyer_fee', { p_seller_id: sellerId, p_item_price: itemPrice });
+      return { buyerFee: Number(r?.buyer_fee ?? 0), waived: !!r?.waived };
+    },
     async blockedUserIds() {
       const me = await uid();
       const { data, error } = await supabase().from('blocks').select('blocked_id').eq('blocker_id', me);

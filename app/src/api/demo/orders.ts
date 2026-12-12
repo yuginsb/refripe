@@ -11,6 +11,7 @@ import { delay, ids, requireMe, uuid, type DemoDB } from './store';
 import { demoSim, isBlocked, notify } from './messages';
 import { acceptedAmount, reservedForOther } from './offers';
 import { homeDeliveryTerms } from '@/lib/catalog';
+import { priceOrder, qualifyReferral, releasePerks } from './referral';
 
 const HAPPY: OrderStatus[] = ['PAYMENT_PENDING', 'PAID', 'AWAITING_SHIPMENT', 'SHIPPED', 'DELIVERED', 'BUYER_VALIDATION', 'COMPLETED'];
 const LABEL: Record<OrderStatus, string> = {
@@ -30,7 +31,7 @@ function st(db: DemoDB): OrderState {
   return s;
 }
 
-export const orderTotal = (o: Pick<Order, 'itemPrice' | 'deliveryFee'>) => o.itemPrice + o.deliveryFee;
+export const orderTotal = (o: Pick<Order, 'itemPrice' | 'deliveryFee' | 'buyerFee'>) => o.itemPrice + o.deliveryFee + (o.buyerFee ?? 0);
 
 function canMove(from: OrderStatus, to: OrderStatus): boolean {
   const a = HAPPY.indexOf(from), b = HAPPY.indexOf(to);
@@ -77,9 +78,11 @@ export function demoOrders(db: DemoDB): OrdersRepo {
         break;
       case 'COMPLETED':
         if (l) l.status = 'sold';
+        qualifyReferral(db, o);
         break;
       case 'CANCELLED': case 'REFUNDED':
         if (l && l.status === 'reserved') l.status = 'active';
+        releasePerks(db, o.id);
         break;
       default:
     }
@@ -135,11 +138,13 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       if (delivery === 'yango' && (address ?? '').trim().length < 5) throw new RepoError('Indique ton adresse de livraison.', 'address_required');
       const thread = db.threads.find((t) => t.listingId === listingId && t.buyerId === me && t.status === 'accepted');
       const itemPrice = Math.min(acceptedAmount(thread) ?? l.price, l.price);
-      const { commission, net } = sellerNet(itemPrice, db.config.commissionRate);
+      const id = uuid();
+      const pricing = priceOrder(db, id, me, l.sellerId, itemPrice);
+      const { commission, net } = sellerNet(itemPrice, pricing.commissionRate);
       const now = db.now().toISOString();
       const me_ = db.profiles[me];
       const o: Order = {
-        id: uuid(), listingId: l.id, listingTitle: l.title, listingPhoto: l.photos[0] ?? null,
+        id, listingId: l.id, listingTitle: l.title, listingPhoto: l.photos[0] ?? null,
         sellerId: l.sellerId, buyerId: me, buyerName: me_?.firstName || me_?.username || 'Moi',
         itemPrice,
         deliveryFee: delivery === 'yango' ? homeDeliveryTerms(l, db.config.deliveryFees.yango ?? 0).amount : db.config.deliveryFees[delivery] ?? 0,
@@ -147,7 +152,7 @@ export function demoOrders(db: DemoDB): OrdersRepo {
         delivery, payment,
         deliveryAddress: delivery === 'yango' ? (address ?? '').trim() : null,
         status: 'PAYMENT_PENDING', history: [{ status: 'PAYMENT_PENDING', at: now }], createdAt: now,
-        commissionRate: db.config.commissionRate, commissionAmount: commission, sellerNet: net,
+        ...pricing, commissionAmount: commission, sellerNet: net,
         escrowReleaseAt: null, paymentReference: null, dispute: null,
       };
       db.orders.unshift(o);
@@ -287,7 +292,7 @@ export function seedOrders(db: DemoDB): void {
       sellerId: l.sellerId, buyerId: buyer, buyerName, itemPrice: price, deliveryFee: db.config.deliveryFees[delivery],
       delivery, payment, status: history[history.length - 1][0],
       history: history.map(([status, at]) => ({ status, at: at.toISOString() })), createdAt: history[0][1].toISOString(),
-      commissionRate: rate, commissionAmount: commission, sellerNet: net,
+      commissionRate: rate, commissionAmount: commission, sellerNet: net, buyerFee: 0,
       escrowReleaseAt: delivered ? new Date(delivered.getTime() + db.config.escrowHours * 3600_000).toISOString() : null,
       paymentReference: paid ? `${payment === 'wave' ? 'WAVE' : 'OM'}-DEMO${1000 + n}` : null, dispute: null,
     };

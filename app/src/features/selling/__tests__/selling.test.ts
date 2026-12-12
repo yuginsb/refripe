@@ -129,7 +129,7 @@ describe('demo selling repo', () => {
     db.orders = db.orders.filter((o) => o.id === ids.order(101) || o.id === ids.order(102));
     const s = await repo.sellerSummary();
     expect(s.salesThisMonth).toBe(2);
-    expect(s.netRevenueThisMonth).toBe(sellerNet(4505, 0.1).net + sellerNet(4000, 0.1).net);
+    expect(s.netRevenueThisMonth).toBe(sellerNet(4505, 0.05).net + sellerNet(4000, 0.05).net);
     expect(s.activeListings).toBe(4);
     expect(s.medianDaysToFirstSale).toBe(3.5);
     expect(s.sellThroughRate).toBe(1);

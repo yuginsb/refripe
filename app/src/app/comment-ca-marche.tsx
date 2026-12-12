@@ -22,14 +22,16 @@ export default function CommentCaMarche() {
   const ask = useAskSignIn();
   const { status } = useSession();
   const { data: cfg } = useLoad(() => repo.config(), []);
-  const rate = cfg ? `${Math.round(cfg.commissionRate * 100)} %` : '10 %';
+  const pct = (r: number) => `${Math.round(r * 1000) / 10} %`.replace('.', ',');
+  const rate = cfg ? pct(cfg.commissionRate) : '...';
+  const protection = cfg ? (cfg.buyerFeeRate > 0 ? pct(cfg.buyerFeeRate) : 'Aucun') : '...';
   const hours = cfg?.escrowHours ?? 72;
   const yango = cfg?.deliveryFees.yango;
 
   const buy: Step[] = [
     { icon: 'search-outline', title: 'Trouve ta pièce', text: 'Filtre par taille, commune, état et budget. Pas besoin de compte pour regarder.' },
     { icon: 'chatbubble-outline', title: 'Pose tes questions', text: 'Écris au vendeur ou à la vendeuse, ou fais une offre si le prix est négociable.' },
-    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: 'Wave. L’argent reste bloqué chez ReFripe jusqu’à la réception.' },
+    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: `Wave. L’argent reste bloqué chez ReFripe jusqu’à la réception. Les frais de protection (${protection}) s’ajoutent au prix.` },
     { icon: 'checkmark-circle-outline', title: 'Confirme la réception', text: `Article en main et conforme ? Appuie sur « J’ai reçu l’article ». Si le vendeur déclare la remise sans ta confirmation, tu as ${hours} h pour signaler un problème.` },
   ];
   const sell: Step[] = [
@@ -77,6 +79,8 @@ export default function CommentCaMarche() {
 
         <View style={[styles.facts, { backgroundColor: c.paperDim }, wide && { flexDirection: 'row' }]}>
           <Fact label="Commission sur la vente" value={rate} note="Déduite au moment du versement" />
+          <Fact label="Frais de protection" value={protection}
+            note={cfg && cfg.buyerFeeMin > 0 ? `Payés par l'acheteur, ${fcfa(cfg.buyerFeeMin)} minimum` : "Payés par l'acheteur"} />
           <Fact label="Livraison à domicile" value={yango != null ? fcfa(yango) : '...'} note="Payée à l'achat" />
           <Fact label="Main propre" value="Gratuit" note="Rendez-vous dans ta commune" />
         </View>
