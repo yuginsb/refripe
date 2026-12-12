@@ -8,6 +8,9 @@
 \set ON_ERROR_STOP 1
 begin;
 
+-- Modération (12/2026) : publication sans vérification préalable dans ce scénario.
+update public.app_settings set value = '0' where key = 'mod_review_first_listings';
+
 create function pg_temp.act(p_uid uuid)
 returns void language plpgsql as $$
 begin

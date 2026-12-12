@@ -14,6 +14,9 @@ import { Button, EmptyState, ErrorState, Loading, Photo, Screen, Text, useToast 
 import { PriceEditor } from './PriceEditor';
 
 const STATUS: Record<Listing['status'], string> = { active: 'En vente', reserved: 'Réservée', sold: 'Vendue', removed: 'Retirée' };
+const MODERATION: Record<NonNullable<Listing['moderation']>['state'], string> = {
+  pending: 'En vérification', hidden: 'Retirée par ReFripe', owner_banned: 'Compte fermé',
+};
 
 export function MyListingsScreen() {
   const router = useRouter();
@@ -68,7 +71,7 @@ function MyListingRow({ l, editing, onOpen, onEdit, onCancel, onSaved, onRemove 
   const active = l.status === 'active';
   return (
     <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]} testID={`myListings.${l.id}`}>
-      <Pressable accessibilityRole="button" onPress={onOpen} style={{ flexDirection: 'row', gap: 12 }}>
+      <Pressable accessibilityRole="button" onPress={l.moderation ? undefined : onOpen} style={{ flexDirection: 'row', gap: 12 }}>
         <Photo photo={l.photos[0]} id={l.id} style={styles.photo} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="headline" numberOfLines={2}>{l.title}</Text>
@@ -78,8 +81,15 @@ function MyListingRow({ l, editing, onOpen, onEdit, onCancel, onSaved, onRemove 
           </View>
           <Text variant="footnote" tone="dim">{l.sizeLabel}</Text>
           <View style={[styles.status, { backgroundColor: active ? c.moneyTint : c.paperDim }]}>
-            <Text variant="caption" style={{ color: active ? c.money : c.textDim }}>{STATUS[l.status]}</Text>
+            <Text variant="caption" style={{ color: active ? c.money : c.textDim }}>
+              {l.moderation ? MODERATION[l.moderation.state] : STATUS[l.status]}
+            </Text>
           </View>
+          {l.moderation?.state === 'pending' ? (
+            <Text variant="footnote" tone="dim">L'équipe la regarde, elle sera visible très vite.</Text>
+          ) : l.moderation?.reason ? (
+            <Text variant="footnote" tone="dim">{l.moderation.reason}</Text>
+          ) : null}
         </View>
       </Pressable>
       {active ? (

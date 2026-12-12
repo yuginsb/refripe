@@ -3,7 +3,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 
 import { publicUrl, supabase } from '@/lib/supabase';
 import { RepoError } from '../repository';
-import type { Listing, Photo, Profile } from '../types';
+import type { Listing, ListingModeration, Photo, Profile } from '../types';
 
 type Row = Record<string, unknown>;
 
@@ -11,7 +11,7 @@ export const PROFILE_COLUMNS = 'id,username,first_name,country,sex,city,district
 /** Columns of the public catalogue view `listings_public` (v4 adds defect_level). */
 export const LISTING_PUBLIC_COLUMNS = 'id,seller_id,title,description,price,old_price,item_type,size_type,size_value,size_label,gender,condition,defect_level,defect_comment,brand,color,city,district,photos,views_count,favorites_count,negotiable,delivery_methods,status,created_at,reserved_until,reserved_for,home_delivery,home_delivery_fee';
 /** Same on the `listings` table, readable by the seller only. */
-export const LISTING_OWN_COLUMNS = `${LISTING_PUBLIC_COLUMNS},min_offer`;
+export const LISTING_OWN_COLUMNS = `${LISTING_PUBLIC_COLUMNS},min_offer,moderation_state,moderation_reason`;
 
 export const BUCKETS = { listings: 'listing-photos', chat: 'chat-photos', disputes: 'dispute-photos', avatars: 'avatars' } as const;
 
@@ -69,6 +69,8 @@ export function mapProfile(r: Row): Profile {
   };
 }
 
+const MODERATED = new Set(['pending', 'hidden', 'owner_banned']);
+
 export function mapListing(r: Row): Listing {
   return {
     id: r.id as string,
@@ -101,6 +103,9 @@ export function mapListing(r: Row): Listing {
     createdAt: r.created_at as string,
     reservedUntil: (r.reserved_until as string) ?? null,
     reservedFor: (r.reserved_for as string) ?? null,
+    moderation: MODERATED.has(r.moderation_state as string)
+      ? { state: r.moderation_state as ListingModeration['state'], reason: (r.moderation_reason as string) ?? '' }
+      : null,
   };
 }
 

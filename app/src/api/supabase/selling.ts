@@ -30,7 +30,7 @@ export function supabaseSelling(): SellingRepo {
         }
         // city / district / old_price / counters are set by the insert trigger from my profile
         // (they are not in the column-level insert grant).
-        const { data, error } = await supabase().from('listings').insert({
+        const { error } = await supabase().from('listings').insert({
           id: listingId,
           seller_id: me,
           title: v.title,
@@ -53,8 +53,12 @@ export function supabaseSelling(): SellingRepo {
           delivery_methods: v.deliveryMethods,
           home_delivery: v.homeDelivery,
           home_delivery_fee: v.homeDeliveryFee,
-        }).select(LISTING_OWN_COLUMNS).single();
+        });
         throwIf(error);
+        // Read back after the insert: the moderation trigger may have put it « en vérification ».
+        const { data, error: readError } = await supabase().from('listings')
+          .select(LISTING_OWN_COLUMNS).eq('id', listingId).single();
+        throwIf(readError);
         return mapListing(data as Row);
       } catch (e) {
         if (uploaded.length) await supabase().storage.from(BUCKETS.listings).remove(uploaded).catch(() => {});
@@ -82,7 +86,7 @@ export function supabaseSelling(): SellingRepo {
     async myListings() {
       const me = await uid();
       const { data, error } = await supabase().from('listings').select(LISTING_OWN_COLUMNS)
-        .eq('seller_id', me).neq('status', 'removed').order('created_at', { ascending: false });
+        .eq('seller_id', me).or('status.neq.removed,moderation_state.in.(pending,hidden,owner_banned)').order('created_at', { ascending: false });
       throwIf(error);
       return ((data as Row[] | null) ?? []).map(mapListing);
     },

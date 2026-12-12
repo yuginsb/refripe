@@ -57,6 +57,14 @@ export interface Listing {
   createdAt: ISODate;
   reservedUntil: ISODate | null;  // only `reservedFor` may buy until then (2 h after an accepted offer)
   reservedFor: UUID | null;
+  /** Only on MY listings: checked or removed by the ReFripe team (status is then 'removed'). */
+  moderation?: ListingModeration | null;
+}
+
+export interface ListingModeration {
+  /** pending: en vérification, hidden: retirée par l'équipe, owner_banned: compte fermé. */
+  state: 'pending' | 'hidden' | 'owner_banned';
+  reason: string;
 }
 
 /** ISO 3166-1 alpha-2 code of an African country (see lib/geo). */
@@ -243,7 +251,7 @@ export interface ChatMessage {
 
 export type NotificationKind =
   | 'counter_offer' | 'price_drop' | 'new_in_size' | 'message' | 'streak' | 'order_update'
-  | 'offer_received' | 'offer_accepted' | 'offer_refused' | 'new_sale' | 'referral';
+  | 'offer_received' | 'offer_accepted' | 'offer_refused' | 'new_sale' | 'referral' | 'moderation';
 export interface AppNotification {
   id: UUID;
   kind: NotificationKind;

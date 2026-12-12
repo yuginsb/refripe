@@ -55,6 +55,8 @@ grant all on ids to anon, authenticated;
 create function pg_temp.id(p_k text) returns uuid language sql stable as $$ select v from ids where k = p_k $$;
 create function pg_temp.ok(p_msg text) returns void language plpgsql as $$ begin raise notice 'OK  %', p_msg; end $$;
 
+-- Modération (12/2026) : ce scénario publie sans vérification préalable (testée dans admin_scenario.sql).
+update public.app_settings set value = '0' where key = 'mod_review_first_listings';
 -- Base propre pour des compteurs déterministes : les annonces du seed sortent du catalogue.
 update public.listings set status = 'removed' where status <> 'removed';
 -- Ce scénario vérifie la tarification v4 (10 %, sans frais acheteur) : on la remet en place.
