@@ -97,14 +97,17 @@ Récompense :
 - « Comment ça marche » : commission et frais de protection lus dans les réglages.
 - Notifications : type `referral` (icône cadeau).
 
-## 9. Tests
+## 9. CGU
+
+Section 6 « Parrainage » des conditions d'utilisation (`app/src/content/legal.ts`) : conditions, durée de validité, limites, abus et droit de suspendre. La commission (5 %) et les frais de protection y sont aussi à jour.
+
+## 10. Tests
 
 - SQL : `supabase/tests/referral_scenario.sql` (lancé par `run_local.sh`).
 - App (dépôt démo) : `app/src/features/profile/__tests__/referral.test.ts`.
 
-## 10. Limites connues et suites
+## 11. Limites connues et suites
 
 - Un visiteur non connecté qui ouvre le lien de parrainage passe par la connexion : le code n'est pas encore conservé pendant l'inscription, il doit le retaper (il figure dans le message WhatsApp).
 - Pas d'écran d'administration : les réglages se changent dans le Table Editor de Supabase.
 - L'app Swift (gelée) ne connaît pas les frais de protection.
-- À ajouter aux CGU : conditions du parrainage, durée de validité, droit de suspendre en cas d'abus.
