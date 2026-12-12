@@ -129,11 +129,17 @@ export default function Annonce() {
         {l.photos[0] && 'url' in l.photos[0] ? <meta property="og:image" content={l.photos[0].url} /> : null}
       </Head>
       <ScrollView contentContainerStyle={{ paddingBottom: space.xxl }} style={{ flex: 1 }}>
-        <View style={[styles.max, wide && styles.maxWide, wide && { paddingHorizontal: gutter }]}>
+        {/* Back arrow above the photo, not on it (same arrow as the other pages). */}
+        <View style={[styles.backRow, { paddingTop: wide ? 8 : insets.top + 4, paddingHorizontal: wide ? gutter : space.gutter }]}>
+          <Pressable testID="product.back" accessibilityRole="button" accessibilityLabel="Retour" hitSlop={8} onPress={back} style={styles.backBtn}>
+            <Icon name="arrow-back" size={24} color={c.text} />
+          </Pressable>
+        </View>
+        <View style={[styles.max, wide && styles.maxWide, wide && { paddingHorizontal: gutter, paddingTop: 0 }]}>
           <View style={wide ? [styles.colGallery, { maxWidth: STRIP_STEP - 10 }] : undefined}>
             <Gallery photos={l.photos} id={l.id} title={l.title} strip={wide} />
-            <View style={[styles.overlayBar, { top: insets.top + 16 }]}>
-              <RoundButton testID="product.back" icon="chevron-back" label="Retour" onPress={back} />
+            <View style={[styles.overlayBar, { top: wide ? 16 : 24 }]}>
+              <View />
               <View style={{ flexDirection: 'row' }}>
                 <RoundButton testID="product.share" icon={Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline'} label="Partager" onPress={share} />
                 {!mine ? (
@@ -356,6 +362,8 @@ const styles = StyleSheet.create({
   offersBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.lg, borderWidth: 1, marginBottom: space.md },
   related: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: space.gutter, gap: space.xxl, marginTop: space.lg },
   relatedWide: { maxWidth: '100%' },
+  backRow: { flexDirection: 'row', width: '100%' },
+  backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10 },
   overlayBar: { position: 'absolute', left: 18, right: 18, flexDirection: 'row', justifyContent: 'space-between' },
   roundTarget: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   round: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
