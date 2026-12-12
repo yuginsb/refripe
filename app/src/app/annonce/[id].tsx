@@ -26,7 +26,7 @@ import { useLoad } from '@/lib/useLoad';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, fonts } from '@/theme/tokens';
-import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, useWebLayout, useWideWeb, type IconName } from '@/ui';
+import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, WebFooter, useWebLayout, useWideWeb, type IconName } from '@/ui';
 
 function RoundButton({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
   const { c } = useTheme();
@@ -224,6 +224,7 @@ export default function Annonce() {
             </View>
           ) : null}
         </View>
+        <WebFooter inset={0} />
       </ScrollView>
       <ListingMenu
         visible={menu}
@@ -362,7 +363,7 @@ const styles = StyleSheet.create({
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   title: { flex: 1, fontFamily: fonts.regular, fontSize: 20, lineHeight: 27 },
-  price: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, fontVariant: ['tabular-nums'] },
+  price: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, fontVariant: ['tabular-nums'] },
   details: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10, gap: 8 },
   detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   more: { width: 44, height: 36, alignItems: 'center', justifyContent: 'center', marginRight: -10 },

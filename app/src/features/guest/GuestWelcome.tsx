@@ -9,7 +9,7 @@ import { radius, space } from '@/theme/tokens';
 import { Button, Icon, type IconName, Text, useWideWeb } from '@/ui';
 
 const POINTS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'lock-closed-outline', title: 'Paiement protégé', text: 'Wave ou Orange Money, bloqué jusqu’à ta réception.' },
+  { icon: 'lock-closed-outline', title: 'Paiement protégé', text: 'Wave, bloqué jusqu’à ta réception.' },
   { icon: 'storefront-outline', title: 'Près de chez toi', text: 'En main propre ou livré à domicile.' },
   { icon: 'shirt-outline', title: 'Abidjan et Dakar', text: 'Des pièces vendues par des particuliers de ta ville.' },
 ];

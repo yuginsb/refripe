@@ -11,7 +11,7 @@ import { fcfa } from '@/lib/money';
 import { useLoad } from '@/lib/useLoad';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
-import { Button, Icon, type IconName, Screen, Text, useWideWeb } from '@/ui';
+import { Button, Icon, type IconName, Screen, Text, WebFooter, useWideWeb } from '@/ui';
 
 type Step = { icon: IconName; title: string; text: string };
 
@@ -29,14 +29,14 @@ export default function CommentCaMarche() {
   const buy: Step[] = [
     { icon: 'search-outline', title: 'Trouve ta pièce', text: 'Filtre par taille, commune, état et budget. Pas besoin de compte pour regarder.' },
     { icon: 'chatbubble-outline', title: 'Pose tes questions', text: 'Écris au vendeur ou à la vendeuse, ou fais une offre si le prix est négociable.' },
-    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: 'Wave ou Orange Money. L’argent reste bloqué chez ReFripe jusqu’à la réception.' },
+    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: 'Wave. L’argent reste bloqué chez ReFripe jusqu’à la réception.' },
     { icon: 'checkmark-circle-outline', title: 'Confirme la réception', text: `Tu récupères l’article, tu confirmes. Sans réponse de ta part, la vente se termine seule après ${hours} h.` },
   ];
   const sell: Step[] = [
     { icon: 'camera-outline', title: 'Photographie', text: 'Face, dos et un détail, à la lumière du jour. Décris les défauts s’il y en a.' },
     { icon: 'pricetag-outline', title: 'Fixe ton prix', text: 'Accepte ou non les offres, choisis la main propre, la livraison à domicile ou les deux.' },
     { icon: 'cube-outline', title: 'Remets l’article', text: 'En main propre ou au coursier qui livre à domicile, avec le code de retrait de la commande.' },
-    { icon: 'wallet-outline', title: 'Reçois ton argent', text: `Sur ton compte Wave ou Orange Money, moins la commission ReFripe de ${rate}.` },
+    { icon: 'wallet-outline', title: 'Reçois ton argent', text: `Sur ton compte Wave, moins la commission ReFripe de ${rate}.` },
   ];
 
   const Steps = ({ list }: { list: Step[] }) => (
@@ -58,7 +58,7 @@ export default function CommentCaMarche() {
     <Screen wide>
       <Head>
         <title>Comment ça marche | ReFripe</title>
-        <meta name="description" content="Acheter et vendre de la fripe à Abidjan et Dakar : paiement Wave ou Orange Money protégé jusqu'à la réception, remise en main propre ou livraison à domicile." />
+        <meta name="description" content="Acheter et vendre de la fripe à Abidjan et Dakar : paiement Wave protégé jusqu'à la réception, remise en main propre ou livraison à domicile." />
       </Head>
       <View style={{ gap: space.xxl, paddingVertical: space.xl }}>
         <View style={{ gap: space.sm, maxWidth: 680 }}>
@@ -93,6 +93,7 @@ export default function CommentCaMarche() {
           </View>
         ) : null}
       </View>
+      <WebFooter />
     </Screen>
   );
 }

@@ -134,7 +134,7 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
         {/* The article first: title above, a discreet price under it. */}
         <Text numberOfLines={1} style={{ color: c.text, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 }}>{listing.title}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 3 }}>
-          <Text style={{ fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
+          <Text style={{ fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
           {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, paddingRight: 44 }}>

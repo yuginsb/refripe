@@ -95,6 +95,11 @@ const UsersIcon: Glyph = require('phosphor-react-native/src/icons/Users').UsersI
 const WalletIcon: Glyph = require('phosphor-react-native/src/icons/Wallet').WalletIcon;
 const WarningCircleIcon: Glyph = require('phosphor-react-native/src/icons/WarningCircle').WarningCircleIcon;
 const WhatsappLogoIcon: Glyph = require('phosphor-react-native/src/icons/WhatsappLogo').WhatsappLogoIcon;
+const InstagramLogoIcon: Glyph = require('phosphor-react-native/src/icons/InstagramLogo').InstagramLogoIcon;
+const TiktokLogoIcon: Glyph = require('phosphor-react-native/src/icons/TiktokLogo').TiktokLogoIcon;
+const FacebookLogoIcon: Glyph = require('phosphor-react-native/src/icons/FacebookLogo').FacebookLogoIcon;
+const GooglePlayLogoIcon: Glyph = require('phosphor-react-native/src/icons/GooglePlayLogo').GooglePlayLogoIcon;
+const CookieIcon: Glyph = require('phosphor-react-native/src/icons/Cookie').CookieIcon;
 const XIcon: Glyph = require('phosphor-react-native/src/icons/X').XIcon;
 const XCircleIcon: Glyph = require('phosphor-react-native/src/icons/XCircle').XCircleIcon;
 /* eslint-enable @typescript-eslint/no-require-imports */
@@ -156,6 +161,11 @@ const ICONS = {
   'logo-whatsapp': [WhatsappLogoIcon, false],
   'logo-google': [GoogleLogoIcon, false],
   'logo-apple': [AppleLogoIcon, true],
+  'logo-instagram': [InstagramLogoIcon, false],
+  'logo-tiktok': [TiktokLogoIcon, false],
+  'logo-facebook': [FacebookLogoIcon, false],
+  'logo-google-playstore': [GooglePlayLogoIcon, true],
+  'cookie-outline': [CookieIcon, false],
   'moon-outline': [MoonIcon, false],
   'notifications': [BellIcon, true],
   'notifications-off-outline': [BellSlashIcon, false],

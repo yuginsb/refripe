@@ -19,7 +19,7 @@ import { activeFilterCount, filterStore, useFilters } from '@/features/catalog/f
 import { useFeed } from '@/features/catalog/useFeed';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
-import { Button, Chip, CountPin, ErrorState, Icon, Loading, Screen, Text, Wordmark, useWebLayout, useWideWeb } from '@/ui';
+import { Button, Chip, CountPin, ErrorState, Icon, Loading, Screen, Text, WebFooter, Wordmark, useWebLayout, useWideWeb } from '@/ui';
 
 const WEB = Platform.OS === 'web';
 
@@ -107,7 +107,7 @@ export default function Accueil() {
     <Screen wide scroll={false} padded={false}>
       <Head>
         <title>ReFripe, la fripe d&apos;Abidjan et de Dakar</title>
-        <meta name="description" content="Vêtements de seconde main entre particuliers à Abidjan et Dakar. Paiement Wave ou Orange Money protégé jusqu'à la réception." />
+        <meta name="description" content="Vêtements de seconde main entre particuliers à Abidjan et Dakar. Paiement Wave protégé jusqu'à la réception." />
       </Head>
       {wide ? (
         <View style={{ paddingHorizontal: gutter }}>
@@ -159,6 +159,7 @@ export default function Accueil() {
           refreshing={feed.refreshing}
           onRefresh={feed.refresh}
           onEndReached={feed.loadMore}
+          footer={<WebFooter inset={wide ? gutter - 10 : space.gutter - 6} />}
           loadingMore={feed.loadingMore}
         />
       )}

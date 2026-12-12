@@ -19,7 +19,7 @@ type Slide = { eyebrow: string; before: string; hot: string; sub: string; brand?
 
 const SLIDES: Slide[] = [
   { eyebrow: 'Mode durable, style unique', before: 'Donne une seconde vie à tes ', hot: 'vêtements\u00a0!', sub: 'Achète, vends, recycle avec ', brand: true, cta: 'Explorer la boutique', action: 'shop' },
-  { eyebrow: 'Vide ton dressing', before: 'Tes vêtements dorment\u00a0? ', hot: 'Vends-les.', sub: 'Quelques photos, un prix, paiement par Wave ou Orange Money.', cta: 'Vendre un article', action: 'sell' },
+  { eyebrow: 'Vide ton dressing', before: 'Tes vêtements dorment\u00a0? ', hot: 'Vends-les.', sub: 'Quelques photos, un prix, paiement par Wave.', cta: 'Vendre un article', action: 'sell' },
   { eyebrow: 'Achat protégé', before: 'Paie en toute ', hot: 'sérénité.', sub: 'Ton argent reste bloqué jusqu’à la réception.', cta: 'Comment ça marche', action: 'how' },
   { eyebrow: 'Abidjan et Dakar', before: 'Des pièces uniques ', hot: 'près de chez toi.', sub: 'En main propre ou livré chez toi.', cta: 'Voir les nouveautés', action: 'new' },
 ];

@@ -12,7 +12,7 @@ import { DELIVERY, homeDeliveryTerms, itemTypeLabel, paymentLabel, paymentsFor }
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
-import { Button, EmptyState, ErrorState, Field, Group, Icon, Loading, Photo, Screen, Text } from '@/ui';
+import { Button, EmptyState, ErrorState, Field, Group, Icon, Loading, PhoneField, Photo, Screen, Text } from '@/ui';
 
 import { Banner, Card, Line, RadioRow } from './components';
 import { acceptedAmount, normalizePhone, orderTotal, reservedLabel, sortedDelivery } from './logic';
@@ -107,13 +107,13 @@ export function PaymentScreen() {
     if (home && address.trim().length < 5) { setAddressError('Indique ton adresse : commune, quartier, repère'); setEditAddress(true); return; }
     setAddressError(null);
     if (needsPhone) {
-      const p = normalizePhone(phone, profile?.city ?? 'Abidjan');
-      if (!p) { setPhoneError('Numéro invalide'); return; }
+      const p = /^0\d{9}$/.test(phone) ? normalizePhone(phone, 'Abidjan') : null;
+      if (!p) { setPhoneError('Numéro ivoirien à 10 chiffres commençant par 0 (ex. 07 07 07 07 07)'); return; }
       setPhoneError(null);
     }
     setBusy(true);
     try {
-      if (needsPhone) { await repo.setPaymentPhone(normalizePhone(phone, profile?.city ?? 'Abidjan')!); setNeedsPhone(false); }
+      if (needsPhone) { await repo.setPaymentPhone(normalizePhone(phone, 'Abidjan')!); setNeedsPhone(false); }
       let order = existing;
       if (order && (order.delivery !== delivery || order.payment !== payment || (home && (order.deliveryAddress ?? '') !== address.trim()))) {
         await repo.advanceOrder(order.id, 'CANCELLED');
@@ -191,7 +191,7 @@ export function PaymentScreen() {
     <Screen edges={['bottom']} bottom={
       <View style={{ gap: 8 }}>
         {submitError ? <Text variant="footnote" tone="danger" center>{submitError}</Text> : null}
-        <Button title={`Payer ${fcfa(total)} avec ${provider}`} onPress={submit} loading={busy} testID="pay.submit" />
+        <Button title={`Payer ${fcfa(total)}`} onPress={submit} loading={busy} testID="pay.submit" />
       </View>
     }>
       <View style={[styles.article, { borderBottomColor: c.line }]}>
@@ -242,21 +242,21 @@ export function PaymentScreen() {
           )
         ) : null}
 
-        <Group title="Payer avec">
-          {payments.map((p, i) => (
-            <RadioRow key={p.value} testID={`pay.method.${p.value}`} title={p.label} selected={payment === p.value} onPress={() => setPayment(p.value)} last={i === payments.length - 1} />
-          ))}
-        </Group>
+        {/* Wave only for now: no choice to show until another method is connected. */}
+        {payments.length > 1 ? (
+          <Group title="Payer avec">
+            {payments.map((p, i) => (
+              <RadioRow key={p.value} testID={`pay.method.${p.value}`} title={p.label} selected={payment === p.value} onPress={() => setPayment(p.value)} last={i === payments.length - 1} />
+            ))}
+          </Group>
+        ) : null}
 
         {needsPhone ? (
-          <Field
+          <PhoneField
             testID="pay.phone"
-            label={`Numéro ${provider}`}
+            label={`Ton numéro ${provider}`}
             value={phone}
-            onChangeText={(t) => { setPhone(t); setPhoneError(null); }}
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            placeholder={profile?.country === 'SN' ? '+221 77 123 45 67' : '+225 07 07 07 07 07'}
+            onChange={(d) => { setPhone(d); setPhoneError(null); }}
             error={phoneError}
           />
         ) : null}

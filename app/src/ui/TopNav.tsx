@@ -53,7 +53,6 @@ const ICONS: IconLink[] = [
   { href: '/notifications', label: 'Notifications', icon: 'notifications-outline', iconOn: 'notifications', match: (p) => p.startsWith('/notifications'), testID: 'nav.notifications' },
   { href: '/messages', label: 'Messages', icon: 'chatbubble-outline', iconOn: 'chatbubble', match: (p) => /^\/(messages|conversation|offre|litige)/.test(p), testID: 'nav.messages' },
   { href: '/favoris', label: 'Favoris', icon: 'heart-outline', iconOn: 'heart', match: (p) => p.startsWith('/favoris'), testID: 'nav.favoris' },
-  { href: '/achats', label: 'Mes achats', icon: 'bag-handle-outline', iconOn: 'bag-handle', match: (p) => /^\/(achats|commande|paiement)/.test(p), testID: 'nav.achats' },
 ];
 
 /**

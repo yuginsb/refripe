@@ -6,7 +6,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, space } from '@/theme/tokens';
-import { Screen, Text, useWideWeb } from '@/ui';
+import { Screen, Text, WebFooter, useWideWeb } from '@/ui';
 
 type Block =
   | { kind: 'h'; text: string }
@@ -55,12 +55,12 @@ function Inline({ text }: { text: string }) {
   return <>{parts}</>;
 }
 
-export function LegalPage({ title, updated, md, description }: { title: string; updated: string; md: string; description: string }) {
+export function LegalPage({ title, updated, md, description, children }: { title: string; updated: string; md: string; description: string; children?: ReactNode }) {
   const { c } = useTheme();
   const wide = useWideWeb();
   const blocks = parse(md);
   return (
-    <Screen edges={['bottom']}>
+    <Screen edges={['bottom']} wide>
       <Head>
         <title>{`${title} | ReFripe`}</title>
         <meta name="description" content={description} />
@@ -121,7 +121,9 @@ export function LegalPage({ title, updated, md, description }: { title: string; 
             }
           }
         })}
+        {children}
       </View>
+      <WebFooter />
     </Screen>
   );
 }

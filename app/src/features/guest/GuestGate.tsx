@@ -13,7 +13,7 @@ export type GateKind = 'favoris' | 'vendre' | 'messages' | 'profil';
 
 const COPY: Record<GateKind, { icon: IconName; title: string; text: string; cta: string; mode: 'login' | 'signup' }> = {
   favoris: { icon: 'heart-outline', title: 'Garde les pièces qui te plaisent', text: 'Avec un compte, tes favoris te suivent sur ton téléphone et ton ordinateur, et une alerte t’arrive quand leur prix baisse.', cta: 'Créer un compte', mode: 'signup' },
-  vendre: { icon: 'pricetag-outline', title: 'Vends ce que tu ne portes plus', text: 'Quelques photos, un prix, et ton annonce est en ligne. Le paiement arrive sur Wave ou Orange Money dès que la réception est confirmée.', cta: 'Commencer à vendre', mode: 'signup' },
+  vendre: { icon: 'pricetag-outline', title: 'Vends ce que tu ne portes plus', text: 'Quelques photos, un prix, et ton annonce est en ligne. Le paiement arrive sur Wave dès que la réception est confirmée.', cta: 'Commencer à vendre', mode: 'signup' },
   messages: { icon: 'chatbubble-outline', title: 'Discute avec les vendeurs et vendeuses', text: 'Pose tes questions, négocie, fixe un rendez-vous de remise : tout se passe ici, sans donner ton numéro.', cta: 'Créer un compte', mode: 'signup' },
   profil: { icon: 'person-outline', title: 'Ton compte ReFripe', text: 'Tes achats, tes ventes, ton dressing et tes réglages.', cta: 'Créer un compte', mode: 'signup' },
 };

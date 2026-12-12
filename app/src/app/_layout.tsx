@@ -105,6 +105,7 @@ function RootStack() {
           <Stack.Screen name="membre/[id]" options={{ title: '' }} />
           <Stack.Screen name="comment-ca-marche" options={{ title: 'Comment ça marche' }} />
           <Stack.Screen name="cgu" options={{ title: 'Conditions d’utilisation' }} />
+          <Stack.Screen name="cookies" options={{ title: 'Cookies' }} />
           <Stack.Screen name="confidentialite" options={{ title: 'Confidentialité' }} />
         </Stack.Protected>
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />

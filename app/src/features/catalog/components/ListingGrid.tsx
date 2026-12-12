@@ -1,4 +1,4 @@
-import type { JSX, Ref } from 'react';
+import type { JSX, ReactNode, Ref } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
@@ -14,11 +14,13 @@ import { ListingCard } from './ListingCard';
 
 /** Responsive grid (2 columns on phones, 3–4 on large web screens) of listing cards, with optional header, empty state, refresh and pagination. */
 export function ListingGrid({
-  listings, header, empty, refreshing = false, onRefresh, onEndReached, loadingMore, testID, listRef,
+  listings, header, empty, refreshing = false, onRefresh, onEndReached, loadingMore, testID, listRef, footer,
 }: {
   listings: Listing[]; header?: JSX.Element | null; empty?: JSX.Element | null; refreshing?: boolean;
   onRefresh?: () => void; onEndReached?: () => void; loadingMore?: boolean; testID?: string;
   listRef?: Ref<FlatList<Listing>>;
+  /** Shown once the end of the list is reached (web footer). */
+  footer?: ReactNode;
 }) {
   const router = useRouter();
   const { c } = useTheme();
@@ -37,7 +39,7 @@ export function ListingGrid({
       numColumns={cols}
       ListHeaderComponent={header ?? undefined}
       ListEmptyComponent={empty ?? undefined}
-      ListFooterComponent={loadingMore ? <Loading /> : <View style={{ height: space.xxl }} />}
+      ListFooterComponent={loadingMore ? <Loading /> : footer ? <>{footer}</> : <View style={{ height: space.xxl }} />}
       // Large screens: an incomplete last row sits in the middle, not against the left edge.
       columnWrapperStyle={[styles.row, wide && { justifyContent: 'center' }]}
       contentContainerStyle={[styles.content, wide && { maxWidth: '100%', paddingHorizontal: gutter - 10 }]}

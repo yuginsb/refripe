@@ -149,9 +149,12 @@ export const PAYMENTS: { value: PaymentMethod; label: string; countries: string[
   { value: 'orange_money', label: 'Orange Money', countries: ['CI', 'SN', 'ML', 'BF', 'CM', 'GN', 'NE', 'CD', 'CF', 'MG', 'BW', 'LR', 'SL', 'GW'] },
 ];
 /** Methods open in a country (all of them when none matches, so nobody is stuck). */
+/** Connected today: Wave only (Orange Money comes later). */
+const ENABLED_PAYMENTS: PaymentMethod[] = ['wave'];
 export const paymentsFor = (country: string | null | undefined) => {
-  const list = PAYMENTS.filter((p) => !country || p.countries.includes(country));
-  return list.length ? list : PAYMENTS;
+  const open = PAYMENTS.filter((p) => ENABLED_PAYMENTS.includes(p.value));
+  const list = open.filter((p) => !country || p.countries.includes(country));
+  return list.length ? list : open;
 };
 export const paymentLabel = (p: PaymentMethod) => PAYMENTS.find((x) => x.value === p)?.label ?? '';
 
