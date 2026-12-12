@@ -1,8 +1,8 @@
 // Legal pages (CGU, confidentialité): a small markdown reader for the texts of content/legal.ts.
 import { useRouter } from 'expo-router';
 import Head from 'expo-router/head';
-import type { ReactNode } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, space } from '@/theme/tokens';
@@ -55,8 +55,18 @@ function Inline({ text }: { text: string }) {
   return <>{parts}</>;
 }
 
-export function LegalPage({ title, updated, md, description, children }: { title: string; updated: string; md: string; description: string; children?: ReactNode }) {
+/** « Confiance et sécurité » → « confiance-et-securite » (anchor of a heading). */
+export const slug = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export function LegalPage({ title, updated, md, description, children }: { title: string; updated?: string; md: string; description: string; children?: ReactNode }) {
   const { c } = useTheme();
+  // Web: open on the section named in the address (#acheter, #parametres…).
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.location.hash) return undefined;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 300);
+    return () => clearTimeout(t);
+  }, []);
   const wide = useWideWeb();
   const blocks = parse(md);
   return (
@@ -68,12 +78,12 @@ export function LegalPage({ title, updated, md, description, children }: { title
       <View style={{ gap: space.lg, paddingVertical: space.lg, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
         <View style={{ gap: 4 }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: wide ? 30 : 24, lineHeight: wide ? 38 : 31, color: c.text }}>{title}</Text>
-          <Text variant="footnote" tone="dim">Mis à jour le {updated}</Text>
+          {updated ? <Text variant="footnote" tone="dim">Mis à jour le {updated}</Text> : null}
         </View>
         {blocks.map((b, i) => {
           switch (b.kind) {
             case 'h':
-              return <Text key={i} variant="title3" style={{ marginTop: space.md }}>{b.text}</Text>;
+              return <Text key={i} nativeID={slug(b.text)} variant="title3" style={{ marginTop: space.md }}>{b.text}</Text>;
             case 'p':
               return <Text key={i} variant="body" style={styles.p}><Inline text={b.text} /></Text>;
             case 'ul':

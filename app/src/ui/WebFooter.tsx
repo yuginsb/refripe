@@ -11,6 +11,27 @@ import { Text } from './Text';
 import { useWebLayout } from './TopNav';
 import { Wordmark } from './Wordmark';
 
+/** Link columns, as on the big marketplaces, for our context. */
+const COLUMNS: { title: string; links: { label: string; href: Href }[] }[] = [
+  { title: 'ReFripe', links: [
+    { label: 'À propos de ReFripe', href: '/a-propos' },
+    { label: 'La seconde main, c’est durable', href: '/a-propos#la-seconde-main-c-est-durable' as Href },
+    { label: 'Nous contacter', href: '/a-propos#contact' as Href },
+  ] },
+  { title: 'Découvrir', links: [
+    { label: 'Comment ça marche ?', href: '/comment-ca-marche' },
+    { label: 'Applications mobiles', href: '/a-propos#applications-mobiles' as Href },
+    { label: 'Vendre un article', href: '/vendre' },
+  ] },
+  { title: 'Aide', links: [
+    { label: 'Centre d’aide', href: '/aide' },
+    { label: 'Acheter', href: '/aide#acheter' as Href },
+    { label: 'Vendre', href: '/aide#vendre' as Href },
+    { label: 'Paiement et livraison', href: '/aide#paiement-et-livraison' as Href },
+    { label: 'Confiance et sécurité', href: '/aide#confiance-et-securite' as Href },
+  ] },
+];
+
 const LEGAL: { label: string; href: Href }[] = [
   { label: 'Protection de la vie privée', href: '/confidentialite' },
   { label: 'Politique de cookies', href: '/cookies' },
@@ -36,6 +57,21 @@ export function WebFooter({ inset }: { inset?: number }) {
           <Text variant="callout" tone="dim">La fripe en ligne, entre particuliers, à Abidjan. Paiement protégé jusqu&apos;à la réception.</Text>
         </View>
 
+        {COLUMNS.map((col) => (
+          <View key={col.title} style={{ gap: 10, minWidth: 170 }}>
+            <Text variant="headline" style={{ fontFamily: fonts.regular, color: c.textDim }}>{col.title}</Text>
+            {col.links.map((l) => (
+              <Pressable key={l.label} accessibilityRole="link" onPress={() => router.push(l.href)}>
+                {({ hovered }: { pressed: boolean; hovered?: boolean }) => (
+                  <Text variant="callout" tone="dim" style={hovered ? { textDecorationLine: 'underline', color: c.text } : undefined}>{l.label}</Text>
+                )}
+              </Pressable>
+            ))}
+          </View>
+        ))}
+      </View>
+
+      <View style={[styles.second, { borderTopColor: c.line }, !wide && { flexDirection: 'column', gap: 24 }]}>
         <View style={{ gap: 12 }}>
           <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Télécharge l&apos;app</Text>
           <View style={styles.stores}>
@@ -67,7 +103,7 @@ export function WebFooter({ inset }: { inset?: number }) {
         </View>
       </View>
 
-      <View style={[styles.bottom, { borderTopColor: c.line }]}>
+      <View style={[styles.bottom, { borderTopColor: c.line }, !wide && { flexDirection: 'column', alignItems: 'flex-start' }]}>
         <Text variant="footnote" tone="dim">© {new Date().getFullYear()} ReFripe</Text>
         <View style={styles.legal}>
           {LEGAL.map((l) => (
@@ -89,6 +125,7 @@ const styles = StyleSheet.create({
   stores: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   store: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: radius.control, paddingHorizontal: 14, paddingVertical: 8, minWidth: 150 },
   social: { width: 40, height: 40, borderRadius: radius.control, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  second: { marginTop: 28, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
   bottom: { marginTop: 28, paddingTop: 18, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'space-between', alignItems: 'center' },
-  legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 8 },
+  legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 8, flexShrink: 1 },
 });

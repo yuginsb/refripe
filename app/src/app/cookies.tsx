@@ -1,6 +1,5 @@
 // Public page: politique de cookies, with the settings (essential only, nothing to switch on today).
-import { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { COOKIES_MD, LEGAL_UPDATED } from '@/content/legal';
 import { LegalPage } from '@/features/legal/LegalPage';
@@ -22,12 +21,6 @@ function Setting({ title, text, state }: { title: string; text: string; state: s
 }
 
 export default function Route() {
-  // « Paramètres des cookies » in the footer lands on #parametres.
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined' || window.location.hash !== '#parametres') return undefined;
-    const t = setTimeout(() => document.getElementById('parametres')?.scrollIntoView({ behavior: 'smooth' }), 300);
-    return () => clearTimeout(t);
-  }, []);
   return (
     <LegalPage title="Politique de cookies" updated={LEGAL_UPDATED} md={COOKIES_MD}
       description="ReFripe n'utilise ni cookies publicitaires ni pistage : seulement ce qu'il faut pour te connecter et vendre.">
