@@ -99,6 +99,15 @@ function RootStack() {
           <Stack.Screen name="bloques" options={{ title: 'Membres bloqués' }} />
           <Stack.Screen name="mes-annonces" options={{ title: 'Mon dressing' }} />
           <Stack.Screen name="parrainage" options={{ title: 'Parrainage' }} />
+          <Stack.Screen name="sanctions" options={{ title: 'Avertissements et sanctions' }} />
+          {/* Back-office: every screen checks the staff role, and every admin_* call is checked server-side. */}
+          <Stack.Screen name="admin/index" options={{ title: 'Espace équipe' }} />
+          <Stack.Screen name="admin/moderation" options={{ title: 'Modération' }} />
+          <Stack.Screen name="admin/membres" options={{ title: 'Membres' }} />
+          <Stack.Screen name="admin/contestations" options={{ title: 'Contestations' }} />
+          <Stack.Screen name="admin/litiges" options={{ title: 'Litiges' }} />
+          <Stack.Screen name="admin/reglages" options={{ title: 'Réglages' }} />
+          <Stack.Screen name="admin/journal" options={{ title: 'Journal' }} />
         </Stack.Protected>
         {/* Public pages (shared on WhatsApp): readable without an account; actions ask to sign in. */}
         <Stack.Protected guard={status === 'ready' || status === 'signedOut'}>

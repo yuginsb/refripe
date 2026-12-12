@@ -12,6 +12,7 @@ import { shareLink } from './share';
 export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; onView: () => void; onAnother: () => void }) {
   const { c } = useTheme();
   const toast = useToast();
+  const pending = listing.moderation?.state === 'pending';
   const share = async () => {
     try {
       const r = await shareLink(`${WEB_URL}/annonce/${listing.id}`, `${listing.title} à ${fcfa(listing.price)} sur ReFripe`);
@@ -24,7 +25,10 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
         <View style={styles.check}>
           <Icon name="checkmark-circle-outline" size={56} color={c.money} />
         </View>
-        <Text variant="largeTitle" center>C'est en ligne !</Text>
+        <Text variant="largeTitle" center>{pending ? 'Presque en ligne' : "C'est en ligne !"}</Text>
+        {pending ? (
+          <Text variant="body" tone="dim" center>L'équipe ReFripe vérifie ton annonce. Tu reçois une notification dès qu'elle est visible.</Text>
+        ) : null}
         <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]}>
           <Photo photo={listing.photos[0]} id={listing.id} style={styles.photo} />
           <View style={{ flex: 1, gap: 2 }}>
@@ -34,8 +38,12 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
           </View>
         </View>
         <View style={{ alignSelf: 'stretch', gap: 10 }}>
-          <Button testID="sell.view" title="Voir l'annonce" onPress={onView} />
-          <Button testID="sell.share" title="Partager" icon="share-outline" kind="secondary" onPress={share} />
+          {pending ? null : (
+            <>
+              <Button testID="sell.view" title="Voir l'annonce" onPress={onView} />
+              <Button testID="sell.share" title="Partager" icon="share-outline" kind="secondary" onPress={share} />
+            </>
+          )}
           <Button testID="sell.another" title="Vendre un autre article" kind="ghost" onPress={onAnother} />
         </View>
       </View>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 
 import { repo } from '@/api';
+import { admin, type StaffRole } from '@/api/admin';
 import type { Preferences, SizeType } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { SIZES } from '@/lib/catalog';
@@ -29,7 +30,14 @@ export function SettingsScreen() {
   const [prefs, setPrefs] = useState<Preferences | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const [staffRole, setStaffRole] = useState<StaffRole | null>(null);
+  const [sanctions, setSanctions] = useState(0);
+
   useEffect(() => { repo.loadPreferences().then(setPrefs).catch(() => setPrefs(null)); }, []);
+  useEffect(() => {
+    admin.myStaffRole().then(setStaffRole).catch(() => setStaffRole(null));
+    admin.mySanctions().then((l) => setSanctions(l.length)).catch(() => setSanctions(0));
+  }, []);
 
   const setSize = async (type: SizeType, value: string) => {
     if (!prefs) return;
@@ -87,6 +95,13 @@ export function SettingsScreen() {
         </View>
 
         <Group>
+          {staffRole ? (
+            <Row icon="key-outline" title="Espace équipe" onPress={() => router.push('/admin')} testID="settings.admin" />
+          ) : null}
+          {sanctions ? (
+            <Row icon="shield-checkmark-outline" title="Avertissements et sanctions" value={String(sanctions)}
+              onPress={() => router.push('/sanctions')} testID="settings.sanctions" />
+          ) : null}
           <Row icon="ban-outline" title="Membres bloqués" onPress={() => router.push('/bloques')} testID="settings.blocked" />
           <Row icon="logo-whatsapp" title="Aide" onPress={() => open(HELP_URL)} />
           <Row icon="document-text-outline" title="Conditions d'utilisation" onPress={() => router.push('/cgu')} />
