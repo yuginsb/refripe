@@ -7,9 +7,9 @@ import { repo } from '@/api';
 import type { Listing, OfferThread } from '@/api/types';
 import { fcfa, parseFcfa } from '@/lib/money';
 import { radius, space } from '@/theme/tokens';
-import { Button, Chip, ErrorState, Field, Loading, Photo, Screen, Text, useToast } from '@/ui';
+import { Button, ErrorState, Field, Loading, Photo, Screen, Text, useToast } from '@/ui';
 
-import { buyerOfferCount, lastRound, MAX_OFFERS, quickAmounts } from './logic';
+import { buyerOfferCount, lastRound, MAX_OFFERS } from './logic';
 
 export function OfferScreen() {
   const { listingId, threadId } = useLocalSearchParams<{ listingId: string; threadId?: string }>();
@@ -95,15 +95,9 @@ export function OfferScreen() {
         suffix="FCFA"
         error={formError}
         autoFocus
-        style={{ fontSize: 22 }}
+        variant="line"
+        width={220}
       />
-      {!counter ? (
-        <View style={styles.chips}>
-          {quickAmounts(listing.price).filter((q) => q.amount > floor).map((q) => (
-            <Chip key={q.label} label={`${q.label} : ${fcfa(q.amount, false)}`} selected={amount === q.amount} onPress={() => { setText(String(q.amount)); setFormError(null); }} />
-          ))}
-        </View>
-      ) : null}
       {!counter ? <Text variant="footnote" tone="dim" style={{ marginTop: space.lg }}>Offre {Math.min(n, MAX_OFFERS)} sur {MAX_OFFERS}</Text> : null}
     </Screen>
   );
@@ -112,5 +106,4 @@ export function OfferScreen() {
 const styles = StyleSheet.create({
   summary: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: space.lg },
   thumb: { width: 64, height: 64, borderRadius: radius.md },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: space.md },
 });

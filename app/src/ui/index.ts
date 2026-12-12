@@ -18,3 +18,4 @@ export * from './BackButton';
 export * from './CountPin';
 export * from './PhoneField';
 export * from './WebFooter';
+export * from './DialogHost';

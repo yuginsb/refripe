@@ -42,10 +42,9 @@ export function useWebLayout() {
  */
 function useGoTab() {
   const router = useRouter();
-  return (href: Href) => {
-    if (router.canDismiss()) router.dismissAll();
-    router.navigate(href);
-  };
+  // No dismissAll() first: on a page opened directly from a link (no tab screen below it), dismissAll
+  // landed on the home tab and the navigation that followed was lost. navigate() finds the tab itself.
+  return (href: Href) => { router.navigate(href); };
 }
 
 type IconLink = { href: Href; label: string; icon: IconName; iconOn: IconName; match: (p: string) => boolean; testID: string };
@@ -141,7 +140,7 @@ export function TopNav() {
           {signedIn ? ICONS.map(iconBtn) : iconBtn(ICONS[2])}
           {compact ? null : <AppearanceButton compact testID="nav.appearance" />}
           {signedIn ? (
-            <Pressable testID="nav.profil" accessibilityRole="link" accessibilityLabel="Profil" onPress={() => goTab('/profil')}
+            <Pressable testID="nav.profil" accessibilityRole="link" accessibilityLabel="Profil" onPress={() => goTab('/(tabs)/profil')}
               style={[styles.avatar, pathname.startsWith('/profil') && { borderColor: c.accent }]}>
               <Avatar profile={profile} size={34} />
             </Pressable>

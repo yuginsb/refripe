@@ -69,16 +69,17 @@ export function OrderScreen() {
   };
 
   const confirmReception = async () => {
-    if (!(await confirm('Tu as l’article en main ?', `Vérifie qu’il correspond à l’annonce. ${cap(sellerName)} sera ${agree('payé', other?.sex)} tout de suite.`, 'J’ai reçu l’article'))) return;
+    if (!(await confirm('Tu as l’article en main ?', `Vérifie qu’il correspond à l’annonce. ${cap(sellerName)} sera ${agree('payé', other?.sex)} tout de suite.`, 'Oui, reçu'))) return;
     await run('confirm', () => repo.confirmReceived(order.id), 'Merci !');
     // Straight to the review while the purchase is fresh.
     router.push({ pathname: '/avis/[orderId]', params: { orderId: order.id } });
   };
   const courier = order.delivery === 'yango';
   const handOver = async () => {
-    const who = cap(theRole('buyer', other?.sex));
+    const who = order.buyerName || cap(theRole('buyer', other?.sex));
     if (!(await confirm(courier ? 'Article confié au coursier ?' : 'Article remis ?',
-      `${who} sera ${agree('prévenu', other?.sex)} et aura 72 h pour confirmer la réception ou signaler un problème. Sans réponse, tu reçois ton argent.`, 'Oui'))) return;
+      `${who} va recevoir une notification et aura 72 h pour confirmer la réception ou signaler un problème. Sans réponse, tu reçois ton argent.`,
+      'Confirmer'))) return;
     await run('handover', () => repo.markHandedOver(order.id), 'Remise enregistrée');
   };
   const cancel = async () => {

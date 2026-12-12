@@ -13,7 +13,7 @@ import { AuthProvider, useSession } from '@/auth/AuthProvider';
 import { GUEST_BROWSING, takeReturnPath } from '@/auth/guest';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
-import { BackButton, ToastProvider, TopNav, useWideWeb } from '@/ui';
+import { BackButton, DialogHost, ToastProvider, TopNav, useWideWeb } from '@/ui';
 import { Platform, View } from 'react-native';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -58,6 +58,7 @@ function RootStack() {
   return (
     <NavThemeProvider value={navTheme}>
       <StatusBar style={dark ? 'light' : 'dark'} />
+      {Platform.OS === 'web' ? <DialogHost /> : null}
       <View style={{ flex: 1, backgroundColor: c.paper }}>
       {wide && status !== 'needsProfile' ? <TopNav /> : null}
       <Stack

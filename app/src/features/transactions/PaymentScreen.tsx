@@ -10,6 +10,7 @@ import type { DeliveryMethod, Listing, Order, PaymentMethod, PaymentSession } fr
 import { useSession } from '@/auth/AuthProvider';
 import { DELIVERY, homeDeliveryTerms, itemTypeLabel, paymentLabel, paymentsFor } from '@/lib/catalog';
 import { buyerFee, fcfa } from '@/lib/money';
+import { confirm } from '@/lib/confirm';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
 import { Button, EmptyState, ErrorState, Field, Group, Icon, Loading, PhoneField, Photo, Screen, Text } from '@/ui';
@@ -125,6 +126,9 @@ export function PaymentScreen() {
       if (!p) { setPhoneError('Numéro ivoirien à 10 chiffres commençant par 0 (ex. 07 07 07 07 07)'); return; }
       setPhoneError(null);
     }
+    if (!(await confirm('Confirmer le paiement ?',
+      `Tu vas payer ${fcfa(total)} avec ${provider} pour « ${listing!.title} ». L’argent reste bloqué chez ReFripe jusqu’à ce que tu confirmes la réception.`,
+      'Payer'))) return;
     setBusy(true);
     try {
       if (needsPhone) { await repo.setPaymentPhone(normalizePhone(phone, 'Abidjan')!); setNeedsPhone(false); }
