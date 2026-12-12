@@ -59,6 +59,9 @@ export function supabaseSelling(): SellingRepo {
         const { data, error: readError } = await supabase().from('listings')
           .select(LISTING_OWN_COLUMNS).eq('id', listingId).single();
         throwIf(readError);
+        // Automatic photo check (nudity, violence) in the background: a flagged photo puts the listing
+        // « en vérification ». Not awaited; a missed call is caught by the scheduled scan.
+        void supabase().functions.invoke('scan-photos', { body: { listing_id: listingId } }).catch(() => {});
         return mapListing(data as Row);
       } catch (e) {
         if (uploaded.length) await supabase().storage.from(BUCKETS.listings).remove(uploaded).catch(() => {});

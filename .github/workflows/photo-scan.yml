@@ -1,0 +1,31 @@
+# Analyse les photos d'annonces restées « à analyser » (app fermée juste après la publication, panne…).
+# Appelle l'Edge Function scan-photos avec le secret PHOTO_SCAN_SECRET, toutes les 30 minutes.
+name: Photo scan
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      PHOTO_SCAN_SECRET: ${{ secrets.PHOTO_SCAN_SECRET }}
+    steps:
+      - name: Call scan-photos
+        run: |
+          if [ -z "$PHOTO_SCAN_SECRET" ] || [ -z "$SUPABASE_PROJECT_REF" ]; then
+            echo "::notice::PHOTO_SCAN_SECRET absent : rien à faire."
+            exit 0
+          fi
+          curl -sS --fail-with-body -X POST \
+            "https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/scan-photos" \
+            -H "Content-Type: application/json" \
+            -H "x-scan-secret: ${PHOTO_SCAN_SECRET}" \
+            -d '{}'

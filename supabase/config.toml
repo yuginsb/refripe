@@ -123,3 +123,8 @@ verify_jwt = false
 # v3 : suppression de compte (JWT de l'utilisatrice requis).
 [functions.delete-account]
 verify_jwt = true
+
+# Analyse automatique des photos : appelée par l'app (JWT vérifié dans la fonction) et par la tâche
+# planifiée (en-tête x-scan-secret), d'où verify_jwt = false.
+[functions.scan-photos]
+verify_jwt = false

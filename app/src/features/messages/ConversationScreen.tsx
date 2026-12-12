@@ -9,6 +9,7 @@ import { useSession } from '@/auth/AuthProvider';
 import { notify } from '@/lib/confirm';
 import { hourMinute } from '@/lib/dates';
 import { fcfa } from '@/lib/money';
+import { hasPhoneNumber } from '@/lib/phone';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
 import { Avatar, Button, ErrorState, Icon, Loading, Photo, Text, useToast } from '@/ui';
@@ -266,8 +267,10 @@ export function ConversationScreen() {
           if (it.type === 'day') return <Text key={it.key} variant="caption" tone="dim" center style={{ marginVertical: 8 }}>{it.label}</Text>;
           if (it.type === 'offer') return <View key={it.key} style={{ marginVertical: 4 }}>{renderOffer(it.r, it.index)}</View>;
           const mine = it.m.senderId === me;
+          const phone = !mine && hasPhoneNumber(it.m.text);
           return (
-            <View key={it.key} style={[styles.bubble, { alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? c.blueTint : c.paperDim, borderBottomRightRadius: mine ? 4 : radius.xl, borderBottomLeftRadius: mine ? radius.xl : 4 }]}>
+            <View key={it.key} style={{ gap: 4, alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%', alignItems: mine ? 'flex-end' : 'flex-start' }}>
+            <View style={[styles.bubble, { alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? c.blueTint : c.paperDim, borderBottomRightRadius: mine ? 4 : radius.xl, borderBottomLeftRadius: mine ? radius.xl : 4 }]}>
               {it.m.photo ? <Photo photo={it.m.photo} id={it.m.id} style={styles.msgPhoto} alt="Photo envoyée" /> : null}
               {it.m.text ? <Text variant="body">{it.m.text}</Text> : null}
               <View style={styles.meta}>
@@ -278,10 +281,19 @@ export function ConversationScreen() {
                 })() : null}
               </View>
             </View>
+            {phone ? (
+              <View testID="conversation.phoneNotice" style={[styles.phoneNotice, { backgroundColor: c.dangerTint }]}>
+                <Icon name="alert-circle-outline" size={16} color={c.danger} />
+                <Text variant="footnote" style={{ flex: 1 }}>
+                  Ce message contient un numéro de téléphone. Ne paie jamais en dehors de ReFripe : ton argent ne serait plus protégé.
+                </Text>
+              </View>
+            ) : null}
+            </View>
           );
         })}
         {outgoing ? (
-          <View style={[styles.bubble, { alignSelf: 'flex-end', backgroundColor: c.blueTint, borderBottomRightRadius: 4, borderBottomLeftRadius: radius.xl, opacity: 0.8 }]}>
+          <View style={[styles.bubble, { maxWidth: '80%', alignSelf: 'flex-end', backgroundColor: c.blueTint, borderBottomRightRadius: 4, borderBottomLeftRadius: radius.xl, opacity: 0.8 }]}>
             <Text variant="body">{outgoing}</Text>
             <View style={styles.meta}>
               <Text variant="caption" tone="dim">Envoi…</Text>
@@ -306,6 +318,14 @@ export function ConversationScreen() {
               </Pressable>
             ) : null}
           </ScrollView>
+          {hasPhoneNumber(text) ? (
+            <View testID="conversation.phoneWarning" style={[styles.phoneNotice, { backgroundColor: c.dangerTint, marginBottom: 8 }]}>
+              <Icon name="alert-circle-outline" size={16} color={c.danger} />
+              <Text variant="footnote" style={{ flex: 1 }}>
+                Tu partages un numéro de téléphone. Pour rester protégé, paie et organise la remise dans ReFripe.
+              </Text>
+            </View>
+          ) : null}
           <View style={styles.composer}>
             <TextInput
               testID="conversation.input"
@@ -341,7 +361,7 @@ const styles = StyleSheet.create({
   listingCard: { paddingHorizontal: space.gutter, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   listingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   listingThumb: { width: 52, height: 52, borderRadius: radius.md },
-  bubble: { maxWidth: '80%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.xl, gap: 4 },
+  bubble: { maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.xl, gap: 4 },
   msgPhoto: { width: 200, height: 220, borderRadius: radius.lg },
   offer: { width: '82%', maxWidth: 340, borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
   offerHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
@@ -350,6 +370,7 @@ const styles = StyleSheet.create({
   bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.gutter, paddingTop: 8, paddingBottom: 10 },
   quick: { gap: 8, paddingBottom: 8 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end' },
+  phoneNotice: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: radius.control, maxWidth: 420 },
   quickChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.control, flexDirection: 'row', alignItems: 'center', gap: 6 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

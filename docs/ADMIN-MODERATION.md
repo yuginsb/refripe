@@ -63,8 +63,42 @@ depuis l'app.
 | `mod_appeal_days` | 14 |
 | `mod_staff_require_aal2` | false |
 
+## Analyse automatique des photos
+
+Migration `20261212000007_photo_scan.sql`, Edge Function `scan-photos`, tests `supabase/tests/photo_scan_scenario.sql`.
+
+- Une annonce publiée, ou dont les photos changent, passe `photo_scan = 'pending'` (trigger).
+- Juste après la publication, l'app appelle `scan-photos` (sans attendre). La fonction envoie chaque photo à
+  OpenAI `omni-moderation-latest` (gratuit) et retient les catégories évaluées sur les images : nudité,
+  violence, violence choquante, automutilation.
+- Photo saine : `photo_scan = 'clean'`. Photo signalée : `public.photo_scan_result` (service_role seulement)
+  met l'annonce active « en vérification » avec le motif « Photo à vérifier (analyse automatique : …) »,
+  l'inscrit au journal (`photo_scan_flag`, scores par photo) et l'équipe tranche dans la file habituelle.
+  Rien n'est supprimé automatiquement. Une annonce réservée ou vendue n'est pas retirée : journal seulement.
+- Filet de sécurité : la tâche GitHub `photo-scan.yml` (toutes les 30 min) et chaque appel de l'app
+  reprennent les annonces restées « à analyser » depuis plus de 2 minutes.
+- Réglage `mod_photo_scan_enabled` (1 / 0).
+
+À configurer (GitHub, Settings → Secrets → Actions) : `OPENAI_API_KEY` (clé de platform.openai.com, le
+modèle de modération est gratuit) et `PHOTO_SCAN_SECRET` (une longue chaîne aléatoire). Sans clé,
+l'analyse ne tourne pas et les annonces restent « à analyser » ; elles seront traitées une fois la clé posée.
+
+Limites : les photos de lingerie ou de maillots de bain peuvent être signalées (relecture humaine, pas de
+suppression) ; l'analyse ne couvre ni les avatars ni le texte écrit sur les photos.
+
+## Numéros de téléphone dans la messagerie
+
+Côté app (`app/src/lib/phone.ts`, tests `app/src/lib/__tests__/phone.test.ts`) :
+
+- en écrivant, un avertissement s'affiche au-dessus du champ dès qu'un numéro est tapé (« Tu partages un
+  numéro de téléphone… ») ; l'envoi reste possible ;
+- sous un message reçu qui contient un numéro : « Ne paie jamais en dehors de ReFripe : ton argent ne serait
+  plus protégé. »
+
+Détection : 8 chiffres ou plus, séparés ou non par espaces, points, tirets ou barres, avec ou sans +225 / 00225.
+Les prix (« 10 000 », « 12 500 000 ») et les dates (« 12/12/2026 ») ne comptent pas. Les numéros écrits en
+lettres ne sont pas repérés.
+
 ## Pas encore fait
 
-- Analyse automatique des photos (nudité, violence) : à brancher en Edge Function sur l'upload.
-- Avertissement dans le chat quand un numéro de téléphone est partagé.
 - Remboursement réel chez l'agrégateur : le litige passe la commande en `REFUNDED`, le virement reste manuel.

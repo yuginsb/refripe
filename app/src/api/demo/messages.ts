@@ -194,6 +194,7 @@ export function seedMessages(db: DemoDB): void {
     [ids.fatouK, 'Dernier prix ?', yesterday(17, 9)],
     [ids.awa, '4000 possible si vous récupérez à Cocody, sinon 4500 livrée', yesterday(17, 12)],
     [ids.fatouK, 'Ok je prends en livraison', yesterday(18, 30)],
+    [ids.fatouK, 'Sinon appelle-moi au 07 08 09 10 11, je te paie direct sur Wave', yesterday(18, 31)],
     [ids.awa, 'Parfait, je valide la commande de mon côté', yesterday(18, 42)],
   ]);
   db.messages[baskets] = lines(baskets, [
