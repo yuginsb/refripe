@@ -17,3 +17,5 @@ echo "== seed.sql"
 "${PSQL[@]}" -d "$DB" -f "$ROOT/seed.sql" >/dev/null
 echo "== tests/v4_scenario.sql"
 "${PSQL[@]}" -d "$DB" -f "$ROOT/tests/v4_scenario.sql"
+echo "== tests/security_scenario.sql"
+"${PSQL[@]}" -d "$DB" -f "$ROOT/tests/security_scenario.sql"

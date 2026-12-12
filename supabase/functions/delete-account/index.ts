@@ -12,7 +12,9 @@
 import { errorResponse, json } from "../_shared/http.ts";
 import { adminClient, userClient } from "../_shared/supabase.ts";
 
-const BUCKETS = ["listing-photos", "chat-photos"];
+// avatars : photo de profil = donnée personnelle, à effacer aussi (audit sécurité 12/2026).
+// dispute-photos : conservées volontairement (preuves d'un litige, durée de conservation à fixer).
+const BUCKETS = ["listing-photos", "chat-photos", "avatars"];
 
 async function removeFolder(admin: ReturnType<typeof adminClient>, bucket: string, prefix: string): Promise<void> {
   // Storage n'a pas de suppression récursive : on parcourt les sous-dossiers (2 niveaux suffisent :

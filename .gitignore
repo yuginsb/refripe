@@ -6,3 +6,4 @@ build/
 Config/Secrets.local.xcconfig
 supabase/.temp/
 supabase/.env
+*.whl

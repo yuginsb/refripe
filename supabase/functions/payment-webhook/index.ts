@@ -9,7 +9,7 @@
 // idempotents côté SQL. Transition : PAYMENT_PENDING → PAID → AWAITING_SHIPMENT.
 
 import { errorResponse, json } from "../_shared/http.ts";
-import { type PaymentProvider, providerByName, timingSafeEqual, type WebhookEvent, WebhookSignatureError } from "../_shared/payments.ts";
+import { type PaymentProvider, paymentMode, providerByName, timingSafeEqual, type WebhookEvent, WebhookSignatureError } from "../_shared/payments.ts";
 import { adminClient } from "../_shared/supabase.ts";
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -19,6 +19,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const found = providerByName(providerName);
   if (!found) return errorResponse("Prestataire inconnu", 400);
   const provider: PaymentProvider = found;
+  // Sécurité (audit 12/2026) : en production, le webhook sandbox est fermé. Sinon, quiconque
+  // détient SANDBOX_WEBHOOK_SECRET (CI, poste d'un associé) pourrait marquer une commande payée.
+  if (provider.name === "sandbox" && paymentMode() === "live") {
+    console.warn("payment-webhook: appel sandbox refusé en mode live");
+    return errorResponse("Prestataire inconnu", 400);
+  }
 
   const rawBody = await req.text();
   const admin = adminClient();
@@ -52,7 +58,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
       orderId = payment.order_id;
     }
-    if (!orderId) return json({ received: true, ignored: "no_order" });
+    if (!orderId || !/^[0-9a-f-]{36}$/i.test(orderId)) return json({ received: true, ignored: "no_order" });
+
+    // Une notification n'est prise en compte que si une session de paiement a bien été ouverte
+    // par payment-init pour cette commande et ce prestataire (défense en profondeur).
+    const { data: session, error: sessionError } = await admin
+      .from("payments")
+      .select("id")
+      .eq("order_id", orderId)
+      .eq("provider", provider.name)
+      .limit(1)
+      .maybeSingle<{ id: string }>();
+    if (sessionError) throw sessionError;
+    if (!session) {
+      console.warn("payment-webhook: aucune session connue", provider.name, orderId);
+      return json({ received: true, ignored: "unknown_session" });
+    }
 
     // Idempotence : premier passage uniquement.
     const { error: dupError } = await admin

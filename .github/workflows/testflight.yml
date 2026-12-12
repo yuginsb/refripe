@@ -22,6 +22,10 @@ concurrency:
   group: testflight
   cancel-in-progress: false
 
+
+permissions:
+  contents: read
+
 jobs:
   upload:
     name: Archive & upload

@@ -17,6 +17,10 @@ defaults:
   run:
     working-directory: app
 
+
+permissions:
+  contents: read
+
 jobs:
   check:
     name: Types, tests, web build
