@@ -52,6 +52,7 @@ export function supabaseCatalog(): CatalogRepo {
     async config() {
       const c = await rpc<Row>('app_config');
       const fees = (c.delivery_fees as Row) ?? {};
+      const ref = (c.referral as Row) ?? {};
       const cfg: AppConfig = {
         commissionRate: Number(c.commission_rate ?? 0.1),
         minPhotos: Number(c.min_photos ?? 2),
@@ -62,6 +63,15 @@ export function supabaseCatalog(): CatalogRepo {
           main_propre: Number(fees.main_propre ?? 0),
           relais: Number(fees.relais ?? 1000),
           yango: Number(fees.yango ?? 2500),
+        },
+        buyerFeeRate: Number(c.buyer_fee_rate ?? 0),
+        buyerFeeMin: Number(c.buyer_fee_min ?? 0),
+        referral: {
+          enabled: !!ref.enabled,
+          sellerSales: Number(ref.seller_sales ?? 0),
+          perkDays: Number(ref.perk_days ?? 0),
+          minOrder: Number(ref.min_order ?? 0),
+          monthlyCap: Number(ref.monthly_cap ?? 0),
         },
       };
       return cfg;

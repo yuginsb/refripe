@@ -100,6 +100,38 @@ export interface AppConfig {
   escrowHours: number;            // 72
   reservationHours: number;       // 2
   deliveryFees: Record<DeliveryMethod, FCFA>;   // main_propre 0, relais 1000, yango 2500
+  /** Frais de protection paid by the buyer: max(price × rate, min), on top of the price. */
+  buyerFeeRate: number;           // 0.03 = 3 %
+  buyerFeeMin: FCFA;              // 150
+  referral: ReferralConfig;
+}
+
+/** Parrainage settings (app_settings), see docs/PARRAINAGE.md. */
+export interface ReferralConfig {
+  enabled: boolean;
+  sellerSales: number;            // sales without commission won by a seller referrer
+  perkDays: number;               // validity of a perk
+  minOrder: FCFA;                 // referee's purchase that rewards the referrer
+  monthlyCap: number;             // rewarded referees per referrer over 30 days
+}
+
+export type ReferralPerkKind = 'buyer_fee_waiver' | 'seller_commission_waiver';
+
+/** My referral state (RPC my_referral). */
+export interface ReferralInfo {
+  code: string;
+  enabled: boolean;
+  /** Code of my referrer, if I entered one. */
+  referredBy: string | null;
+  canApplyCode: boolean;
+  invited: number;
+  qualified: number;
+  rewardedLast30Days: number;
+  monthlyCap: number;
+  sellerSales: number;
+  perkDays: number;
+  minOrder: FCFA;
+  perks: { kind: ReferralPerkKind; count: number; nextExpiry: ISODate }[];
 }
 
 export type ListingSort = 'recent' | 'price_asc' | 'price_desc' | 'popular';
@@ -170,6 +202,11 @@ export interface Order {
   commissionRate: number;
   commissionAmount: FCFA;
   sellerNet: FCFA;
+  /** Frais de protection paid by the buyer (included in the total). 0 when offered by a referral perk. */
+  buyerFee: FCFA;
+  buyerFeeWaived?: boolean;
+  /** Seller's commission offered by a referral perk. */
+  commissionWaived?: boolean;
   escrowReleaseAt: ISODate | null;
   paymentReference: string | null;
   dispute: { reason: DisputeReason; details: string; photos: Photo[]; openedAt: ISODate } | null;
@@ -206,7 +243,7 @@ export interface ChatMessage {
 
 export type NotificationKind =
   | 'counter_offer' | 'price_drop' | 'new_in_size' | 'message' | 'streak' | 'order_update'
-  | 'offer_received' | 'offer_accepted' | 'offer_refused' | 'new_sale';
+  | 'offer_received' | 'offer_accepted' | 'offer_refused' | 'new_sale' | 'referral';
 export interface AppNotification {
   id: UUID;
   kind: NotificationKind;

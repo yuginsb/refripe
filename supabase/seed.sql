@@ -164,7 +164,7 @@ begin
   perform public.make_offer('b0000000-0000-4000-8000-000000000004', 9000); -- = acceptation
   v_order := public.create_order('b0000000-0000-4000-8000-000000000004', 'yango', 'wave', 'Cocody Riviera 2, rue des Jardins');
   perform set_config('request.jwt.claim.sub', '', true);
-  perform public.confirm_payment(v_order, 9000 + 2500, 'sandbox', 'seed');
+  perform public.confirm_payment(v_order, (select item_price + delivery_fee + buyer_fee from public.orders where id = v_order), 'sandbox', 'seed');
   perform set_config('request.jwt.claim.sub', fatou::text, true);
   perform public.advance_order(v_order, 'SHIPPED');
   -- v3 : la remise se confirme avec le code de l'acheteuse (→ DELIVERED → BUYER_VALIDATION)
@@ -174,13 +174,13 @@ begin
   perform set_config('request.jwt.claim.sub', aicha::text, true);
   v_order := public.create_order('b0000000-0000-4000-8000-000000000001', 'main_propre', 'orange_money');
   perform set_config('request.jwt.claim.sub', '', true);
-  perform public.confirm_payment(v_order, 4500 + 0, 'sandbox', 'seed');
+  perform public.confirm_payment(v_order, (select item_price + delivery_fee + buyer_fee from public.orders where id = v_order), 'sandbox', 'seed');
 
   -- Jean mom fit acheté par Karim (expédié)
   perform set_config('request.jwt.claim.sub', karim::text, true);
   v_order := public.create_order('b0000000-0000-4000-8000-000000000005', 'yango', 'wave', 'Marcory Zone 4, rue du Canal');
   perform set_config('request.jwt.claim.sub', '', true);
-  perform public.confirm_payment(v_order, 3000 + 2500, 'sandbox', 'seed');
+  perform public.confirm_payment(v_order, (select item_price + delivery_fee + buyer_fee from public.orders where id = v_order), 'sandbox', 'seed');
   perform set_config('request.jwt.claim.sub', awa::text, true);
   perform public.advance_order(v_order, 'SHIPPED');
 
@@ -188,7 +188,7 @@ begin
   perform set_config('request.jwt.claim.sub', awa::text, true);
   v_order := public.create_order('b0000000-0000-4000-8000-000000000003', 'yango', 'wave', 'Yopougon, Selmer, près de la pharmacie');
   perform set_config('request.jwt.claim.sub', '', true);
-  perform public.confirm_payment(v_order, 8000 + 2500, 'sandbox', 'seed');
+  perform public.confirm_payment(v_order, (select item_price + delivery_fee + buyer_fee from public.orders where id = v_order), 'sandbox', 'seed');
   perform set_config('request.jwt.claim.sub', sneak::text, true);
   -- La vendeuse déclare la remise (→ DELIVERED → BUYER_VALIDATION), puis l'acheteuse confirme la réception.
   perform public.mark_handed_over(v_order);

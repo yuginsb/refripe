@@ -42,7 +42,8 @@ export function reservedLabel(type: ItemType, label: string): string {
   return `${label} réservé`;
 }
 
-export const orderTotal = (o: Pick<Order, 'itemPrice' | 'deliveryFee'>) => o.itemPrice + o.deliveryFee;
+/** What the buyer pays: article + delivery + frais de protection (same as the server). */
+export const orderTotal = (o: Pick<Order, 'itemPrice' | 'deliveryFee' | 'buyerFee'>) => o.itemPrice + o.deliveryFee + (o.buyerFee ?? 0);
 
 /** "10 %" */
 export const percent = (rate: number) => `${Math.round(rate * 1000) / 10} %`.replace('.', ',');

@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, Icon, Loading, Screen, Text, type IconName } fr
 
 const ICON: Record<NotificationKind, IconName> = {
   counter_offer: 'swap-horizontal-outline', price_drop: 'trending-down-outline', new_in_size: 'shirt-outline',
-  message: 'chatbubble-outline', streak: 'flame-outline', order_update: 'cube-outline', offer_received: 'pricetag-outline',
+  message: 'chatbubble-outline', streak: 'flame-outline', order_update: 'cube-outline', referral: 'gift-outline', offer_received: 'pricetag-outline',
   offer_accepted: 'checkmark-circle-outline', offer_refused: 'close-circle-outline', new_sale: 'cash-outline',
 };
 

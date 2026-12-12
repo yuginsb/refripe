@@ -8,7 +8,7 @@ import type { Order, OrderStatus, PaymentMethod, Photo, Review } from '../types'
 import { BUCKETS, rpc, throwIf, toPhoto, uid, uploadImage } from './shared';
 
 type Row = Record<string, unknown>;
-const ORDER_COLUMNS = 'id,listing_id,seller_id,buyer_id,listing_title,listing_photo,buyer_name,item_price,delivery_fee,delivery,delivery_address,delivery_pay_on_arrival,payment,status,created_at,escrow_release_at,payment_reference,commission_rate,commission_amount,seller_net,order_events(id,status,created_at)';
+const ORDER_COLUMNS = 'id,listing_id,seller_id,buyer_id,listing_title,listing_photo,buyer_name,item_price,delivery_fee,delivery,delivery_address,delivery_pay_on_arrival,payment,status,created_at,escrow_release_at,payment_reference,commission_rate,commission_amount,seller_net,buyer_fee,buyer_fee_waived,commission_waived,order_events(id,status,created_at)';
 
 function mapOrder(r: Row, dispute: Order['dispute']): Order {
   const events = ((r.order_events as Row[]) ?? []).slice().sort((a, b) => Number(a.id) - Number(b.id));
@@ -32,6 +32,9 @@ function mapOrder(r: Row, dispute: Order['dispute']): Order {
     commissionRate: Number(r.commission_rate ?? 0),
     commissionAmount: Number(r.commission_amount ?? 0),
     sellerNet: Number(r.seller_net ?? r.item_price),
+    buyerFee: Number(r.buyer_fee ?? 0),
+    buyerFeeWaived: !!r.buyer_fee_waived,
+    commissionWaived: !!r.commission_waived,
     escrowReleaseAt: (r.escrow_release_at as string) ?? null,
     paymentReference: (r.payment_reference as string) ?? null,
     dispute,
@@ -96,7 +99,7 @@ export function supabaseOrders(): OrdersRepo {
       return {
         orderId,
         method: (r.method as PaymentMethod) ?? order.payment,
-        amount: Number(r.amount ?? order.itemPrice + order.deliveryFee),
+        amount: Number(r.amount ?? order.itemPrice + order.deliveryFee + order.buyerFee),
         checkoutUrl: (r.checkout_url as string) ?? null,
         ussdCode: (r.ussd_code as string) ?? null,
         maskedPhone: (r.masked_phone as string) ?? null,

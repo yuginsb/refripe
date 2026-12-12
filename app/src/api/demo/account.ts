@@ -2,6 +2,7 @@ import { RepoError, type AccountRepo } from '../repository';
 import type { Profile } from '../types';
 import { USERNAME_RE, usernameCandidates } from '@/lib/usernames';
 
+import { demoReferral } from './referral';
 import { delay, requireMe, type DemoDB } from './store';
 
 const demoDetails: Record<string, { lastName: string; birthDate: string | null; deliveryAddress?: string }> = {};
@@ -17,6 +18,7 @@ const tally = (me: string) => {
 
 export function demoAccount(db: DemoDB): AccountRepo {
   return {
+    ...demoReferral(db),
     async currentUserId() { return db.me; },
     async myProfile() { await delay(); return db.me ? db.profiles[db.me] ?? null : null; },
     async completeSignup(input) {

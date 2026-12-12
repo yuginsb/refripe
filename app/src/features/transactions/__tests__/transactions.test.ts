@@ -84,7 +84,7 @@ describe('offers', () => {
 });
 
 describe('orders', () => {
-  it('freezes a 10 % commission on the negotiated price (6 500 → 4 500 : 450 / 4 050)', async () => {
+  it('freezes a 5 % commission and a 3 % protection fee on the negotiated price (6 500 → 4 500 : 225 / 4 275, fee 135 → 150 min)', async () => {
     as(ids.karim);
     const t = await repo.makeOffer(ids.listing(6), 4000);
     as(ids.second);
@@ -92,7 +92,7 @@ describe('orders', () => {
     as(ids.karim);
     await repo.respondToOffer(t.id, 'accept');
     const o = await repo.createOrder(ids.listing(6), 'yango', 'wave', 'Almadies, villa 4');
-    expect(o).toMatchObject({ itemPrice: 4500, deliveryFee: 2500, deliveryAddress: 'Almadies, villa 4', commissionRate: 0.1, commissionAmount: 450, sellerNet: 4050 });
+    expect(o).toMatchObject({ itemPrice: 4500, deliveryFee: 2500, deliveryAddress: 'Almadies, villa 4', commissionRate: 0.05, commissionAmount: 225, sellerNet: 4275, buyerFee: 150 });
   });
 
   it('home delivery needs an address; no relay point', async () => {
@@ -104,14 +104,14 @@ describe('orders', () => {
   it('uses the listed price without an accepted offer', async () => {
     as(ids.karim);
     const o = await repo.createOrder(ids.listing(1), 'main_propre', 'orange_money');
-    expect(o).toMatchObject({ itemPrice: 4500, deliveryFee: 0, commissionAmount: 450, sellerNet: 4050, status: 'PAYMENT_PENDING' });
+    expect(o).toMatchObject({ itemPrice: 4500, deliveryFee: 0, commissionAmount: 225, sellerNet: 4275, buyerFee: 150, status: 'PAYMENT_PENDING' });
     expect(db.listings.find((l) => l.id === ids.listing(1))!.status).toBe('reserved');
   });
 
   it('pays ~4 s after startPayment, then the simulated seller declares the hand-over', async () => {
     const o = await repo.createOrder(ids.listing(2), 'main_propre', 'wave');
     const session = await repo.startPayment(o.id);
-    expect(session).toMatchObject({ amount: 2000, sandbox: true, maskedPhone: '07 07 •• •• 07' });
+    expect(session).toMatchObject({ amount: 2000 + 150, sandbox: true, maskedPhone: '07 07 •• •• 07' });
     expect((await repo.order(o.id)).status).toBe('PAYMENT_PENDING');
     advance(4000);
     const paid = await repo.order(o.id);

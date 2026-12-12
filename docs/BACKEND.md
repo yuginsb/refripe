@@ -15,6 +15,7 @@ supabase/
     20261011000006_cron.sql           pg_cron : séquestre 72 h, impayés, offres 48 h, drops, séries
     20261103000001_v3.sql             v3 : réservation, code de remise, avis, blocage, suppression (§ 9)
     20261205000001_v4.sql             v4 : réglages, commission, recherche, litiges, stats, comptes (§ 10)
+    20261212000004_fees_and_referral.sql  frais de protection, commission 5 %, parrainage (docs/PARRAINAGE.md)
   functions/
     _shared/{http,payments,supabase}.ts   PaymentProvider (sandbox, Wave, Orange Money), HMAC
     payment-init/index.ts             création de la session de paiement (JWT requis)
@@ -524,5 +525,5 @@ Sur push `main` touchant `supabase/**` ou le workflow, et à la demande. Secrets
 `supabase/tests/stubs.sql` simule les rôles et les schémas `auth` / `storage` de Supabase ; `supabase/tests/v4_scenario.sql` vérifie la v4 (réglages, commission, photos, recherche, facettes, blocages, litiges, séquestre, stats, comptes) dans une transaction annulée. PostgreSQL 16 avec `pgcrypto`, `unaccent` et `pg_cron` (`shared_preload_libraries = 'pg_cron'`, `cron.database_name = 'refripe'`) :
 
 ```bash
-PGHOST=/tmp/pg PGPORT=55432 PGUSER=postgres supabase/tests/run_local.sh   # stubs → migrations → seed → scénario
+PGHOST=/tmp/pg PGPORT=55432 PGUSER=postgres supabase/tests/run_local.sh   # stubs → migrations → seed → scénarios v4, sécurité, parrainage
 ```

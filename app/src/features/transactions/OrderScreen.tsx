@@ -182,12 +182,19 @@ export function OrderScreen() {
             <>
               <Line label="Article" value={fcfa(order.itemPrice)} />
               <Line label="Livraison" value={order.deliveryPayOnArrival ? 'À régler au coursier' : order.deliveryFee === 0 ? (order.delivery === 'yango' ? 'Offerte' : 'Gratuite') : fcfa(order.deliveryFee)} />
+              {order.buyerFee > 0 || order.buyerFeeWaived ? (
+                <Line label="Frais de protection" value={order.buyerFeeWaived ? 'Offerts (parrainage)' : fcfa(order.buyerFee)} />
+              ) : null}
               <Line label={`Total (${paymentLabel(order.payment)})`} value={fcfa(orderTotal(order))} strong />
             </>
           ) : (
             <>
               <Line label="Prix de vente" value={fcfa(order.itemPrice)} />
-              <Line label={`Commission ${percent(order.commissionRate)}`} value={`− ${fcfa(order.commissionAmount)}`} />
+              {order.commissionWaived ? (
+                <Line label="Commission" value="Offerte (parrainage)" />
+              ) : (
+                <Line label={`Commission ${percent(order.commissionRate)}`} value={`− ${fcfa(order.commissionAmount)}`} />
+              )}
               <Line label="Tu reçois" value={fcfa(order.sellerNet)} strong tone="money" />
             </>
           )}

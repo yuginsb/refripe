@@ -93,6 +93,8 @@ const TrashIcon: Glyph = require('phosphor-react-native/src/icons/Trash').TrashI
 const TrendDownIcon: Glyph = require('phosphor-react-native/src/icons/TrendDown').TrendDownIcon;
 const UserIcon: Glyph = require('phosphor-react-native/src/icons/User').UserIcon;
 const UsersIcon: Glyph = require('phosphor-react-native/src/icons/Users').UsersIcon;
+const GiftIcon: Glyph = require('phosphor-react-native/src/icons/Gift').GiftIcon;
+const CopyIcon: Glyph = require('phosphor-react-native/src/icons/Copy').CopyIcon;
 const WalletIcon: Glyph = require('phosphor-react-native/src/icons/Wallet').WalletIcon;
 const WarningCircleIcon: Glyph = require('phosphor-react-native/src/icons/WarningCircle').WarningCircleIcon;
 const WhatsappLogoIcon: Glyph = require('phosphor-react-native/src/icons/WhatsappLogo').WhatsappLogoIcon;
@@ -168,6 +170,8 @@ const ICONS = {
   'logo-facebook': [FacebookLogoIcon, false],
   'logo-google-playstore': [GooglePlayLogoIcon, true],
   'cookie-outline': [CookieIcon, false],
+  'copy-outline': [CopyIcon, false],
+  'gift-outline': [GiftIcon, false],
   'moon-outline': [MoonIcon, false],
   'notifications': [BellIcon, true],
   'notifications-off-outline': [BellSlashIcon, false],

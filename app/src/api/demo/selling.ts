@@ -156,7 +156,7 @@ export function seedSelling(db: DemoDB): void {
       buyerName: buyer?.username ?? 'Fatou_K', itemPrice: price, deliveryFee: 1000, delivery: 'relais', payment: 'wave',
       status: 'COMPLETED',
       history: [{ status: 'PAID', at: ago(createdDaysAgo) }, { status: 'COMPLETED', at: done }],
-      createdAt: ago(createdDaysAgo), commissionRate: db.config.commissionRate, commissionAmount: commission, sellerNet: net,
+      createdAt: ago(createdDaysAgo), commissionRate: db.config.commissionRate, commissionAmount: commission, sellerNet: net, buyerFee: 0,
       escrowReleaseAt: null, paymentReference: `DEMO-${n}`, dispute: null,
     };
   };
