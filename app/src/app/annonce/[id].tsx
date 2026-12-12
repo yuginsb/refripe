@@ -350,7 +350,7 @@ function BottomBar({ listing: l, mine, reserved, onAuth, stacked = false }: {
 
 const styles = StyleSheet.create({
   max: { width: '100%', maxWidth: 640, alignSelf: 'center' },
-  maxWide: { maxWidth: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: 40, paddingTop: space.lg },
+  maxWide: { maxWidth: '100%', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 72, paddingTop: space.lg },
   colGallery: { flex: 1.6 },
   colInfo: { flex: 1, minWidth: 340, maxWidth: 620, padding: 0, paddingTop: space.sm },
   offersBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.lg, borderWidth: 1, marginBottom: space.md },
