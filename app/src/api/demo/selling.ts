@@ -157,7 +157,7 @@ export function seedSelling(db: DemoDB): void {
       status: 'COMPLETED',
       history: [{ status: 'PAID', at: ago(createdDaysAgo) }, { status: 'COMPLETED', at: done }],
       createdAt: ago(createdDaysAgo), commissionRate: db.config.commissionRate, commissionAmount: commission, sellerNet: net,
-      handoffCode: null, escrowReleaseAt: null, paymentReference: `DEMO-${n}`, dispute: null,
+      escrowReleaseAt: null, paymentReference: `DEMO-${n}`, dispute: null,
     };
   };
   db.orders.push(

@@ -49,9 +49,9 @@ export async function loadInbox(now: Date = new Date()): Promise<Inbox> {
   const todo: TodoItem[] = [];
   for (const o of bought) {
     if ((o.status === 'DELIVERED' || o.status === 'BUYER_VALIDATION')) {
-      todo.push({ key: `o${o.id}`, icon: 'checkmark-circle-outline', label: 'Réception à confirmer', detail: o.escrowReleaseAt ? `${o.listingTitle}, ${countdown(o.escrowReleaseAt, now)}` : o.listingTitle, at: o.escrowReleaseAt ?? o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
-    } else if (o.status === 'SHIPPED') {
-      todo.push({ key: `o${o.id}`, icon: 'key-outline', label: 'Code de retrait', detail: o.listingTitle, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
+      todo.push({ key: `o${o.id}`, icon: 'checkmark-circle-outline', label: 'Tout est OK ?', detail: o.escrowReleaseAt ? `${o.listingTitle}, ${countdown(o.escrowReleaseAt, now)}` : o.listingTitle, at: o.escrowReleaseAt ?? o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
+    } else if (o.status === 'AWAITING_SHIPMENT' || o.status === 'SHIPPED') {
+      todo.push({ key: `o${o.id}`, icon: 'checkmark-circle-outline', label: 'Réception à confirmer', detail: o.listingTitle, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
     } else if (o.status === 'PAYMENT_PENDING') {
       todo.push({ key: `o${o.id}`, icon: 'card-outline', label: 'Paiement à finir', detail: o.listingTitle, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
     }
@@ -63,10 +63,8 @@ export async function loadInbox(now: Date = new Date()): Promise<Inbox> {
     if (!reviewed[k]) todo.push({ key: `r${o.id}`, icon: 'star-outline', label: 'Avis à donner', detail: o.listingTitle, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'review', orderId: o.id } });
   });
   for (const o of sold) {
-    if (o.status === 'AWAITING_SHIPMENT') {
-      todo.push({ key: `o${o.id}`, icon: 'cube-outline', label: 'À expédier', detail: `${o.listingTitle}, ${o.buyerName}`, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
-    } else if (o.status === 'SHIPPED') {
-      todo.push({ key: `o${o.id}`, icon: 'keypad-outline', label: 'Remise : saisir le code', detail: `${o.listingTitle}, ${o.buyerName}`, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
+    if (o.status === 'AWAITING_SHIPMENT' || o.status === 'SHIPPED') {
+      todo.push({ key: `o${o.id}`, icon: 'cube-outline', label: 'Article à remettre', detail: `${o.listingTitle}, ${o.buyerName}`, at: o.createdAt, photo: o.listingPhoto, photoId: o.listingId, target: { kind: 'order', orderId: o.id } });
     }
   }
   for (const t of asSeller) {

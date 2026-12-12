@@ -193,22 +193,21 @@ export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
   { value: 'other', label: 'Autre' },
 ];
 
-/** Buyer-facing step of an order (4-step tracker: Payé · Expédié · Remis · Terminé). */
-export const ORDER_STEPS = ['Payé', 'Expédié', 'Remis', 'Terminé'] as const;
+/** Buyer-facing step of an order (3-step tracker: Payé, Remis, Terminé). */
+export const ORDER_STEPS = ['Payé', 'Remis', 'Terminé'] as const;
 export function orderStep(s: OrderStatus): number {
   switch (s) {
     case 'PAYMENT_PENDING': return -1;
-    case 'PAID': case 'AWAITING_SHIPMENT': return 0;
-    case 'SHIPPED': return 1;
-    case 'DELIVERED': case 'BUYER_VALIDATION': case 'DISPUTED': return 2;
-    default: return 3;
+    case 'PAID': case 'AWAITING_SHIPMENT': case 'SHIPPED': return 0;
+    case 'DELIVERED': case 'BUYER_VALIDATION': case 'DISPUTED': return 1;
+    default: return 2;
   }
 }
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   PAYMENT_PENDING: 'Paiement en attente',
   PAID: 'Payée',
-  AWAITING_SHIPMENT: 'À expédier',
-  SHIPPED: 'Expédiée',
+  AWAITING_SHIPMENT: 'À remettre',
+  SHIPPED: 'Chez le coursier',
   DELIVERED: 'Remise',
   BUYER_VALIDATION: 'À confirmer',
   COMPLETED: 'Terminée',

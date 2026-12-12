@@ -81,10 +81,12 @@ export interface OrdersRepo {
   startPayment(orderId: UUID): Promise<PaymentSession>;
   orders(role: OrderRole): Promise<Order[]>;
   order(id: UUID): Promise<Order>;
-  /** Seller: AWAITING_SHIPMENT → SHIPPED. Buyer: BUYER_VALIDATION → COMPLETED. Buyer: PAYMENT_PENDING → CANCELLED. */
+  /** Cancelling (PAYMENT_PENDING, PAID, AWAITING_SHIPMENT → CANCELLED). */
   advanceOrder(id: UUID, to: OrderStatus): Promise<Order>;
-  /** Seller / relay / courier types the buyer's 4-digit code → DELIVERED (escrow release in escrowHours). */
-  confirmHandoff(orderId: UUID, code: string): Promise<Order>;
+  /** Buyer: « J'ai reçu l'article » → COMPLETED (the seller is paid). */
+  confirmReceived(orderId: UUID): Promise<Order>;
+  /** Seller: « Article remis » → BUYER_VALIDATION; the buyer has escrowHours to confirm or report a problem. */
+  markHandedOver(orderId: UUID): Promise<Order>;
   /** Buyer, within the escrow window: freezes the payout. Photos are local URIs, uploaded by the repo. */
   openDispute(orderId: UUID, reason: DisputeReason, details: string, photoUris: string[]): Promise<Order>;
   submitReview(orderId: UUID, rating: number, comment: string): Promise<Review>;

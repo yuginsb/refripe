@@ -1,5 +1,5 @@
-// Commande: protected-payment banner, 4-step tracker, delivery, hand-off code (buyer) / code entry (seller),
-// confirmation or dispute, review, history.
+// Commande: protected-payment banner, step tracker, delivery, « J'ai reçu l'article » (buyer) /
+// « Article remis » (seller), dispute, review, history. No hand-off code.
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -16,7 +16,7 @@ import { radius, space } from '@/theme/tokens';
 import { Button, ErrorState, Icon, Loading, Photo, Screen, Text, useToast } from '@/ui';
 import { agree, cap, theRole } from '@/lib/people';
 
-import { Banner, Card, CodeCard, CodeEntry, Line, StepTracker, useNow } from './components';
+import { Banner, Card, Line, StepTracker, useNow } from './components';
 import { dateTime, ESCROW_STATUSES, orderTotal, percent } from './logic';
 
 const LIVE: Order['status'][] = ['PAYMENT_PENDING', 'PAID', 'AWAITING_SHIPMENT', 'SHIPPED'];
@@ -33,8 +33,6 @@ export function OrderScreen() {
   const [other, setOther] = useState<Profile | null>(null);
   const [reviewed, setReviewed] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [code, setCode] = useState('');
-  const [codeError, setCodeError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -71,19 +69,17 @@ export function OrderScreen() {
   };
 
   const confirmReception = async () => {
-    if (!(await confirm('Tu as bien reçu l’article ?', `${sellerName} sera ${agree('payé', other?.sex)} tout de suite.`, 'Confirmer'))) return;
-    await run('confirm', () => repo.advanceOrder(order.id, 'COMPLETED'), 'Merci !');
+    if (!(await confirm('Tu as l’article en main ?', `Vérifie qu’il correspond à l’annonce. ${cap(sellerName)} sera ${agree('payé', other?.sex)} tout de suite.`, 'J’ai reçu l’article'))) return;
+    await run('confirm', () => repo.confirmReceived(order.id), 'Merci !');
     // Straight to the review while the purchase is fresh.
     router.push({ pathname: '/avis/[orderId]', params: { orderId: order.id } });
   };
-  const ship = async () => {
-    if (!(await confirm('Commande expédiée ?', `${cap(theRole('buyer', other?.sex))} recevra son code de retrait.`, 'Oui'))) return;
-    await run('ship', () => repo.advanceOrder(order.id, 'SHIPPED'), 'Commande expédiée');
-  };
-  const handoff = async () => {
-    setBusy('code');
-    setCodeError(null);
-    try { setOrder(await repo.confirmHandoff(order.id, code)); toast('Remise confirmée'); setCode(''); } catch (e) { setCodeError(e instanceof Error ? e.message : 'Code incorrect'); } finally { setBusy(null); }
+  const courier = order.delivery === 'yango';
+  const handOver = async () => {
+    const who = cap(theRole('buyer', other?.sex));
+    if (!(await confirm(courier ? 'Article confié au coursier ?' : 'Article remis ?',
+      `${who} sera ${agree('prévenu', other?.sex)} et aura 72 h pour confirmer la réception ou signaler un problème. Sans réponse, tu reçois ton argent.`, 'Oui'))) return;
+    await run('handover', () => repo.markHandedOver(order.id), 'Remise enregistrée');
   };
   const cancel = async () => {
     if (!(await confirm('Annuler la commande ?', "L'article sera remis en vente.", 'Annuler la commande', true))) return;
@@ -129,22 +125,26 @@ export function OrderScreen() {
             <Button title="Annuler la commande" kind="ghost" loading={busy === 'cancel'} onPress={cancel} />
           </View>
         ) : null}
-        {buyer && order.status === 'SHIPPED' && order.handoffCode ? <CodeCard code={order.handoffCode} /> : null}
-        {buyer && (order.status === 'AWAITING_SHIPMENT' || order.status === 'PAID') ? (
-          <Card><Text variant="callout" tone="dim">{`${sellerName} prépare ta commande. Tu recevras ton code de retrait à l'expédition.`}</Text></Card>
+        {buyer && ['PAID', 'AWAITING_SHIPMENT', 'SHIPPED'].includes(order.status) ? (
+          <View style={{ gap: 8 }}>
+            <Card><Text variant="callout" tone="dim">{courier
+              ? `${sellerName} prépare la livraison. Quand le coursier t’apporte l’article, vérifie-le puis appuie sur « J’ai reçu l’article ».`
+              : `Fixe le rendez-vous avec ${sellerName} par la messagerie. Sur place, vérifie l’article puis appuie sur « J’ai reçu l’article ».`}</Text></Card>
+            <Button title="J’ai reçu l’article" icon="checkmark-circle-outline" loading={busy === 'confirm'} onPress={confirmReception} testID="order.confirm" />
+          </View>
         ) : null}
-        {!buyer && order.status === 'AWAITING_SHIPMENT' ? <Button title="Marquer expédiée" icon="cube-outline" loading={busy === 'ship'} onPress={ship} testID="order.ship" /> : null}
-        {!buyer && order.status === 'SHIPPED' ? (
-          <Card style={{ gap: 14, alignItems: 'stretch' }}>
-            <Text variant="headline" center>{`Code de retrait de ${order.buyerName || theRole('buyer', other?.sex)}`}</Text>
-            <CodeEntry value={code} onChange={(v) => { setCode(v); setCodeError(null); }} error={!!codeError} />
-            {codeError ? <Text variant="footnote" tone="danger" center>{codeError}</Text> : null}
-            <Button title="Valider la remise" disabled={code.length !== 4} loading={busy === 'code'} onPress={handoff} testID="order.handoff" />
-          </Card>
+        {!buyer && (order.status === 'AWAITING_SHIPMENT' || order.status === 'SHIPPED') ? (
+          <View style={{ gap: 8 }}>
+            <Card><Text variant="callout" tone="dim">{courier
+              ? `Confie l’article au coursier, puis appuie sur « Article confié au coursier ». ${order.buyerName || cap(theRole('buyer', other?.sex))} confirmera la réception.`
+              : `Remets l’article en main propre. ${order.buyerName || cap(theRole('buyer', other?.sex))} peut confirmer sur place ; sinon, déclare la remise ici.`}</Text></Card>
+            <Button title={courier ? 'Article confié au coursier' : 'Article remis'} icon="cube-outline" kind="secondary" loading={busy === 'handover'} onPress={handOver} testID="order.handover" />
+          </View>
         ) : null}
         {buyer && (order.status === 'DELIVERED' || order.status === 'BUYER_VALIDATION') ? (
           <View style={{ gap: 8 }}>
-            <Button title="Confirmation" loading={busy === 'confirm'} onPress={confirmReception} testID="order.confirm" />
+            <Card><Text variant="callout" tone="dim">{`${cap(sellerName)} indique t’avoir remis l’article. Tout est OK ?${order.escrowReleaseAt ? ` Sans réponse, ${other?.sex === 'f' ? 'elle' : 'il'} sera ${agree('payé', other?.sex)} dans ${countdown(order.escrowReleaseAt, now)}.` : ''}`}</Text></Card>
+            <Button title="J’ai reçu l’article" icon="checkmark-circle-outline" loading={busy === 'confirm'} onPress={confirmReception} testID="order.confirm" />
             <Button title="Un problème ?" kind="ghost" onPress={() => router.push({ pathname: '/litige/[orderId]', params: { orderId: order.id } })} testID="order.problem" />
           </View>
         ) : null}

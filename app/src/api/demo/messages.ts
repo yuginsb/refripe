@@ -209,6 +209,6 @@ export function seedMessages(db: DemoDB): void {
     n(2, { kind: 'price_drop', title: 'Baisse de prix sur une envie', body: 'Boubou traditionnel brodé passe à 10 000 FCFA (−2 000)', createdAt: ago(120), read: false, listingId: ids.listing(4) }),
     n(3, { kind: 'new_in_size', title: 'Nouvel article dans ta taille', body: "Une robe M vient d'être publiée à Cocody", createdAt: ago(300), read: false }),
     n(4, { kind: 'message', title: 'Nouveau message', body: "SneakDak t'a répondu", createdAt: yesterday(21, 3), read: false, listingId: ids.listing(3), conversationId: baskets }),
-    n(5, { kind: 'order_update', title: 'Confirme la réception', body: 'Boubou traditionnel brodé t’a été remis. Sans réponse sous 72 h, la vendeuse est payée.', createdAt: ago(180), read: false, listingId: ids.listing(4), orderId: ids.order(3) }),
+    n(5, { kind: 'order_update', title: 'Tout est OK ?', body: 'La vendeuse indique t’avoir remis Boubou traditionnel brodé. Confirme la réception, ou signale un problème sous 72 h.', createdAt: ago(180), read: false, listingId: ids.listing(4), orderId: ids.order(3) }),
   ];
 }

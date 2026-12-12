@@ -43,7 +43,6 @@ export interface DemoDB {
   views: { listingId: UUID; userId: UUID | null; at: string }[];
   threads: OfferThread[];
   orders: Order[];
-  handoffCodes: Record<UUID, string>;
   disputes: Record<UUID, { reason: DisputeReason; details: string; photos: string[]; openedAt: string }>;
   conversations: (Conversation & { userIds: [UUID, UUID] })[];
   messages: Record<UUID, ChatMessage[]>;
@@ -99,7 +98,6 @@ export function createDB(now: () => Date = () => new Date()): DemoDB {
     views: [],
     threads: [],
     orders: [],
-    handoffCodes: {},
     disputes: {},
     conversations: [],
     messages: {},

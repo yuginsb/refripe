@@ -1,6 +1,6 @@
 // OWNER: TRANSACTIONS (docs/APP-AGENTS.md). Implements OrdersRepo against Supabase (contract: docs/API-v4.md).
-// Reads orders (+ order_events, + disputes joined client-side), the buyer's hand-off code via my_handoff_codes;
-// writes through create_order / advance_order / confirm_handoff / open_dispute / submit_review and the
+// Reads orders (+ order_events, + disputes joined client-side);
+// writes through create_order / advance_order / confirm_received / mark_handed_over / open_dispute / submit_review and the
 // payment-init Edge Function.
 import { supabase } from '@/lib/supabase';
 import { RepoError, type OrdersRepo } from '../repository';
@@ -9,9 +9,8 @@ import { BUCKETS, rpc, throwIf, toPhoto, uid, uploadImage } from './shared';
 
 type Row = Record<string, unknown>;
 const ORDER_COLUMNS = 'id,listing_id,seller_id,buyer_id,listing_title,listing_photo,buyer_name,item_price,delivery_fee,delivery,delivery_address,delivery_pay_on_arrival,payment,status,created_at,escrow_release_at,payment_reference,commission_rate,commission_amount,seller_net,order_events(id,status,created_at)';
-const CODE_STATUSES: OrderStatus[] = ['SHIPPED', 'DELIVERED', 'BUYER_VALIDATION', 'COMPLETED', 'DISPUTED', 'RETURN_PENDING'];
 
-function mapOrder(r: Row, code: string | null, dispute: Order['dispute']): Order {
+function mapOrder(r: Row, dispute: Order['dispute']): Order {
   const events = ((r.order_events as Row[]) ?? []).slice().sort((a, b) => Number(a.id) - Number(b.id));
   return {
     id: r.id as string,
@@ -33,7 +32,6 @@ function mapOrder(r: Row, code: string | null, dispute: Order['dispute']): Order
     commissionRate: Number(r.commission_rate ?? 0),
     commissionAmount: Number(r.commission_amount ?? 0),
     sellerNet: Number(r.seller_net ?? r.item_price),
-    handoffCode: code,
     escrowReleaseAt: (r.escrow_release_at as string) ?? null,
     paymentReference: (r.payment_reference as string) ?? null,
     dispute,
@@ -61,17 +59,9 @@ async function disputesFor(orderIds: string[]): Promise<Record<string, NonNullab
 }
 
 async function complete(rows: Row[], me: string | null): Promise<Order[]> {
-  const needCode = rows.filter((r) => r.buyer_id === me && CODE_STATUSES.includes(r.status as OrderStatus));
-  const codes: Record<string, string> = {};
-  if (needCode.length) {
-    try {
-      const fetched = await rpc<Row[]>('my_handoff_codes', needCode.length === 1 ? { p_order_id: needCode[0].id } : {});
-      for (const c of fetched ?? []) if (c.handoff_code) codes[c.order_id as string] = c.handoff_code as string;
-    } catch { /* code stays hidden */ }
-  }
   const withDispute = rows.filter((r) => ['DISPUTED', 'RETURN_PENDING', 'REFUNDED', 'COMPLETED'].includes(r.status as string)).map((r) => r.id as string);
   const disputes = await disputesFor(withDispute);
-  return rows.map((r) => mapOrder(r, codes[r.id as string] ?? null, disputes[r.id as string] ?? null));
+  return rows.map((r) => mapOrder(r, disputes[r.id as string] ?? null));
 }
 
 async function fetchOrder(id: string): Promise<Order> {
@@ -125,11 +115,13 @@ export function supabaseOrders(): OrdersRepo {
       await rpc('advance_order', { p_order_id: id, p_status: to });
       return fetchOrder(id);
     },
-    async confirmHandoff(orderId, code) {
-      const res = await rpc<string>('confirm_handoff', { p_order_id: orderId, p_code: code.replace(/\D/g, '') });
-      if (res === 'ok') return fetchOrder(orderId);
-      if (res === 'locked') throw new RepoError('Trop d’essais. Contacte le support ReFripe.', 'locked');
-      throw new RepoError("Code incorrect. Demande le code à 4 chiffres de la commande.", 'wrong_code');
+    async confirmReceived(orderId) {
+      await rpc('confirm_received', { p_order_id: orderId });
+      return fetchOrder(orderId);
+    },
+    async markHandedOver(orderId) {
+      await rpc('mark_handed_over', { p_order_id: orderId });
+      return fetchOrder(orderId);
     },
     async openDispute(orderId, reason, details, photoUris) {
       if (photoUris.length > 3) throw new RepoError('3 photos maximum.', 'invalid_photos');

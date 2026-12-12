@@ -1,6 +1,6 @@
-// Small building blocks of the transaction screens (tracker, banners, code card/entry, order row, stars…).
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+// Small building blocks of the transaction screens (tracker, banners, order row, stars…).
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Order } from '@/api/types';
 import { ORDER_STATUS_LABEL, ORDER_STEPS, orderStep } from '@/lib/catalog';
@@ -37,7 +37,7 @@ export function Banner({ icon, text, tone = 'money', testID }: { icon: IconName;
   );
 }
 
-/** Payé · Expédié · Remis · Terminé */
+/** Payé, Remis, Terminé */
 export function StepTracker({ status }: { status: Order['status'] }) {
   const { c } = useTheme();
   const step = orderStep(status);
@@ -59,51 +59,6 @@ export function StepTracker({ status }: { status: Order['status'] }) {
         );
       })}
     </View>
-  );
-}
-
-/** Big 4-digit hand-off code shown to the buyer. */
-export function CodeCard({ code }: { code: string }) {
-  const { c } = useTheme();
-  return (
-    <View testID="order.code" style={[styles.codeCard, { backgroundColor: c.blueTint, borderColor: c.brandBlue }]}>
-      <Text variant="subheadline" tone="blue" style={{ fontFamily: fonts.semibold }}>Code de retrait, à donner sur place</Text>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {code.split('').map((d, i) => (
-          <View key={i} style={[styles.digit, { backgroundColor: c.card }]}>
-            <Text style={{ fontFamily: fonts.bold, fontSize: 34, lineHeight: 40, color: c.text }}>{d}</Text>
-          </View>
-        ))}
-      </View>
-      <Text variant="footnote" tone="dim" center>Ne le donne qu’une fois l’article en main.</Text>
-    </View>
-  );
-}
-
-/** 4 boxes over one hidden numeric input (seller types the buyer's code). */
-export function CodeEntry({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: boolean }) {
-  const { c } = useTheme();
-  const ref = useRef<TextInputInstance>(null);
-  return (
-    <Pressable onPress={() => ref.current?.focus()} accessibilityLabel="Code de retrait à 4 chiffres" style={{ alignItems: 'center' }}>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={[styles.digit, { backgroundColor: c.paperDim, borderWidth: 1.5, borderColor: error ? c.danger : i === value.length ? c.brandBlue : 'transparent' }]}>
-            <Text style={{ fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, color: c.text }}>{value[i] ?? ''}</Text>
-          </View>
-        ))}
-      </View>
-      <TextInput
-        ref={ref}
-        testID="order.codeInput"
-        value={value}
-        onChangeText={(t) => onChange(t.replace(/\D/g, '').slice(0, 4))}
-        keyboardType="number-pad"
-        maxLength={4}
-        autoComplete="one-time-code"
-        style={styles.hiddenInput}
-      />
-    </Pressable>
   );
 }
 
@@ -180,9 +135,6 @@ const styles = StyleSheet.create({
   trackRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
   trackLine: { flex: 1, height: 2 },
   dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  codeCard: { borderRadius: radius.xl, borderWidth: 1.5, padding: 18, gap: 14, alignItems: 'center' },
-  digit: { width: 56, height: 68, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  hiddenInput: { position: 'absolute', opacity: 0, width: 1, height: 1 },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   radio: { minHeight: 56, paddingHorizontal: 2, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
   orderRow: { minHeight: 72, paddingHorizontal: 2, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },

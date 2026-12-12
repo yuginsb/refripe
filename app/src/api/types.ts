@@ -170,7 +170,6 @@ export interface Order {
   commissionRate: number;
   commissionAmount: FCFA;
   sellerNet: FCFA;
-  handoffCode: string | null;     // buyer only, once shipped
   escrowReleaseAt: ISODate | null;
   paymentReference: string | null;
   dispute: { reason: DisputeReason; details: string; photos: Photo[]; openedAt: ISODate } | null;

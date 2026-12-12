@@ -108,7 +108,7 @@ describe('orders', () => {
     expect(db.listings.find((l) => l.id === ids.listing(1))!.status).toBe('reserved');
   });
 
-  it('pays ~4 s after startPayment, then the simulated seller ships with a code for the buyer only', async () => {
+  it('pays ~4 s after startPayment, then the simulated seller declares the hand-over', async () => {
     const o = await repo.createOrder(ids.listing(2), 'main_propre', 'wave');
     const session = await repo.startPayment(o.id);
     expect(session).toMatchObject({ amount: 2000, sandbox: true, maskedPhone: '07 07 •• •• 07' });
@@ -119,27 +119,30 @@ describe('orders', () => {
     expect(paid.history.map((h) => h.status)).toEqual(['PAYMENT_PENDING', 'PAID', 'AWAITING_SHIPMENT']);
     expect(paid.paymentReference).toMatch(/^WAVE-/);
     advance(8000);
-    const shipped = await repo.order(o.id);
-    expect(shipped.status).toBe('SHIPPED');
-    expect(shipped.handoffCode).toMatch(/^\d{4}$/);
-    as(ids.karim);
-    expect((await repo.order(o.id)).handoffCode).toBeNull();
+    const handed = await repo.order(o.id);
+    expect(handed.status).toBe('BUYER_VALIDATION');
+    expect(new Date(handed.escrowReleaseAt!).getTime() - clock.getTime()).toBe(72 * 3600_000);
   });
 
-  it('confirms the hand-off with the right code only', async () => {
-    // Order 2: Awa sells to Karim, SHIPPED, code 4821.
-    await expect(repo.advanceOrder(ids.order(2), 'DELIVERED')).rejects.toBeTruthy();
-    await expect(repo.confirmHandoff(ids.order(2), '0000')).rejects.toMatchObject({ code: 'wrong_code' });
-    const o = await repo.confirmHandoff(ids.order(2), '4821');
+  it('lets the buyer confirm before the seller declares anything, with no code', async () => {
+    const o = await repo.createOrder(ids.listing(2), 'main_propre', 'wave');
+    await repo.startPayment(o.id);
+    advance(4000);
+    expect((await repo.order(o.id)).status).toBe('AWAITING_SHIPMENT');
+    const done = await repo.confirmReceived(o.id);
+    expect(done.status).toBe('COMPLETED');
+    expect(db.listings.find((l) => l.id === ids.listing(2))!.status).toBe('sold');
+    await expect(repo.confirmReceived(o.id)).rejects.toMatchObject({ code: 'invalid_transition' });
+  });
+
+  it('only the seller declares the hand-over, only the buyer confirms', async () => {
+    // Order 2: Awa sells to Karim.
+    await expect(repo.confirmReceived(ids.order(2))).rejects.toMatchObject({ code: 'forbidden' });
+    const o = await repo.markHandedOver(ids.order(2));
     expect(o.status).toBe('BUYER_VALIDATION');
-    expect(new Date(o.escrowReleaseAt!).getTime() - clock.getTime()).toBe(72 * 3600_000);
     as(ids.karim);
-    expect((await repo.order(ids.order(2))).handoffCode).toBe('4821');
-  });
-
-  it('locks the hand-off after 5 wrong codes', async () => {
-    for (let i = 0; i < 5; i++) await expect(repo.confirmHandoff(ids.order(2), '1111')).rejects.toMatchObject({ code: 'wrong_code' });
-    await expect(repo.confirmHandoff(ids.order(2), '4821')).rejects.toMatchObject({ code: 'locked' });
+    await expect(repo.markHandedOver(ids.order(2))).rejects.toBeTruthy();
+    expect((await repo.confirmReceived(ids.order(2))).status).toBe('COMPLETED');
   });
 
   it('opens a dispute within the escrow window only', async () => {
@@ -163,7 +166,7 @@ describe('orders', () => {
   });
 
   it('completes on confirmation and accepts one review', async () => {
-    const o = await repo.advanceOrder(ids.order(3), 'COMPLETED');
+    const o = await repo.confirmReceived(ids.order(3));
     expect(o.status).toBe('COMPLETED');
     const r = await repo.submitReview(ids.order(3), 5, 'Parfait');
     expect(r.revieweeId).toBe(ids.fatou);

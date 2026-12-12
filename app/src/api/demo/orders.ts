@@ -1,5 +1,5 @@
 // OWNER: TRANSACTIONS (docs/APP-AGENTS.md). Implements OrdersRepo on the in-memory DemoDB.
-// Same rules as the server (create_order, payment-init sandbox, advance_order, confirm_handoff, open_dispute,
+// Same rules as the server (create_order, payment-init sandbox, advance_order, confirm_received, mark_handed_over, open_dispute,
 // submit_review, release_escrow): commission frozen at creation, 4-digit hand-off code visible to the buyer
 // only, DELIVERED → BUYER_VALIDATION with escrow release after config.escrowHours, disputes freeze the payout.
 // Time-based steps (payment ~4 s, simulated seller shipping ~8 s, escrow release) are applied on read,
@@ -12,24 +12,21 @@ import { demoSim, isBlocked, notify } from './messages';
 import { acceptedAmount, reservedForOther } from './offers';
 import { homeDeliveryTerms } from '@/lib/catalog';
 
-export const HANDOFF_MAX_ATTEMPTS = 5;
-const CODE_STATUSES: OrderStatus[] = ['SHIPPED', 'DELIVERED', 'BUYER_VALIDATION', 'COMPLETED', 'DISPUTED', 'RETURN_PENDING'];
 const HAPPY: OrderStatus[] = ['PAYMENT_PENDING', 'PAID', 'AWAITING_SHIPMENT', 'SHIPPED', 'DELIVERED', 'BUYER_VALIDATION', 'COMPLETED'];
 const LABEL: Record<OrderStatus, string> = {
-  PAYMENT_PENDING: 'Paiement en attente', PAID: 'Payée', AWAITING_SHIPMENT: 'À expédier', SHIPPED: 'Expédiée',
+  PAYMENT_PENDING: 'Paiement en attente', PAID: 'Payée', AWAITING_SHIPMENT: 'À remettre', SHIPPED: 'Chez le coursier',
   DELIVERED: 'Remise', BUYER_VALIDATION: 'À confirmer', COMPLETED: 'Terminée', CANCELLED: 'Annulée',
   DISPUTED: 'Litige en cours', RETURN_PENDING: 'Retour en cours', REFUNDED: 'Remboursée',
 };
 
 interface OrderState {
   paymentDue: Record<UUID, number>;   // order id → when the simulated payment succeeds
-  shipDue: Record<UUID, number>;      // order id → when the simulated seller ships
-  attempts: Record<UUID, number>;     // wrong hand-off codes typed
+  shipDue: Record<UUID, number>;      // order id → when the simulated seller declares « Article remis »
 }
 const states = new WeakMap<DemoDB, OrderState>();
 function st(db: DemoDB): OrderState {
   let s = states.get(db);
-  if (!s) { s = { paymentDue: {}, shipDue: {}, attempts: {} }; states.set(db, s); }
+  if (!s) { s = { paymentDue: {}, shipDue: {} }; states.set(db, s); }
   return s;
 }
 
@@ -47,14 +44,14 @@ function canMove(from: OrderStatus, to: OrderStatus): boolean {
   }
 }
 
-const newCode = () => String(Math.floor(Math.random() * 10_000)).padStart(4, '0');
 
 export function demoOrders(db: DemoDB): OrdersRepo {
   const s = st(db);
   const find = (id: UUID) => db.orders.find((o) => o.id === id);
 
   /** Status change + side effects, like private.transition_order. */
-  function apply(o: Order, status: OrderStatus, atMs = db.now().getTime()) {
+  /** `quiet`: the buyer confirmed herself, no « Tout est OK ? » to send. */
+  function apply(o: Order, status: OrderStatus, atMs = db.now().getTime(), quiet = false) {
     const at = new Date(atMs).toISOString();
     o.status = status;
     o.history.push({ status, at });
@@ -70,14 +67,13 @@ export function demoOrders(db: DemoDB): OrdersRepo {
         break;
       }
       case 'SHIPPED':
-        db.handoffCodes[o.id] = newCode();
-        notify(db, o.buyerId, { kind: 'order_update', title: 'Commande expédiée', body: `${o.listingTitle} est en route. Garde ton code de retrait.`, listingId: o.listingId, orderId: o.id, createdAt: at });
+        notify(db, o.buyerId, { kind: 'order_update', title: 'Article confié au coursier', body: `${o.listingTitle} est en route. À la réception, appuie sur « J'ai reçu l'article ».`, listingId: o.listingId, orderId: o.id, createdAt: at });
         break;
       case 'DELIVERED':
         o.escrowReleaseAt = new Date(atMs + db.config.escrowHours * 3600_000).toISOString();
         o.status = 'BUYER_VALIDATION';
         o.history.push({ status: 'BUYER_VALIDATION', at });
-        notify(db, o.buyerId, { kind: 'order_update', title: 'Confirme la réception', body: `${o.listingTitle} t'a été remis. Sans réponse sous ${db.config.escrowHours} h, la vendeuse est payée.`, listingId: o.listingId, orderId: o.id, createdAt: at });
+        if (!quiet) notify(db, o.buyerId, { kind: 'order_update', title: 'Tout est OK ?', body: `La vendeuse indique t'avoir remis ${o.listingTitle}. Confirme la réception, ou signale un problème sous ${db.config.escrowHours} h. Sans réponse, elle sera payée.`, listingId: o.listingId, orderId: o.id, createdAt: at });
         break;
       case 'COMPLETED':
         if (l) l.status = 'sold';
@@ -96,21 +92,19 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       const pay = s.paymentDue[o.id];
       if (pay !== undefined && pay <= now && o.status === 'PAYMENT_PENDING') { delete s.paymentDue[o.id]; apply(o, 'PAID', pay); }
       const ship = s.shipDue[o.id];
-      if (ship !== undefined && ship <= now && o.status === 'AWAITING_SHIPMENT') { delete s.shipDue[o.id]; apply(o, 'SHIPPED', ship); }
+      if (ship !== undefined && ship <= now && o.status === 'AWAITING_SHIPMENT') { delete s.shipDue[o.id]; apply(o, 'DELIVERED', ship); }
       if ((o.status === 'BUYER_VALIDATION' || o.status === 'DELIVERED') && o.escrowReleaseAt && new Date(o.escrowReleaseAt).getTime() <= now) {
         apply(o, 'COMPLETED', new Date(o.escrowReleaseAt).getTime());
       }
     }
   }
 
-  /** What the signed-in member may see: the hand-off code is the buyer's secret; the dispute is joined. */
+  /** What the signed-in member may see: the dispute is joined. */
   function visible(o: Order): Order {
-    const me = db.me;
     const d = db.disputes[o.id];
     return {
       ...o,
       history: [...o.history],
-      handoffCode: o.buyerId === me && CODE_STATUSES.includes(o.status) ? db.handoffCodes[o.id] ?? null : null,
       dispute: d ? { reason: d.reason, details: d.details, photos: d.photos.map((url) => ({ url })), openedAt: d.openedAt } : null,
     };
   }
@@ -154,7 +148,7 @@ export function demoOrders(db: DemoDB): OrdersRepo {
         deliveryAddress: delivery === 'yango' ? (address ?? '').trim() : null,
         status: 'PAYMENT_PENDING', history: [{ status: 'PAYMENT_PENDING', at: now }], createdAt: now,
         commissionRate: db.config.commissionRate, commissionAmount: commission, sellerNet: net,
-        handoffCode: null, escrowReleaseAt: null, paymentReference: null, dispute: null,
+        escrowReleaseAt: null, paymentReference: null, dispute: null,
       };
       db.orders.unshift(o);
       l.status = 'reserved';
@@ -192,25 +186,32 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       const me = requireMe(db);
       const o = mine(id, me);
       if (!canMove(o.status, to)) throw new RepoError(`Impossible de passer de « ${LABEL[o.status]} » à « ${LABEL[to]} ».`, 'invalid_transition');
-      if (to === 'DELIVERED') throw new RepoError("Saisis le code de retrait de l'acheteuse.", 'handoff_code_required');
-      if (to === 'SHIPPED' && o.sellerId !== me) throw new RepoError('Seule la vendeuse peut marquer la commande expédiée.', 'forbidden');
-      if (to === 'COMPLETED' && (o.buyerId !== me || o.status === 'DISPUTED')) throw new RepoError("Seule l'acheteuse confirme la réception.", 'forbidden');
+      if (to !== 'CANCELLED') throw new RepoError('Action non autorisée.', 'forbidden');
       if (to === 'CANCELLED' && o.status === 'PAYMENT_PENDING' && o.buyerId !== me) throw new RepoError('Action non autorisée.', 'forbidden');
       if (to === 'CANCELLED') delete s.paymentDue[o.id];
       apply(o, to);
       return visible(o);
     },
-    async confirmHandoff(orderId, code) {
+    async confirmReceived(orderId) {
       await delay();
       const me = requireMe(db);
       const o = mine(orderId, me);
-      if (o.sellerId !== me) throw new RepoError('Le code se donne à la vendeuse ou au coursier.', 'forbidden');
-      if (o.status !== 'SHIPPED') throw new RepoError(`Cette commande n'attend pas de remise (« ${LABEL[o.status]} »).`, 'invalid_state');
-      if ((s.attempts[o.id] ?? 0) >= HANDOFF_MAX_ATTEMPTS) throw new RepoError('Trop d’essais. Contacte le support ReFripe.', 'locked');
-      if (code.replace(/\D/g, '') !== db.handoffCodes[o.id]) {
-        s.attempts[o.id] = (s.attempts[o.id] ?? 0) + 1;
-        throw new RepoError("Code incorrect. Demande à l'acheteuse son code à 4 chiffres.", 'wrong_code');
+      if (o.buyerId !== me) throw new RepoError("Seule l'acheteuse confirme la réception.", 'forbidden');
+      if (!['AWAITING_SHIPMENT', 'SHIPPED', 'DELIVERED', 'BUYER_VALIDATION'].includes(o.status)) {
+        throw new RepoError(`Action impossible : la commande est « ${LABEL[o.status]} ».`, 'invalid_transition');
       }
+      delete s.shipDue[o.id];
+      if (o.status === 'AWAITING_SHIPMENT' || o.status === 'SHIPPED') apply(o, 'DELIVERED', undefined, true);
+      apply(o, 'COMPLETED');
+      notify(db, o.sellerId, { kind: 'order_update', title: 'Fonds libérés', body: `${fcfa(o.sellerNet)} pour ${o.listingTitle} sont libérés sur ton compte.`, listingId: o.listingId, orderId: o.id });
+      return visible(o);
+    },
+    async markHandedOver(orderId) {
+      await delay();
+      const me = requireMe(db);
+      const o = mine(orderId, me);
+      if (o.sellerId !== me) throw new RepoError('Seule la vendeuse déclare la remise.', 'forbidden');
+      if (o.status !== 'AWAITING_SHIPMENT' && o.status !== 'SHIPPED') throw new RepoError(`Action impossible : la commande est « ${LABEL[o.status]} ».`, 'invalid_transition');
       apply(o, 'DELIVERED');
       return visible(o);
     },
@@ -286,7 +287,7 @@ export function seedOrders(db: DemoDB): void {
       sellerId: l.sellerId, buyerId: buyer, buyerName, itemPrice: price, deliveryFee: db.config.deliveryFees[delivery],
       delivery, payment, status: history[history.length - 1][0],
       history: history.map(([status, at]) => ({ status, at: at.toISOString() })), createdAt: history[0][1].toISOString(),
-      commissionRate: rate, commissionAmount: commission, sellerNet: net, handoffCode: null,
+      commissionRate: rate, commissionAmount: commission, sellerNet: net,
       escrowReleaseAt: delivered ? new Date(delivered.getTime() + db.config.escrowHours * 3600_000).toISOString() : null,
       paymentReference: paid ? `${payment === 'wave' ? 'WAVE' : 'OM'}-DEMO${1000 + n}` : null, dispute: null,
     };
@@ -309,6 +310,4 @@ export function seedOrders(db: DemoDB): void {
       [['PAYMENT_PENDING', past(6, 2)], ['PAID', past(6, 2)], ['AWAITING_SHIPMENT', past(6, 2)], ['SHIPPED', past(6, 3)],
         ['DELIVERED', past(6, 4)], ['BUYER_VALIDATION', past(6, 4)], ['COMPLETED', past(6, 5)]]),
   );
-  db.handoffCodes[ids.order(2)] = '4821';
-  db.handoffCodes[ids.order(3)] = '7315';
 }

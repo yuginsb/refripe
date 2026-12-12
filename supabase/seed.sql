@@ -190,11 +190,10 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   perform public.confirm_payment(v_order, 8000 + 2500, 'sandbox', 'seed');
   perform set_config('request.jwt.claim.sub', sneak::text, true);
-  perform public.advance_order(v_order, 'SHIPPED');
-  -- v3 : la remise se confirme avec le code de l'acheteuse (→ DELIVERED → BUYER_VALIDATION)
-  perform public.confirm_handoff(v_order, (select o.handoff_code from public.orders o where o.id = v_order));
+  -- La vendeuse déclare la remise (→ DELIVERED → BUYER_VALIDATION), puis l'acheteuse confirme la réception.
+  perform public.mark_handed_over(v_order);
   perform set_config('request.jwt.claim.sub', awa::text, true);
-  perform public.advance_order(v_order, 'COMPLETED');
+  perform public.confirm_received(v_order);
 
   -- Conversation Aïcha <-> Awa sur la robe wax
   perform set_config('request.jwt.claim.sub', aicha::text, true);

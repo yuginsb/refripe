@@ -406,22 +406,19 @@ $$;
 do $$
 declare
   o public.orders;
-  v_code1 text;
-  v_code2 text;
 begin
-  perform pg_temp.su();
-  select handoff_code into v_code1 from public.orders where id = pg_temp.id('o1');
-  select handoff_code into v_code2 from public.orders where id = pg_temp.id('o2');
+  -- Plus de code : la vendeuse déclare « Article remis »
   perform pg_temp.act(pg_temp.id('sali'));
-  assert public.confirm_handoff(pg_temp.id('o1'), v_code1) = 'ok', 'remise o1';
-  assert public.confirm_handoff(pg_temp.id('o2'), v_code2) = 'ok', 'remise o2';
+  assert public.mark_handed_over(pg_temp.id('o1')) = pg_temp.id('o1'), 'remise o1';
+  assert public.mark_handed_over(pg_temp.id('o2')) = pg_temp.id('o2'), 'remise o2';
   perform pg_temp.su();
   select * into o from public.orders where id = pg_temp.id('o1');
   assert o.status = 'BUYER_VALIDATION' and o.escrow_release_at = now() + interval '48 hours', 'séquestre 48 h : ' || o.escrow_release_at::text;
+  assert o.handoff_code is null, 'plus de code de remise';
   assert exists (select 1 from public.notifications where user_id = pg_temp.id('bea') and order_id = o.id
-                  and body like '%Sans réponse sous 48 h%'), 'texte séquestre 48 h';
-  -- (la vendeuse a elle-même saisi le code : pas de notification « Remise confirmée » pour elle)
-  perform pg_temp.ok('commission (10 %, arrondi, taux figé), frais / réservation / séquestre lus dans app_settings, commande sans téléphone');
+                  and title = 'Tout est OK ?' and body like '%sous 48 h%'), 'texte séquestre 48 h';
+  assert not has_function_privilege('authenticated', 'public.confirm_handoff(uuid, text)', 'execute'), 'confirm_handoff fermé';
+  perform pg_temp.ok('commission (10 %, arrondi, taux figé), frais / réservation / séquestre lus dans app_settings, remise déclarée sans code');
 end;
 $$;
 
@@ -582,6 +579,32 @@ begin
   assert has_function_privilege('authenticated', 'private.is_blocked(uuid, uuid)', 'execute'), 'is_blocked toujours exécutable (v3)';
   assert not has_function_privilege('authenticated', 'private.setting_num(text)', 'execute'), 'setting_num privé';
   perform pg_temp.ok('annonce historique à 1 photo, privilèges anon / authenticated');
+end;
+$$;
+
+-- Réception confirmée par l'acheteuse avant toute déclaration de la vendeuse
+do $$
+declare
+  v_order uuid;
+begin
+  perform pg_temp.act(pg_temp.id('cora'));
+  v_order := public.create_order('d0000000-0000-4000-8000-000000000006', 'main_propre', 'wave');
+  perform pg_temp.su();
+  perform public.confirm_payment(v_order, (select item_price + delivery_fee from public.orders where id = v_order), 'sandbox', 'r6');
+  perform pg_temp.act(pg_temp.id('nina'));
+  perform pg_temp.expect_error(format('select public.confirm_received(%L)', v_order), 'Seul l’acheteur');
+  perform pg_temp.act(pg_temp.id('cora'));
+  perform pg_temp.expect_error(format('select public.mark_handed_over(%L)', v_order), 'Seul le vendeur');
+  perform public.confirm_received(v_order);
+  perform pg_temp.su();
+  assert (select status from public.orders where id = v_order) = 'COMPLETED', 'terminée par l''acheteuse';
+  assert (select status from public.listings where id = 'd0000000-0000-4000-8000-000000000006') = 'sold', 'article vendu';
+  assert exists (select 1 from public.notifications where user_id = pg_temp.id('nina') and order_id = v_order and title = 'Fonds libérés'), 'vendeuse payée';
+  assert not exists (select 1 from public.notifications where user_id = pg_temp.id('nina') and order_id = v_order and title = 'Remise enregistrée'), 'pas de double notification';
+  assert not exists (select 1 from public.notifications where user_id = pg_temp.id('cora') and order_id = v_order and title = 'Tout est OK ?'), 'pas de « Tout est OK ? » à l''acheteuse';
+  perform pg_temp.act(pg_temp.id('cora'));
+  perform pg_temp.expect_error(format('select public.confirm_received(%L)', v_order), 'Action impossible');
+  perform pg_temp.ok('« J’ai reçu l’article » (acheteuse) et « Article remis » (vendeuse), sans code');
 end;
 $$;
 
