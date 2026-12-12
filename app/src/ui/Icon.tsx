@@ -27,6 +27,7 @@ const ChartBarIcon: Glyph = require('phosphor-react-native/src/icons/ChartBar').
 const ChatCircleIcon: Glyph = require('phosphor-react-native/src/icons/ChatCircle').ChatCircleIcon;
 const ChatsCircleIcon: Glyph = require('phosphor-react-native/src/icons/ChatsCircle').ChatsCircleIcon;
 const CheckIcon: Glyph = require('phosphor-react-native/src/icons/Check').CheckIcon;
+const ChecksIcon: Glyph = require('phosphor-react-native/src/icons/Checks').ChecksIcon;
 const CheckCircleIcon: Glyph = require('phosphor-react-native/src/icons/CheckCircle').CheckCircleIcon;
 const CheckSquareIcon: Glyph = require('phosphor-react-native/src/icons/CheckSquare').CheckSquareIcon;
 const CircleIcon: Glyph = require('phosphor-react-native/src/icons/Circle').CircleIcon;
@@ -126,6 +127,7 @@ const ICONS = {
   'chatbubbles-outline': [ChatsCircleIcon, false],
   'checkbox': [CheckSquareIcon, true],
   'checkmark': [CheckIcon, false],
+  'checkmark-done': [ChecksIcon, false],
   'checkmark-circle': [CheckCircleIcon, true],
   'checkmark-circle-outline': [CheckCircleIcon, false],
   'chevron-back': [CaretLeftIcon, false],

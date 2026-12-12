@@ -100,6 +100,8 @@ export interface MessagesRepo {
   /** Get or create the conversation with a member, optionally about a listing. */
   conversationWith(userId: UUID, listingId: UUID | null): Promise<Conversation>;
   markRead(conversationId: UUID): Promise<void>;
+  /** When the other member last read this conversation (null: never). My messages sent before are « lus ». */
+  peerReadAt(conversationId: UUID): Promise<string | null>;
   /** Called on every new message in this conversation (realtime on Supabase, timer in demo). Returns unsubscribe. */
   subscribe(conversationId: UUID, onMessage: (m: ChatMessage) => void): () => void;
   notifications(): Promise<AppNotification[]>;

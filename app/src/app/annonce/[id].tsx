@@ -130,7 +130,7 @@ export default function Annonce() {
       </Head>
       <ScrollView contentContainerStyle={{ paddingBottom: space.xxl }} style={{ flex: 1 }}>
         <View style={[styles.max, wide && styles.maxWide, wide && { paddingHorizontal: gutter }]}>
-          <View style={wide ? [styles.colGallery, { maxWidth: Math.max(1, l.photos.length) * STRIP_STEP - 10 }] : undefined}>
+          <View style={wide ? [styles.colGallery, { maxWidth: STRIP_STEP - 10 }] : undefined}>
             <Gallery photos={l.photos} id={l.id} title={l.title} strip={wide} />
             <View style={[styles.overlayBar, { top: insets.top + 16 }]}>
               <RoundButton testID="product.back" icon="chevron-back" label="Retour" onPress={back} />

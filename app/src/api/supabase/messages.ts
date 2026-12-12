@@ -95,6 +95,9 @@ export function supabaseMessages(): MessagesRepo {
     async markRead(conversationId) {
       await rpc('mark_conversation_read', { p_conversation_id: conversationId });
     },
+    async peerReadAt(conversationId) {
+      return (await rpc<string | null>('conversation_peer_read_at', { p_conversation_id: conversationId })) ?? null;
+    },
     subscribe(conversationId, onMessage) {
       let me: string | null = null;
       void uid().then((id) => { me = id; }).catch(() => {});

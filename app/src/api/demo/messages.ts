@@ -148,6 +148,12 @@ export function demoMessages(db: DemoDB): MessagesRepo {
       const me = requireMe(db);
       (s.unread[conversationId] ??= {})[me] = 0;
     },
+    async peerReadAt(conversationId) {
+      // Demo: the other member read everything up to their own last message.
+      const me = requireMe(db);
+      const theirs = (db.messages[conversationId] ?? []).filter((m) => m.senderId !== me).map((m) => m.sentAt).sort();
+      return theirs.length ? theirs[theirs.length - 1] : null;
+    },
     subscribe(conversationId, onMessage) {
       const set = (s.listeners[conversationId] ??= new Set());
       const me = db.me;

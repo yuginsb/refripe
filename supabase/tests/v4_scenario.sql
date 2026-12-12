@@ -608,6 +608,27 @@ begin
 end;
 $$;
 
+-- Accusés de lecture des messages
+do $$
+declare
+  v_conv uuid;
+begin
+  perform pg_temp.act(pg_temp.id('cora'));
+  v_conv := public.get_or_create_conversation(pg_temp.id('nina'), 'd0000000-0000-4000-8000-000000000001');
+  insert into public.messages (conversation_id, sender_id, text) values (v_conv, pg_temp.id('cora'), 'Bonjour, votre article m''intéresse. Est-il encore disponible ?');
+  assert public.conversation_peer_read_at(v_conv) is null, 'pas encore lu';
+  perform pg_temp.act(pg_temp.id('nina'));
+  perform public.mark_conversation_read(v_conv);
+  perform pg_temp.act(pg_temp.id('cora'));
+  assert public.conversation_peer_read_at(v_conv) is not null, 'lu par nina';
+  perform pg_temp.act(pg_temp.id('bea'));
+  perform pg_temp.expect_error(format('select public.conversation_peer_read_at(%L)', v_conv), 'introuvable');
+  perform pg_temp.su();
+  assert not has_function_privilege('anon', 'public.conversation_peer_read_at(uuid)', 'execute'), 'pas pour anon';
+  perform pg_temp.ok('accusés de lecture (heure de lecture de l’autre membre)');
+end;
+$$;
+
 -- ===========================================================================
 -- 9. Vote pour le thème (phase de test)
 -- ===========================================================================

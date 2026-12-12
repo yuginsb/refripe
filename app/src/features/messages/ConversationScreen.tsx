@@ -21,7 +21,10 @@ type Item =
   | { type: 'msg'; key: string; at: string; m: ChatMessage }
   | { type: 'offer'; key: string; at: string; r: OfferRound; index: number };
 
-const QUICK = ['On se voit où ?', 'Encore dispo ?'];
+/** Suggested first message, shown until the conversation has one. */
+const OPENER = 'Bonjour, votre article m’intéresse. Est-il encore disponible ?';
+/** « Lu » ticks: blue like the messaging apps people know. */
+const READ_BLUE = '#34B7F1';
 
 export function ConversationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -39,6 +42,8 @@ export function ConversationScreen() {
   const [loaded, setLoaded] = useState(false);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [outgoing, setOutgoing] = useState<string | null>(null);
+  const [peerReadAt, setPeerReadAt] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   const insets = useSafeAreaInsets();
@@ -70,6 +75,7 @@ export function ConversationScreen() {
       await loadThread(l, cv.otherUserId);
       setError(null);
       repo.markRead(cv.id).catch(() => {});
+      repo.peerReadAt(cv.id).then(setPeerReadAt).catch(() => {});
     } catch (e) { setError(e); } finally { setLoaded(true); }
   }, [id, loadThread]);
 
@@ -82,6 +88,13 @@ export function ConversationScreen() {
       setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
       repo.markRead(id).catch(() => {});
     });
+  }, [id]);
+
+  // Read receipts: refreshed while the conversation is open.
+  useEffect(() => {
+    if (!id) return undefined;
+    const t = setInterval(() => { repo.peerReadAt(id).then(setPeerReadAt).catch(() => {}); }, 8000);
+    return () => clearInterval(t);
   }, [id]);
 
   // Offers have no realtime channel: refresh while an answer is expected.
@@ -112,13 +125,18 @@ export function ConversationScreen() {
   useEffect(() => { setTimeout(() => scroll.current?.scrollToEnd({ animated: false }), 50); }, [items.length]);
 
   const send = async (body: string) => {
-    if (!body.trim() || !conv) return;
+    if (!body.trim() || !conv || sending) return;
     setSending(true);
+    // Shown at once with one tick (« envoi »), replaced by the stored message (two ticks).
+    setOutgoing(body.trim());
+    setText('');
     try {
       const m = await repo.send(conv.id, body);
       setMessages((prev) => [...prev, m]);
-      setText('');
-    } catch (e) { notify('Message non envoyé', e instanceof Error ? e.message : undefined); } finally { setSending(false); }
+    } catch (e) {
+      setText(body);
+      notify('Message non envoyé', e instanceof Error ? e.message : undefined);
+    } finally { setOutgoing(null); setSending(false); }
   };
 
   const respond = async (action: 'accept' | 'refuse') => {
@@ -252,10 +270,25 @@ export function ConversationScreen() {
             <View key={it.key} style={[styles.bubble, { alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? c.blueTint : c.paperDim, borderBottomRightRadius: mine ? 4 : radius.xl, borderBottomLeftRadius: mine ? radius.xl : 4 }]}>
               {it.m.photo ? <Photo photo={it.m.photo} id={it.m.id} style={styles.msgPhoto} alt="Photo envoyée" /> : null}
               {it.m.text ? <Text variant="body">{it.m.text}</Text> : null}
-              <Text variant="caption" tone="dim" style={{ alignSelf: 'flex-end' }}>{hourMinute(it.m.sentAt)}</Text>
+              <View style={styles.meta}>
+                <Text variant="caption" tone="dim">{hourMinute(it.m.sentAt)}</Text>
+                {mine ? (() => {
+                  const read = !!peerReadAt && new Date(it.m.sentAt).getTime() <= new Date(peerReadAt).getTime();
+                  return <View accessibilityLabel={read ? 'Lu' : 'Distribué'}><Icon name="checkmark-done" size={15} color={read ? READ_BLUE : c.textDim} /></View>;
+                })() : null}
+              </View>
             </View>
           );
         })}
+        {outgoing ? (
+          <View style={[styles.bubble, { alignSelf: 'flex-end', backgroundColor: c.blueTint, borderBottomRightRadius: 4, borderBottomLeftRadius: radius.xl, opacity: 0.8 }]}>
+            <Text variant="body">{outgoing}</Text>
+            <View style={styles.meta}>
+              <Text variant="caption" tone="dim">Envoi…</Text>
+              <View accessibilityLabel="Envoi en cours"><Icon name="checkmark" size={15} color={c.textDim} /></View>
+            </View>
+          </View>
+        ) : null}
       </ScrollView>
 
       <View style={[styles.bottom, { borderTopColor: c.line, backgroundColor: c.paper, paddingBottom: 10 + insets.bottom }]}>
@@ -267,11 +300,11 @@ export function ConversationScreen() {
                 <Text variant="callout" tone="accent" style={{ fontFamily: fonts.semibold }}>Faire une offre</Text>
               </Pressable>
             ) : null}
-            {QUICK.map((q) => (
-              <Pressable key={q} accessibilityRole="button" onPress={() => send(q)} style={[styles.quickChip, { borderColor: c.lineStrong, borderWidth: 1 }]}>
-                <Text variant="callout">{q}</Text>
+            {messages.length === 0 && !outgoing ? (
+              <Pressable testID="conversation.opener" accessibilityRole="button" onPress={() => send(OPENER)} style={[styles.quickChip, { borderColor: c.lineStrong, borderWidth: 1 }]}>
+                <Text variant="callout">{OPENER}</Text>
               </Pressable>
-            ))}
+            ) : null}
           </ScrollView>
           <View style={styles.composer}>
             <TextInput
@@ -282,6 +315,14 @@ export function ConversationScreen() {
               placeholderTextColor={c.textDim}
               multiline
               onSubmitEditing={() => send(text)}
+              // Web: Entrée envoie, Maj + Entrée va à la ligne.
+              onKeyPress={(e) => {
+                const ne = e.nativeEvent as { key: string; shiftKey?: boolean };
+                if (Platform.OS === 'web' && ne.key === 'Enter' && !ne.shiftKey) {
+                  (e as unknown as { preventDefault: () => void }).preventDefault();
+                  void send(text);
+                }
+              }}
               style={[styles.input, { backgroundColor: c.paperDim, color: c.text, fontFamily: fonts.regular }]}
             />
             <Pressable accessibilityRole="button" accessibilityLabel="Envoyer" disabled={!text.trim() || sending} onPress={() => send(text)} testID="conversation.send"
@@ -308,6 +349,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 8 },
   bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.gutter, paddingTop: 8, paddingBottom: 10 },
   quick: { gap: 8, paddingBottom: 8 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-end' },
   quickChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.control, flexDirection: 'row', alignItems: 'center', gap: 6 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
