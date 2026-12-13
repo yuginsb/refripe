@@ -11,7 +11,7 @@
 // Une photo signalée ne supprime rien : public.photo_scan_result met l'annonce « en vérification »
 // dans la file de l'équipe, avec les catégories trouvées.
 
-import { errorResponse, json, optionalEnv, requireEnv, timingSafeEqual } from "../_shared/http.ts";
+import { errorResponse, json, optionalEnv, requireEnv, timingSafeEqual, preflight } from "../_shared/http.ts";
 import { adminClient } from "../_shared/supabase.ts";
 
 const BUCKET = "listing-photos";
@@ -87,6 +87,8 @@ async function enabled(admin: Admin): Promise<boolean> {
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
+  const pre = preflight(req);
+  if (pre) return pre;
   if (req.method !== "POST") return errorResponse("Méthode non autorisée", 405);
   const admin = adminClient();
 

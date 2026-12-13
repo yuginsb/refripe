@@ -86,10 +86,13 @@ export const webNight: Colors = {
   overlay: 'rgba(10,19,40,0.88)',
 };
 
+const WEB_THUMBS = Platform.OS === 'web';
+
 /** Placeholder tile behind a photo, stable per id. */
 export function thumbColor(id: string, dark: boolean): string {
-  const light = ['#F1F2F4', '#EDEFF2', '#F3F1EE', '#EEF1F4', '#F2F0F3', '#EFF2EF'];
-  const night = ['#1A2A50', '#1C2C4F', '#1F2B4A', '#182B52', '#1E284C', '#1A2E4C'];
+  // Web (sauge et crème): warm creams by day, charcoal by night. Apps: their own palette for now.
+  const light = WEB_THUMBS ? ['#F3F1EC', '#EFEDE7', '#F2EFE9', '#EEEBE4', '#F1EEE8', '#EDEBE5'] : ['#F1F2F4', '#EDEFF2', '#F3F1EE', '#EEF1F4', '#F2F0F3', '#EFF2EF'];
+  const night = WEB_THUMBS ? ['#22211F', '#252422', '#201F1D', '#272624', '#232220', '#262523'] : ['#1A2A50', '#1C2C4F', '#1F2B4A', '#182B52', '#1E284C', '#1A2E4C'];
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
   return (dark ? night : light)[h % light.length];

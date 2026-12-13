@@ -9,7 +9,7 @@
 // 2. Supprime ses fichiers Storage (listing-photos/<uid>/…, chat-photos/<uid>/…).
 // 3. Supprime l'utilisateur auth (service_role) : le numéro peut ensuite recréer un compte.
 
-import { errorResponse, json } from "../_shared/http.ts";
+import { errorResponse, json, preflight } from "../_shared/http.ts";
 import { adminClient, userClient } from "../_shared/supabase.ts";
 
 // avatars : photo de profil = donnée personnelle, à effacer aussi (audit sécurité 12/2026).
@@ -36,6 +36,8 @@ async function removeFolder(admin: ReturnType<typeof adminClient>, bucket: strin
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
+  const pre = preflight(req);
+  if (pre) return pre;
   if (req.method !== "POST") return errorResponse("Méthode non autorisée", 405);
   const authorization = req.headers.get("Authorization");
   if (!authorization) return errorResponse("Connecte-toi pour continuer.", 401, "not_authenticated");

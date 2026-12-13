@@ -1,9 +1,24 @@
 // Utilitaires HTTP / crypto partagés par les Edge Functions ReFripe.
 
+// CORS : le site web (refripe.expo.app, autre origine que supabase.co) appelle les fonctions depuis le
+// navigateur, qui envoie d'abord une requête OPTIONS. Sans ces en-têtes, l'appel est bloqué avant
+// d'atteindre la fonction. « * » suffit : l'accès se fait par jeton (Authorization), jamais par cookie.
+export const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-scan-secret",
+  "Access-Control-Max-Age": "86400",
+};
+
+/** Réponse à la requête de contrôle (OPTIONS) du navigateur ; null pour toute autre méthode. */
+export function preflight(req: Request): Response | null {
+  return req.method === "OPTIONS" ? new Response(null, { status: 204, headers: CORS_HEADERS }) : null;
+}
+
 export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8" },
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" },
   });
 }
 

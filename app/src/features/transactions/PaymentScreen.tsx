@@ -143,7 +143,16 @@ export function PaymentScreen() {
         setSavedAddress(address.trim()); setEditAddress(false);
       }
       setExisting(order);
-      const session = await repo.startPayment(order.id);
+      let session;
+      try {
+        session = await repo.startPayment(order.id);
+      } catch (e) {
+        // Payment could not start: cancel the order at once so the article is free again
+        // (otherwise it stays reserved until the unpaid-order clean-up).
+        await repo.advanceOrder(order.id, 'CANCELLED').catch(() => {});
+        setExisting(null);
+        throw e;
+      }
       setPhase({ kind: 'pending', order, session });
       if (session.checkoutUrl) void openProvider(session);
     } catch (e) {

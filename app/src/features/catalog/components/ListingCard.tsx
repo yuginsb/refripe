@@ -63,7 +63,7 @@ export function ListingCard({
       <View>
         <Photo photo={listing.photos[0]} id={listing.id} alt={listing.title} style={[styles.photo, { borderRadius: radius.lg }]} />
         <View style={styles.badges} pointerEvents="none">
-          {listing.status !== 'active' ? <Badge label="Vendu" tone="danger" onPhoto /> : own ? <Badge label="Ton article" tone="dim" onPhoto /> : reserved ? <Badge label="Réservé" tone="dim" onPhoto /> : listing.oldPrice ? <Badge label="Prix en baisse" tone="money" onPhoto /> : null}
+          {listing.status === 'reserved' ? <Badge label="Réservé" tone="dim" onPhoto /> : listing.status !== 'active' ? <Badge label="Vendu" tone="danger" onPhoto /> : own ? <Badge label="Ton article" tone="dim" onPhoto /> : reserved ? <Badge label="Réservé" tone="dim" onPhoto /> : listing.oldPrice ? <Badge label="Prix en baisse" tone="money" onPhoto /> : null}
         </View>
         {own ? null : (
           <View style={styles.heartPos}>
@@ -85,6 +85,7 @@ export function ListingCard({
 
 /** « Vendu », « -17 % », « Nouveau » (less than a week old) or « Réservé » for the web card's corner. */
 function cornerBadge(l: Listing, reserved: boolean, own = false): { label: string; tone: 'deal' | 'new' | 'dim' } | null {
+  if (l.status === 'reserved') return { label: 'Réservé', tone: 'dim' };
   if (l.status !== 'active') return { label: 'Vendu', tone: 'dim' };
   if (own) return { label: 'Ton article', tone: 'new' };
   if (reserved) return { label: 'Réservé', tone: 'dim' };

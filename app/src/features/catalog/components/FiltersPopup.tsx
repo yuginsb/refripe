@@ -25,10 +25,11 @@ export function FiltersPopup({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <Modal visible={open} transparent animationType={wide ? 'fade' : 'slide'} onRequestClose={onClose}>
       <Pressable accessibilityLabel="Fermer les filtres" onPress={onClose}
-        style={[StyleSheet.absoluteFill, { backgroundColor: dark ? 'rgba(4,9,22,0.35)' : 'rgba(10,20,40,0.18)' }]} />
+        style={[StyleSheet.absoluteFill, { backgroundColor: dark ? 'rgba(0,0,0,0.45)' : 'rgba(20,20,15,0.18)' }]} />
       <View testID="filters.popup" style={[wide ? [styles.panel, { right: gutter }] : styles.sheet, {
         borderColor: c.lineStrong,
-        backgroundColor: !glass ? c.card : dark ? 'rgba(17,28,54,0.86)' : 'rgba(255,255,255,0.9)',
+        // Theme colours with a little transparency for the blur (no fixed navy).
+        backgroundColor: !glass ? c.card : `${c.card}${dark ? 'EB' : 'E6'}`,
         backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)',
       } as object]}>
         <View style={[styles.head, { borderBottomColor: c.line }]}>

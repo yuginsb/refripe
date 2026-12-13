@@ -15,7 +15,7 @@
 // En sandbox (PAYMENT_MODE=sandbox, défaut), le paiement est confirmé
 // immédiatement : la commande passe PAYMENT_PENDING → PAID → AWAITING_SHIPMENT.
 
-import { errorResponse, json, optionalEnv, requireEnv } from "../_shared/http.ts";
+import { errorResponse, json, optionalEnv, requireEnv, preflight } from "../_shared/http.ts";
 import { type PaymentMethod, providerForMethod } from "../_shared/payments.ts";
 import { adminClient, userClient } from "../_shared/supabase.ts";
 
@@ -47,6 +47,8 @@ interface OrderRow {
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
+  const pre = preflight(req);
+  if (pre) return pre;
   if (req.method !== "POST") return errorResponse("Méthode non autorisée", 405);
 
   const authorization = req.headers.get("Authorization");
