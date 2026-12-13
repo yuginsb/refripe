@@ -1,5 +1,5 @@
 // Web home banner: four slides that rotate (pause on hover), clothes-rack illustration on the right.
-// Always on a navy ground, whatever the theme, like the web mock-up.
+// Photo of the rack on the right: a night version and a day version, each on its own ground colour.
 import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
@@ -11,7 +11,7 @@ import { HeroFade } from './HeroFade';
 
 // The clothes rack of the web mock-up, used as is (arcs in ReFripe blue).
 const RACK = require('../../../assets/web/hero-rack.webp');
-// Same photo with the navy background replaced by the light one, for the day theme.
+// Day version (cream ground).
 const RACK_LIGHT = require('../../../assets/web/hero-rack-light.webp');
 
 export type HeroAction = 'shop' | 'sell' | 'how' | 'new';
@@ -97,7 +97,7 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
       {wide ? (
         <View style={[styles.art, !roomy && { flex: 0.75 }]}>
           <Image source={dark ? RACK : RACK_LIGHT} accessibilityIgnoresInvertColors resizeMode="cover"
-            style={[styles.rack, { height: H, width: H * (1094 / 552) }, (dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter) ? ({ filter: dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter } as object) : null]} />
+            style={[styles.rack, { height: H, width: H * (dark ? 1840 / 854 : 1774 / 887) }, (dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter) ? ({ filter: dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter } as object) : null]} />
           <HeroFade color={T.ground} width={70} />
         </View>
       ) : null}
