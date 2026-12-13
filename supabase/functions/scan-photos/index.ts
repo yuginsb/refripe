@@ -83,7 +83,9 @@ async function scanListing(admin: Admin, apiKey: string, l: Listing): Promise<Sc
 
 async function enabled(admin: Admin): Promise<boolean> {
   const { data } = await admin.from("app_settings").select("value").eq("key", "mod_photo_scan_enabled").maybeSingle();
-  return (data?.value ?? "1").trim() !== "0";
+  // value est du jsonb : "0", 0 ou false coupent l'analyse.
+  const v = String(data?.value ?? "1").replace(/"/g, "").trim().toLowerCase();
+  return v !== "0" && v !== "false";
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
