@@ -123,12 +123,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // 2. Le retard (annonces publiées depuis plus de 2 minutes et jamais analysées), au plus SWEEP_BATCH
   //    par appel d'une membre, 25 pour la tâche planifiée.
   const before = new Date(Date.now() - 2 * 60_000).toISOString();
-  const { data: late } = await admin.from("listings").select(columns)
+  const { data: late, error: lateError } = await admin.from("listings").select(columns)
     .eq("photo_scan", "pending").lt("created_at", before)
     .order("created_at", { ascending: true }).limit(scheduled ? 25 : SWEEP_BATCH);
+  if (lateError) return errorResponse(scheduled ? `Lecture impossible : ${lateError.message}` : "Analyse impossible pour l'instant.", 500, "scan_failed");
   for (const l of (late ?? []) as Listing[]) if (!todo.some((x) => x.id === l.id)) todo.push(l);
 
   const scanned: ScanOutcome[] = [];
-  for (const l of todo) scanned.push(await scanListing(admin, apiKey, l));
+  try {
+    for (const l of todo) scanned.push(await scanListing(admin, apiKey, l));
+  } catch (e) {
+    console.error("scan-photos", e);
+    // Detail only for the scheduled task (secret); members get a plain message.
+    return errorResponse(scheduled ? `Analyse impossible : ${String((e as Error)?.message ?? e).slice(0, 300)}` : "Analyse impossible pour l'instant.", 500, "scan_failed");
+  }
   return json({ scanned });
 });
