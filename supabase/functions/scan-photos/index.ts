@@ -87,6 +87,18 @@ async function enabled(admin: Admin): Promise<boolean> {
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
+  try {
+    return await handle(req);
+  } catch (e) {
+    console.error("scan-photos crash", e);
+    const secret = optionalEnv("PHOTO_SCAN_SECRET");
+    const given = req.headers.get("x-scan-secret") ?? "";
+    const scheduled = !!secret && !!given && timingSafeEqual(given, secret);
+    return errorResponse(scheduled ? `Erreur : ${String((e as Error)?.stack ?? e).slice(0, 600)}` : "Analyse impossible pour l'instant.", 500, "scan_failed");
+  }
+});
+
+async function handle(req: Request): Promise<Response> {
   const pre = preflight(req);
   if (pre) return pre;
   if (req.method !== "POST") return errorResponse("Méthode non autorisée", 405);
@@ -138,4 +150,4 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return errorResponse(scheduled ? `Analyse impossible : ${String((e as Error)?.message ?? e).slice(0, 300)}` : "Analyse impossible pour l'instant.", 500, "scan_failed");
   }
   return json({ scanned });
-});
+}

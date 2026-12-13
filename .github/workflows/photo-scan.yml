@@ -24,7 +24,7 @@ jobs:
             echo "::notice::PHOTO_SCAN_SECRET absent : rien à faire."
             exit 0
           fi
-          curl -sS --fail-with-body -X POST \
+          curl -sS -w "\nHTTP %{http_code}\n" --fail-with-body -X POST \
             "https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/scan-photos" \
             -H "Content-Type: application/json" \
             -H "x-scan-secret: ${PHOTO_SCAN_SECRET}" \
