@@ -170,6 +170,16 @@ export function supabaseAccount(): AccountRepo {
       });
       throwIf(error);
     },
+    async askAssistant(question, history) {
+      const { data, error } = await supabase().functions.invoke('assistant', { body: { question, history } });
+      if (error) {
+        const ctx = (error as { context?: Response }).context;
+        const body = ctx && typeof ctx.json === 'function' ? await ctx.json().catch(() => null) as { error?: string; code?: string } | null : null;
+        throw new RepoError(body?.error ?? 'L’assistant ne répond pas pour l’instant.', body?.code ?? 'assistant_failed');
+      }
+      const r = (data ?? {}) as { answer?: string; left?: number };
+      return { answer: String(r.answer ?? ''), left: Number(r.left ?? 0) };
+    },
     async deleteAccount() {
       const { error } = await supabase().functions.invoke('delete-account', { method: 'POST' });
       throwIf(error);

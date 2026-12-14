@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
 import type { Listing } from '@/api/types';
@@ -12,7 +12,7 @@ import { radius, space } from '@/theme/tokens';
 import { Avatar, Button, Group, Icon, Photo, Row, Screen, Text, useToast } from '@/ui';
 
 import { shareLink } from '../selling/share';
-import { HELP_URL, rating1, responseTime } from './constants';
+import { rating1, responseTime } from './constants';
 
 export function ProfileScreen() {
   const { c } = useTheme();
@@ -41,7 +41,6 @@ export function ProfileScreen() {
       if (r === 'copied') toast('Lien copié');
     } catch { toast('Partage impossible'); }
   };
-  const help = () => { Linking.openURL(HELP_URL).catch(() => toast('WhatsApp indisponible')); };
   const active = (listings ?? []).filter((l) => l.status === 'active');
 
   return (
@@ -84,7 +83,7 @@ export function ProfileScreen() {
           </View>
           {listings && listings.length === 0 ? (
             <View style={[styles.emptyDressing, { backgroundColor: c.paperDim }]}>
-              <Text variant="callout" tone="dim" style={{ flex: 1 }}>Rien en vente pour l'instant</Text>
+              <Text variant="callout" tone="dim" style={{ flex: 1 }}>Rien en vente pour l’instant</Text>
               <Button title="Vendre" small onPress={() => router.push('/vendre')} />
             </View>
           ) : (
@@ -107,7 +106,7 @@ export function ProfileScreen() {
           <Row testID="profile.sales" icon="cash-outline" title="Mes ventes" onPress={() => router.push('/ventes')} />
           <Row testID="profile.stats" icon="stats-chart-outline" title="Statistiques" onPress={() => router.push('/stats')} />
           <Row testID="profile.referral" icon="gift-outline" title="Parrainage" subtitle="Invite tes proches" onPress={() => router.push('/parrainage')} />
-          <Row testID="profile.help" icon="logo-whatsapp" title="Aide" subtitle="Sur WhatsApp" onPress={help} last />
+          <Row testID="profile.help" icon="chatbubbles-outline" title="Aide" subtitle="Assistant, questions fréquentes" onPress={() => router.push('/assistant')} last />
         </Group>
       </View>
     </Screen>

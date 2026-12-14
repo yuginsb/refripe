@@ -128,3 +128,7 @@ verify_jwt = true
 # planifiée (en-tête x-scan-secret), d'où verify_jwt = false.
 [functions.scan-photos]
 verify_jwt = false
+
+# Assistant : JWT vérifié dans la fonction (membres connectés).
+[functions.assistant]
+verify_jwt = true

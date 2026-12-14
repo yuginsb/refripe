@@ -54,6 +54,8 @@ export interface AccountRepo {
   unblock(userId: UUID): Promise<void>;
   report(target: { listingId?: UUID; userId?: UUID }, reason: ReportReason, details: string): Promise<void>;
   deleteAccount(): Promise<void>;
+  /** Assistant : question hors de la base locale (Edge Function `assistant`, membres connectés). */
+  askAssistant(question: string, history: { role: 'user' | 'assistant'; text: string }[]): Promise<{ answer: string; left: number }>;
 }
 
 export interface CatalogRepo {

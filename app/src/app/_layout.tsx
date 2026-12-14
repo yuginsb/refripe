@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useSession } from '@/auth/AuthProvider';
+import { AssistantLauncher } from '@/features/assistant/AssistantLauncher';
 import { GUEST_BROWSING, takeReturnPath } from '@/auth/guest';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
@@ -118,12 +119,14 @@ function RootStack() {
           <Stack.Screen name="cgu" options={{ title: 'Conditions d’utilisation' }} />
           <Stack.Screen name="cookies" options={{ title: 'Cookies' }} />
           <Stack.Screen name="aide" options={{ title: 'Aide' }} />
+          <Stack.Screen name="assistant" options={{ title: 'Assistant' }} />
           <Stack.Screen name="a-propos" options={{ title: 'À propos' }} />
           <Stack.Screen name="confidentialite" options={{ title: 'Confidentialité' }} />
         </Stack.Protected>
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" options={{ title: 'Introuvable' }} />
       </Stack>
+      {Platform.OS === 'web' && status !== 'needsProfile' ? <AssistantLauncher /> : null}
       </View>
     </NavThemeProvider>
   );

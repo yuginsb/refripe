@@ -88,6 +88,9 @@ export function demoAccount(db: DemoDB): AccountRepo {
     async report(target, reason, details) {
       db.reports.push({ reporter: requireMe(db), ...target, reason, details });
     },
+    async askAssistant() {
+      throw new RepoError('L’assistant en ligne n’est pas disponible en démo.', 'assistant_off');
+    },
     async deleteAccount() {
       const me = requireMe(db);
       delete db.profiles[me];

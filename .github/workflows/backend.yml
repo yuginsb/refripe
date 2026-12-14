@@ -61,9 +61,9 @@ jobs:
         run: supabase db push --linked --include-all --password "$SUPABASE_DB_PASSWORD" --yes
 
       # verify_jwt de chaque fonction : lu dans supabase/config.toml
-      # (payment-webhook et scan-photos = false, payment-init et delete-account = true).
+      # (payment-webhook et scan-photos = false, payment-init, delete-account et assistant = true).
       - name: Deploy Edge Functions
-        run: supabase functions deploy payment-init payment-webhook delete-account scan-photos --project-ref "$SUPABASE_PROJECT_REF" --use-api
+        run: supabase functions deploy payment-init payment-webhook delete-account scan-photos assistant --project-ref "$SUPABASE_PROJECT_REF" --use-api
 
       - name: Set function secrets
         run: |

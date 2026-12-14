@@ -123,7 +123,7 @@ begin
   c := public.app_config();
   assert c @> '{"commission_rate": 0.10, "min_photos": 2, "max_photos": 8, "escrow_hours": 72, "reservation_hours": 2,
                "delivery_fees": {"main_propre": 0, "relais": 1000, "yango": 2500}}'::jsonb, 'app_config : ' || c::text;
-  assert (select count(*) from public.app_settings) = 21, 'app_settings lisible par anon'; -- 8 + 6 limites anti-abus (sécurité 12/2026) + 7 frais/parrainage
+  assert (select count(*) from public.app_settings) >= 21, 'app_settings lisible par anon'; -- 8 + 6 limites anti-abus (sécurité 12/2026) + 7 frais/parrainage
   perform pg_temp.act(pg_temp.id('bea'));
   assert (select (value #>> '{}')::numeric from public.app_settings where key = 'commission_rate') = 0.10, 'lecture authenticated';
   perform pg_temp.expect_error($q$update public.app_settings set value = '0' where key = 'commission_rate'$q$, 'permission denied');

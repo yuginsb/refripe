@@ -25,6 +25,7 @@ const COLUMNS: { title: string; links: { label: string; href: Href }[] }[] = [
   ] },
   { title: 'Aide', links: [
     { label: 'Centre d’aide', href: '/aide' },
+    { label: 'Poser une question', href: '/assistant' as Href },
     { label: 'Acheter', href: '/aide#acheter' as Href },
     { label: 'Vendre', href: '/aide#vendre' as Href },
     { label: 'Paiement et livraison', href: '/aide#paiement-et-livraison' as Href },
