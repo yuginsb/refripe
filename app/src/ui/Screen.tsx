@@ -9,7 +9,8 @@ import { useWebLayout } from './TopNav';
 
 /**
  * Page container: theme background, safe areas, optional scroll + pull-to-refresh, optional bottom bar
- * (fixed action bar that never hides under the tab bar). Content is capped at 640 px wide on web.
+ * (fixed action bar that never hides under the tab bar ; sur grand écran, placée juste sous le contenu
+ * au lieu d'être collée en bas de la fenêtre). Content is capped at 640 px wide on web.
  */
 export function Screen({
   children, scroll = true, edges = ['top'], bottom, onRefresh, refreshing = false, padded = true, style, wide = false,
@@ -22,6 +23,8 @@ export function Screen({
   const { c } = useTheme();
   const web = useWebLayout();
   const full = wide && web.wide;
+  // Grand écran : le bouton principal suit le contenu (pas tout en bas d'une fenêtre de 1 000 px).
+  const inlineBottom = !!bottom && scroll && web.wide;
   const inner = [padded && { paddingHorizontal: full ? web.gutter : space.gutter }, styles.max, full && { maxWidth: '100%' as const }, style];
   return (
     <SafeAreaView edges={edges} style={[styles.root, { backgroundColor: c.paper }]}>
@@ -31,11 +34,12 @@ export function Screen({
           keyboardShouldPersistTaps="handled"
           refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined}>
           {children}
+          {inlineBottom ? <View style={{ marginTop: space.xl }}>{bottom}</View> : null}
         </ScrollView>
       ) : (
         <View style={[styles.root, ...inner]}>{children}</View>
       )}
-      {bottom ? (
+      {bottom && !inlineBottom ? (
         <View style={[styles.bottom, { backgroundColor: c.paper, borderTopColor: c.line }]}>
           <View style={styles.max}>{bottom}</View>
         </View>
