@@ -8,6 +8,7 @@ import { radius } from '@/theme/tokens';
 import { Button, Icon, Photo, Screen, Text, useToast } from '@/ui';
 
 import { shareLink } from './share';
+import { shortRef } from '@/lib/ref';
 
 export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; onView: () => void; onAnother: () => void }) {
   const { c } = useTheme();
@@ -15,7 +16,7 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
   const pending = listing.moderation?.state === 'pending';
   const share = async () => {
     try {
-      const r = await shareLink(`${WEB_URL}/annonce/${listing.id}`, `${listing.title} à ${fcfa(listing.price)} sur ReFripe`);
+      const r = await shareLink(`${WEB_URL}/annonce/${shortRef(listing.id)}`, `${listing.title} à ${fcfa(listing.price)} sur ReFripe`);
       if (r === 'copied') toast('Lien copié');
     } catch { toast('Partage impossible'); }
   };

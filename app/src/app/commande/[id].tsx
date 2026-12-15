@@ -1,2 +1,5 @@
 // OWNER: TRANSACTIONS (docs/APP-AGENTS.md).
-export { OrderScreen as default } from '@/features/transactions/OrderScreen';
+import { OrderScreen } from '@/features/transactions/OrderScreen';
+import { withRouteRef } from '@/lib/routeRef';
+
+export default withRouteRef('order', 'id', OrderScreen);

@@ -16,6 +16,7 @@ const ArrowClockwiseIcon: Glyph = require('phosphor-react-native/src/icons/Arrow
 const ArrowLeftIcon: Glyph = require('phosphor-react-native/src/icons/ArrowLeft').ArrowLeftIcon;
 const ArrowRightIcon: Glyph = require('phosphor-react-native/src/icons/ArrowRight').ArrowRightIcon;
 const ArrowUpIcon: Glyph = require('phosphor-react-native/src/icons/ArrowUp').ArrowUpIcon;
+const ArrowDownIcon: Glyph = require('phosphor-react-native/src/icons/ArrowDown').ArrowDownIcon;
 const ArrowsLeftRightIcon: Glyph = require('phosphor-react-native/src/icons/ArrowsLeftRight').ArrowsLeftRightIcon;
 const BellIcon: Glyph = require('phosphor-react-native/src/icons/Bell').BellIcon;
 const BellSlashIcon: Glyph = require('phosphor-react-native/src/icons/BellSlash').BellSlashIcon;
@@ -113,6 +114,7 @@ const ICONS = {
   'arrow-back': [ArrowLeftIcon, false],
   'arrow-forward': [ArrowRightIcon, false],
   'arrow-up': [ArrowUpIcon, false],
+  'arrow-down': [ArrowDownIcon, false],
   'bag-check-outline': [ShoppingBagOpenIcon, false],
   'bag-handle': [ShoppingBagIcon, true],
   'bag-handle-outline': [ShoppingBagIcon, false],

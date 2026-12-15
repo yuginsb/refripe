@@ -49,6 +49,14 @@ async function currentUid(): Promise<string | null> {
 export function supabaseCatalog(): CatalogRepo {
   const sb = () => supabase();
   return {
+    async resolveRef(kind, ref) {
+      const table = { listing: 'listings', order: 'orders', conversation: 'conversations', profile: 'profiles' }[kind];
+      const { data, error } = await sb().from(table).select('id').eq('ref', ref.toLowerCase()).limit(1);
+      throwIf(error);
+      const id = (data as Row[] | null)?.[0]?.id as string | undefined;
+      if (!id) throw new RepoError('Cette page n’existe pas ou plus.', 'not_found');
+      return id;
+    },
     async config() {
       const c = await rpc<Row>('app_config');
       const fees = (c.delivery_fees as Row) ?? {};

@@ -1,2 +1,5 @@
 // OWNER: TRANSACTIONS (docs/APP-AGENTS.md).
-export { PaymentScreen as default } from '@/features/transactions/PaymentScreen';
+import { PaymentScreen } from '@/features/transactions/PaymentScreen';
+import { withRouteRef } from '@/lib/routeRef';
+
+export default withRouteRef('listing', 'listingId', PaymentScreen);

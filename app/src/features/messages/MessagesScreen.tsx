@@ -11,6 +11,7 @@ import { notify } from '@/lib/confirm';
 
 import { useNow } from '../transactions/components';
 import { loadInbox, type Inbox, type TodoItem } from './inbox';
+import { shortRef } from '@/lib/ref';
 
 export function MessagesScreen() {
   const { c } = useTheme();
@@ -33,13 +34,13 @@ export function MessagesScreen() {
 
   const openTodo = async (t: TodoItem) => {
     try {
-      if (t.target.kind === 'order') router.push({ pathname: '/commande/[id]', params: { id: t.target.orderId } });
-      else if (t.target.kind === 'pay') router.push({ pathname: '/paiement/[listingId]', params: { listingId: t.target.listingId } });
-      else if (t.target.kind === 'review') router.push({ pathname: '/avis/[orderId]', params: { orderId: t.target.orderId } });
-      else if (t.target.kind === 'offers') router.push({ pathname: '/offres/[listingId]', params: { listingId: t.target.listingId } });
+      if (t.target.kind === 'order') router.push({ pathname: '/commande/[id]', params: { id: shortRef(t.target.orderId) } });
+      else if (t.target.kind === 'pay') router.push({ pathname: '/paiement/[listingId]', params: { listingId: shortRef(t.target.listingId) } });
+      else if (t.target.kind === 'review') router.push({ pathname: '/avis/[orderId]', params: { orderId: shortRef(t.target.orderId) } });
+      else if (t.target.kind === 'offers') router.push({ pathname: '/offres/[listingId]', params: { listingId: shortRef(t.target.listingId) } });
       else {
         const conv = await repo.conversationWith(t.target.userId, t.target.listingId);
-        router.push({ pathname: '/conversation/[id]', params: { id: conv.id } });
+        router.push({ pathname: '/conversation/[id]', params: { id: shortRef(conv.id) } });
       }
     } catch (e) { notify('Oups', e instanceof Error ? e.message : undefined); }
   };
@@ -97,10 +98,10 @@ export function MessagesScreen() {
             const unread = cv.unreadCount > 0;
             return (
               <Pressable key={cv.id} testID={`conversation.row.${cv.id}`} accessibilityRole="button"
-                onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: cv.id } })}
+                onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: shortRef(cv.id) } })}
                 style={({ pressed }) => [styles.convRow, { borderBottomColor: c.line }, pressed && { opacity: 0.7 }]}>
                 <Pressable testID={`conversation.avatar.${cv.id}`} accessibilityRole="button" accessibilityLabel={`Voir le profil de ${p?.username ?? 'ce membre'}`}
-                  hitSlop={6} onPress={() => router.push({ pathname: '/membre/[id]', params: { id: cv.otherUserId } })}>
+                  hitSlop={6} onPress={() => router.push({ pathname: '/membre/[id]', params: { id: shortRef(cv.otherUserId) } })}>
                   <Avatar profile={p} size={48} />
                 </Pressable>
                 <View style={{ flex: 1, gap: 2 }}>

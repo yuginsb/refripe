@@ -10,6 +10,7 @@ import { radius, space } from '@/theme/tokens';
 import { BigEmpty, ErrorState, Loading, Screen } from '@/ui';
 
 import { OrderRow } from './components';
+import { shortRef } from '@/lib/ref';
 
 export function OrdersListScreen({ role }: { role: OrderRole }) {
   const router = useRouter();
@@ -36,7 +37,7 @@ export function OrdersListScreen({ role }: { role: OrderRole }) {
       ) : (
         <View style={[styles.group, { backgroundColor: c.card, borderColor: c.line }]}>
           {list.map((o, i) => (
-            <OrderRow key={o.id} order={o} role={role} last={i === list.length - 1} onPress={() => router.push({ pathname: '/commande/[id]', params: { id: o.id } })} />
+            <OrderRow key={o.id} order={o} role={role} last={i === list.length - 1} onPress={() => router.push({ pathname: '/commande/[id]', params: { id: shortRef(o.id) } })} />
           ))}
         </View>
       )}

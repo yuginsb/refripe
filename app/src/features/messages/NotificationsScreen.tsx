@@ -8,6 +8,7 @@ import { relative } from '@/lib/dates';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 import { EmptyState, ErrorState, Icon, Loading, Screen, Text, type IconName } from '@/ui';
+import { shortRef } from '@/lib/ref';
 
 const ICON: Record<NotificationKind, IconName> = {
   counter_offer: 'swap-horizontal-outline', price_drop: 'trending-down-outline', new_in_size: 'shirt-outline',
@@ -34,10 +35,10 @@ export function NotificationsScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   const open = (n: AppNotification) => {
-    if (n.kind === 'offer_received' && n.listingId) router.push({ pathname: '/offres/[listingId]', params: { listingId: n.listingId } });
-    else if (n.conversationId) router.push({ pathname: '/conversation/[id]', params: { id: n.conversationId } });
-    else if (n.orderId) router.push({ pathname: '/commande/[id]', params: { id: n.orderId } });
-    else if (n.listingId) router.push({ pathname: '/annonce/[id]', params: { id: n.listingId } });
+    if (n.kind === 'offer_received' && n.listingId) router.push({ pathname: '/offres/[listingId]', params: { listingId: shortRef(n.listingId) } });
+    else if (n.conversationId) router.push({ pathname: '/conversation/[id]', params: { id: shortRef(n.conversationId) } });
+    else if (n.orderId) router.push({ pathname: '/commande/[id]', params: { id: shortRef(n.orderId) } });
+    else if (n.listingId) router.push({ pathname: '/annonce/[id]', params: { id: shortRef(n.listingId) } });
   };
 
   if (error && !list) return <Screen edges={[]}><ErrorState error={error} onRetry={load} /></Screen>;

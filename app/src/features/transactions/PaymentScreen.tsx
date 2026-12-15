@@ -1,7 +1,8 @@
 // Paiement: delivery (hand to hand or home, with the address) + mobile money → order PAYMENT_PENDING
 // → guided payment (poll every 3 s) → receipt. Plain sections, no boxes.
 import * as WebBrowser from 'expo-web-browser';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import { useRouteParams } from '@/lib/routeRef';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
 
@@ -17,11 +18,12 @@ import { Button, EmptyState, ErrorState, Field, Group, Icon, Loading, PhoneField
 
 import { Banner, Card, Line, RadioRow } from './components';
 import { acceptedAmount, normalizePhone, orderTotal, reservedLabel, sortedDelivery } from './logic';
+import { orderRef, shortRef } from '@/lib/ref';
 
 type Phase = { kind: 'form' } | { kind: 'pending'; order: Order; session: PaymentSession } | { kind: 'done'; order: Order };
 
 export function PaymentScreen() {
-  const { listingId } = useLocalSearchParams<{ listingId: string }>();
+  const { listingId } = useRouteParams<{ listingId: string }>();
   const router = useRouter();
   const { c } = useTheme();
   const { config, profile } = useSession();
@@ -191,7 +193,7 @@ export function PaymentScreen() {
     const o = phase.order;
     return (
       <Screen edges={['bottom']} bottom={
-        <Button title="Suivre ma commande" testID="pay.track" onPress={() => router.replace({ pathname: '/commande/[id]', params: { id: o.id } })} />
+        <Button title="Suivre ma commande" testID="pay.track" onPress={() => router.replace({ pathname: '/commande/[id]', params: { id: shortRef(o.id) } })} />
       }>
         <Stack.Screen options={{ title: 'Reçu', headerBackVisible: false, headerLeft: () => null }} />
         <View style={{ alignItems: 'center', gap: 8, paddingVertical: space.xxl }} testID="pay.receipt">
@@ -202,7 +204,7 @@ export function PaymentScreen() {
         <Card>
           <Line label="Article" value={o.listingTitle.length > 26 ? `${o.listingTitle.slice(0, 25)}…` : o.listingTitle} />
           <Line label="Payé avec" value={paymentLabel(o.payment)} />
-          {o.paymentReference ? <Line label="Référence" value={o.paymentReference} /> : null}
+          <Line label="Référence" value={orderRef(o.id)} />
         </Card>
         <View style={{ marginTop: space.lg }}><Banner icon="shield-checkmark-outline" text="Paiement protégé jusqu'à la réception" /></View>
       </Screen>

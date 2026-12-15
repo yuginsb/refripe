@@ -8,6 +8,7 @@ import { radius } from '@/theme/tokens';
 import { EmptyState, ErrorState, Loading, Photo, Text, useToast } from '@/ui';
 
 import { DecisionButton, Item, Meta, StaffScreen, disputeLabel } from './common';
+import { orderRef } from '@/lib/ref';
 
 export function DisputesScreen() {
   const toast = useToast();
@@ -31,6 +32,7 @@ export function DisputesScreen() {
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text variant="headline">{d.listingTitle}</Text>
                     <Text variant="price">{fcfa(d.itemPrice)}</Text>
+                    <Meta label="Commande :" value={orderRef(d.orderId)} />
                     <Meta label="Acheteuse :" value={d.buyerUsername} />
                     <Meta label="Vendeuse :" value={d.sellerUsername} />
                   </View>

@@ -21,6 +21,7 @@ import { DEFAULT_CONFIG, defaultMinOffer, draftSizeType, MIN_PRICE } from './rul
 import { onNewSaleRequest, requestNewSale } from './newSale';
 import { SellSuccess } from './SellSuccess';
 import { SIZES } from '@/lib/catalog';
+import { shortRef } from '@/lib/ref';
 
 const STEP_NAMES = ['Photos', "L'article", 'Prix'] as const;
 
@@ -198,7 +199,7 @@ export function SellFlow() {
     return (
       <SellSuccess listing={published}
         onAnother={startAnother}
-        onView={() => router.push({ pathname: '/annonce/[id]', params: { id: published.id } })} />
+        onView={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(published.id) } })} />
     );
   }
 

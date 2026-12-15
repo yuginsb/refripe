@@ -1,5 +1,6 @@
 // "Faire une offre" modal (buyer), also used by the seller to counter (param threadId).
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import { useRouteParams } from '@/lib/routeRef';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -10,9 +11,10 @@ import { radius, space } from '@/theme/tokens';
 import { Button, ErrorState, Field, Loading, Photo, Screen, Text, useToast } from '@/ui';
 
 import { buyerOfferCount, lastRound, MAX_OFFERS } from './logic';
+import { shortRef } from '@/lib/ref';
 
 export function OfferScreen() {
-  const { listingId, threadId } = useLocalSearchParams<{ listingId: string; threadId?: string }>();
+  const { listingId, threadId } = useRouteParams<{ listingId: string; threadId?: string }>();
   const router = useRouter();
   const toast = useToast();
   const counter = !!threadId;
@@ -60,7 +62,7 @@ export function OfferScreen() {
         await repo.makeOffer(listing.id, amount);
         toast('Offre envoyée');
         const conv = await repo.conversationWith(listing.sellerId, listing.id);
-        router.dismissTo({ pathname: '/conversation/[id]', params: { id: conv.id } });
+        router.dismissTo({ pathname: '/conversation/[id]', params: { id: shortRef(conv.id) } });
       }
     } catch (e) {
       setFormError(e instanceof Error ? e.message : 'Réessaie.');

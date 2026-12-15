@@ -1,4 +1,5 @@
-import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { useRouteParams } from '@/lib/routeRef';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +17,7 @@ import { Avatar, Button, ErrorState, Icon, Loading, Photo, Text, useToast } from
 import { ofRole } from '@/lib/people';
 
 import { acceptedAmount, buyerOfferCount, canMakeOffer, dayLabel, lastRound, MAX_OFFERS } from '../transactions/logic';
+import { shortRef } from '@/lib/ref';
 
 type Item =
   | { type: 'day'; key: string; label: string }
@@ -28,7 +30,7 @@ const OPENER = 'Bonjour, votre article m’intéresse. Est-il encore disponible 
 const READ_BLUE = '#34B7F1';
 
 export function ConversationScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id } = useRouteParams<{ id: string }>();
   const router = useRouter();
   const toast = useToast();
   const { c } = useTheme();
@@ -154,7 +156,7 @@ export function ConversationScreen() {
     if (!listing) return;
     router.push({ pathname: '/offre/[listingId]', params: counter && thread ? { listingId: listing.id, threadId: thread.id } : { listingId: listing.id } });
   };
-  const goPay = () => listing && router.push({ pathname: '/paiement/[listingId]', params: { listingId: listing.id } });
+  const goPay = () => listing && router.push({ pathname: '/paiement/[listingId]', params: { listingId: shortRef(listing.id) } });
 
   if (!loaded) return <View style={{ flex: 1, backgroundColor: c.paper }}><Stack.Screen options={{ title: '' }} /><Loading /></View>;
   if (error || !conv) return <View style={{ flex: 1, backgroundColor: c.paper }}><Stack.Screen options={{ title: '' }} /><ErrorState error={error} onRetry={load} /></View>;
@@ -224,7 +226,7 @@ export function ConversationScreen() {
         title: other?.username ?? '',
         headerTitle: () => (
           <Pressable testID="conversation.profile" accessibilityRole="button" accessibilityLabel={`Voir le profil de ${other?.username ?? ''}`}
-            onPress={() => router.push({ pathname: '/membre/[id]', params: { id: conv.otherUserId } })}
+            onPress={() => router.push({ pathname: '/membre/[id]', params: { id: shortRef(conv.otherUserId) } })}
             style={{ paddingVertical: 4, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Avatar profile={other ?? null} size={32} />
             <View>
@@ -237,7 +239,7 @@ export function ConversationScreen() {
       {listing ? (
         <View style={[styles.listingCard, { borderBottomColor: c.line }]}>
           <View style={styles.max}>
-            <Pressable style={styles.listingRow} accessibilityRole="button" onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: listing.id } })}>
+            <Pressable style={styles.listingRow} accessibilityRole="button" onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(listing.id) } })}>
               <Photo photo={listing.photos[0]} id={listing.id} style={styles.listingThumb} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="headline" numberOfLines={1}>{listing.title}</Text>

@@ -1,2 +1,5 @@
 // OWNER: TRANSACTIONS (docs/APP-AGENTS.md).
-export { ReviewScreen as default } from '@/features/transactions/ReviewScreen';
+import { ReviewScreen } from '@/features/transactions/ReviewScreen';
+import { withRouteRef } from '@/lib/routeRef';
+
+export default withRouteRef('order', 'orderId', ReviewScreen);

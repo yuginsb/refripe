@@ -1,5 +1,6 @@
 // OWNER: ACHAT — Profil public d'un membre: dressing et avis. Readable signed out.
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import { useRouteParams, withRouteRef } from '@/lib/routeRef';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -13,11 +14,14 @@ import { useLoad } from '@/lib/useLoad';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
 import { Avatar, Button, EmptyState, ErrorState, Icon, Loading, Screen, Text } from '@/ui';
+import { shortRef } from '@/lib/ref';
 
 type Tab = 'dressing' | 'avis';
 
-export default function Membre() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+export default withRouteRef('profile', 'id', Membre);
+
+function Membre() {
+  const { id } = useRouteParams<{ id: string }>();
   const router = useRouter();
   const { c } = useTheme();
   const { userId, status } = useSession();
@@ -73,7 +77,7 @@ export default function Membre() {
         </View>
         {!me && toReview ? (
           <Button testID="member.review" title={`Donner ton avis sur ${p.username}`} icon="star-outline"
-            onPress={() => router.push({ pathname: '/avis/[orderId]', params: { orderId: toReview.id } })} />
+            onPress={() => router.push({ pathname: '/avis/[orderId]', params: { orderId: shortRef(toReview.id) } })} />
         ) : null}
         {/* No « Écrire » here: a message is always about an article (« Message » on its page). */}
 
@@ -98,7 +102,7 @@ export default function Membre() {
           <View style={{ gap: 0 }}>
             {reviews.map((r, i) => (
               <Pressable key={r.id} testID={`member.review.${i}`} accessibilityRole="link"
-                onPress={() => reviewers[r.reviewerId] && router.push({ pathname: '/membre/[id]', params: { id: r.reviewerId } })}
+                onPress={() => reviewers[r.reviewerId] && router.push({ pathname: '/membre/[id]', params: { id: shortRef(r.reviewerId) } })}
                 style={[styles.review, i > 0 && { borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth }]}>
                 <Avatar profile={reviewers[r.reviewerId]} size={32} />
                 <View style={{ flex: 1, gap: 3 }}>

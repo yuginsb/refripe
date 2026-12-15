@@ -1,6 +1,8 @@
 // OWNER: ACHAT (docs/APP-AGENTS.md). Implements CatalogRepo on the in-memory DemoDB.
 import { facets, search, type SearchContext } from '@/features/catalog/query';
 
+import { shortRef } from '@/lib/ref';
+
 import { RepoError, type CatalogRepo } from '../repository';
 import type { Listing, Review, UUID } from '../types';
 import { delay, ids, requireMe, type DemoDB } from './store';
@@ -34,6 +36,14 @@ function publicView(db: DemoDB, l: Listing): Listing {
 export function demoCatalog(db: DemoDB): CatalogRepo {
   const visible = (l: Listing) => l.status !== 'removed' && !context(db).blocked.has(l.sellerId);
   return {
+    async resolveRef(kind, ref) {
+      const all: UUID[] = kind === 'listing' ? db.listings.map((x) => x.id)
+        : kind === 'order' ? db.orders.map((x) => x.id)
+          : kind === 'conversation' ? db.conversations.map((x) => x.id) : Object.keys(db.profiles);
+      const id = all.find((x) => shortRef(x) === ref.toLowerCase());
+      if (!id) throw new RepoError('Cette page n’existe pas ou plus.', 'not_found');
+      return id;
+    },
     async config() { return { ...db.config, deliveryFees: { ...db.config.deliveryFees } }; },
     async feed(filters, page = { limit: 40, offset: 0 }) {
       await delay();

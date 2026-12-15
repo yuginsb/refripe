@@ -11,6 +11,7 @@ import { Loading, useWebLayout } from '@/ui';
 
 import { useFavorites } from '../favorites';
 import { ListingCard } from './ListingCard';
+import { shortRef } from '@/lib/ref';
 
 /** Responsive grid (2 columns on phones, 3–4 on large web screens) of listing cards, with optional header, empty state, refresh and pagination. */
 export function ListingGrid({
@@ -54,7 +55,7 @@ export function ListingGrid({
             me={userId}
             favorite={fav.has(item.id)}
             onToggleFavorite={() => (status === 'ready' ? void fav.toggle(item.id) : askSignIn())}
-            onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: item.id } })}
+            onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(item.id) } })}
           />
         </View>
       )}

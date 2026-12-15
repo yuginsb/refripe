@@ -9,6 +9,7 @@ import { useWebLayout } from '@/ui';
 
 import { useFavorites } from '../favorites';
 import { ListingCard } from './ListingCard';
+import { shortRef } from '@/lib/ref';
 
 /** Non-virtualized 2-column grid, for short lists inside a ScrollView (a member's dressing). */
 export function CardGrid({ listings }: { listings: Listing[] }) {
@@ -27,7 +28,7 @@ export function CardGrid({ listings }: { listings: Listing[] }) {
             me={userId}
             favorite={fav.has(l.id)}
             onToggleFavorite={() => (status === 'ready' ? void fav.toggle(l.id) : askSignIn())}
-            onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: l.id } })}
+            onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(l.id) } })}
           />
         </View>
       ))}

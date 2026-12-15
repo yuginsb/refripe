@@ -1,5 +1,6 @@
 // "Ton avis" modal: 5 stars + comment → submitReview (once per order).
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { useRouteParams } from '@/lib/routeRef';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -14,7 +15,7 @@ import { StarRating } from './components';
 const WORDS = ['', 'Décevant', 'Bof', 'Correct', 'Bien', 'Parfait'];
 
 export function ReviewScreen() {
-  const { orderId } = useLocalSearchParams<{ orderId: string }>();
+  const { orderId } = useRouteParams<{ orderId: string }>();
   const router = useRouter();
   const toast = useToast();
   const [order, setOrder] = useState<Order | null>(null);

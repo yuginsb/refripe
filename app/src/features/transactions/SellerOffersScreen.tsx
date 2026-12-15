@@ -1,6 +1,7 @@
 // Seller: the offers received on one listing, with Accepter / Refuser / Contre-offre right there.
 // Reached from the « Nouvelle offre » notification, the « À faire » list and the seller's own listing.
-import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { useRouteParams } from '@/lib/routeRef';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -14,6 +15,7 @@ import { fonts, radius, space } from '@/theme/tokens';
 import { Avatar, Button, EmptyState, ErrorState, Icon, Loading, Photo, Screen, Text, useToast } from '@/ui';
 
 import { awaitingSeller, buyerOfferCount, lastRound, MAX_OFFERS } from './logic';
+import { shortRef } from '@/lib/ref';
 
 const STATUS: Record<OfferThread['status'], string> = { pending: 'En cours', accepted: 'Acceptée', refused: 'Refusée', expired: 'Expirée' };
 
@@ -21,7 +23,7 @@ export function SellerOffersScreen() {
   const { c } = useTheme();
   const router = useRouter();
   const toast = useToast();
-  const { listingId } = useLocalSearchParams<{ listingId: string }>();
+  const { listingId } = useRouteParams<{ listingId: string }>();
   const [listing, setListing] = useState<Listing | null>(null);
   const [threads, setThreads] = useState<OfferThread[]>([]);
   const [buyers, setBuyers] = useState<Record<UUID, Profile>>({});
@@ -55,7 +57,7 @@ export function SellerOffersScreen() {
   };
   const write = async (t: OfferThread) => {
     const conv = await repo.conversationWith(t.buyerId, t.listingId);
-    router.push({ pathname: '/conversation/[id]', params: { id: conv.id } });
+    router.push({ pathname: '/conversation/[id]', params: { id: shortRef(conv.id) } });
   };
 
   if (error && !listing) return <Screen><ErrorState error={error} onRetry={load} /></Screen>;
@@ -120,7 +122,7 @@ export function SellerOffersScreen() {
                   </View>
                   {buyerOfferCount(t) < MAX_OFFERS ? (
                     <Button testID={`offers.${t.id}.counter`} title="Proposer un autre prix" kind="ghost" small icon="swap-horizontal-outline"
-                      onPress={() => router.push({ pathname: '/offre/[listingId]', params: { listingId: t.listingId, threadId: t.id } })} />
+                      onPress={() => router.push({ pathname: '/offre/[listingId]', params: { listingId: shortRef(t.listingId), threadId: t.id } })} />
                   ) : null}
                 </View>
               ) : null}

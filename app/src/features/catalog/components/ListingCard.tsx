@@ -5,6 +5,7 @@ import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
 import { Icon, Photo, Text } from '@/ui';
+import { PriceDrop } from './PriceDrop';
 
 /** Reserved for another member, reservation still running. */
 export function reservedForOther(l: Listing, me: UUID | null, now = Date.now()): boolean {
@@ -74,7 +75,7 @@ export function ListingCard({
       <View style={{ gap: 1, paddingHorizontal: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Text variant="price">{fcfa(listing.price)}</Text>
-          {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
+          <PriceDrop listing={listing} />
         </View>
         <Text variant="footnote" tone="dim" numberOfLines={1}>{[shortSize(listing), listing.district].filter(Boolean).join(', ')}</Text>
         <Text variant="subheadline" numberOfLines={1} style={{ color: c.text }}>{listing.title}</Text>
@@ -136,7 +137,7 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
         <Text numberOfLines={1} style={{ color: c.text, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 }}>{listing.title}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 3 }}>
           <Text style={{ fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
-          {listing.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.oldPrice, false)}</Text> : null}
+          <PriceDrop listing={listing} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, paddingRight: 44 }}>
           <Icon name="location-outline" size={13} color={c.textDim} />

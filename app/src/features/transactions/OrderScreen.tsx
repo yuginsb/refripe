@@ -1,6 +1,7 @@
 // Commande: protected-payment banner, step tracker, delivery, « J'ai reçu l'article » (buyer) /
 // « Article remis » (seller), dispute, review, history. No hand-off code.
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouteParams } from '@/lib/routeRef';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -18,12 +19,13 @@ import { agree, cap, theRole } from '@/lib/people';
 
 import { Banner, Card, Line, StepTracker, useNow } from './components';
 import { dateTime, ESCROW_STATUSES, orderTotal, percent } from './logic';
+import { orderRef, shortRef } from '@/lib/ref';
 
 const LIVE: Order['status'][] = ['PAYMENT_PENDING', 'PAID', 'AWAITING_SHIPMENT', 'SHIPPED'];
 const DELIVERY_ICON = { main_propre: 'people-outline', relais: 'storefront-outline', yango: 'bicycle-outline' } as const;
 
 export function OrderScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id } = useRouteParams<{ id: string }>();
   const router = useRouter();
   const toast = useToast();
   const { c } = useTheme();
@@ -72,7 +74,7 @@ export function OrderScreen() {
     if (!(await confirm('Tu as l’article en main ?', `Vérifie qu’il correspond à l’annonce. ${cap(sellerName)} sera ${agree('payé', other?.sex)} tout de suite.`, 'Oui, reçu'))) return;
     await run('confirm', () => repo.confirmReceived(order.id), 'Merci !');
     // Straight to the review while the purchase is fresh.
-    router.push({ pathname: '/avis/[orderId]', params: { orderId: order.id } });
+    router.push({ pathname: '/avis/[orderId]', params: { orderId: shortRef(order.id) } });
   };
   const courier = order.delivery === 'yango';
   const handOver = async () => {
@@ -89,7 +91,7 @@ export function OrderScreen() {
   const write = async () => {
     try {
       const conv = await repo.conversationWith(buyer ? order.sellerId : order.buyerId, order.listingId);
-      router.push({ pathname: '/conversation/[id]', params: { id: conv.id } });
+      router.push({ pathname: '/conversation/[id]', params: { id: shortRef(conv.id) } });
     } catch (e) { notify('Oups', e instanceof Error ? e.message : undefined); }
   };
 
@@ -122,7 +124,7 @@ export function OrderScreen() {
         {/* Main action */}
         {buyer && order.status === 'PAYMENT_PENDING' ? (
           <View style={{ gap: 8 }}>
-            <Button title="Reprendre le paiement" onPress={() => router.push({ pathname: '/paiement/[listingId]', params: { listingId: order.listingId } })} testID="order.resume" />
+            <Button title="Reprendre le paiement" onPress={() => router.push({ pathname: '/paiement/[listingId]', params: { listingId: shortRef(order.listingId) } })} testID="order.resume" />
             <Button title="Annuler la commande" kind="ghost" loading={busy === 'cancel'} onPress={cancel} />
           </View>
         ) : null}
@@ -146,7 +148,7 @@ export function OrderScreen() {
           <View style={{ gap: 8 }}>
             <Card><Text variant="callout" tone="dim">{`${cap(sellerName)} indique t’avoir remis l’article. Tout est OK ?${order.escrowReleaseAt ? ` Sans réponse, ${other?.sex === 'f' ? 'elle' : 'il'} sera ${agree('payé', other?.sex)} dans ${countdown(order.escrowReleaseAt, now)}.` : ''}`}</Text></Card>
             <Button title="J’ai reçu l’article" icon="checkmark-circle-outline" loading={busy === 'confirm'} onPress={confirmReception} testID="order.confirm" />
-            <Button title="Un problème ?" kind="ghost" onPress={() => router.push({ pathname: '/litige/[orderId]', params: { orderId: order.id } })} testID="order.problem" />
+            <Button title="Un problème ?" kind="ghost" onPress={() => router.push({ pathname: '/litige/[orderId]', params: { orderId: shortRef(order.id) } })} testID="order.problem" />
           </View>
         ) : null}
         {!buyer && (order.status === 'DELIVERED' || order.status === 'BUYER_VALIDATION') && order.escrowReleaseAt ? (
@@ -165,7 +167,7 @@ export function OrderScreen() {
           </Card>
         ) : null}
         {buyer && order.status === 'COMPLETED' && !reviewed ? (
-          <Button title={`Noter ${other?.username ?? theRole('seller', other?.sex)}`} icon="star-outline" kind="secondary" onPress={() => router.push({ pathname: '/avis/[orderId]', params: { orderId: order.id } })} testID="order.review" />
+          <Button title={`Noter ${other?.username ?? theRole('seller', other?.sex)}`} icon="star-outline" kind="secondary" onPress={() => router.push({ pathname: '/avis/[orderId]', params: { orderId: shortRef(order.id) } })} testID="order.review" />
         ) : null}
 
         <Card>
@@ -199,7 +201,7 @@ export function OrderScreen() {
               <Line label="Tu reçois" value={fcfa(order.sellerNet)} strong tone="money" />
             </>
           )}
-          {order.paymentReference ? <Line label="Référence" value={order.paymentReference} tone="dim" /> : null}
+          <Line label="Référence" value={orderRef(order.id)} />
         </Card>
 
         <Button title={buyer ? `Écrire à ${other?.username ?? theRole('seller', other?.sex)}` : `Écrire à ${order.buyerName}`} icon="chatbubble-outline" kind="ghost" onPress={write} />

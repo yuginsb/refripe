@@ -1,5 +1,6 @@
 // "Un problème ?" modal: reason, details, up to 3 photos → openDispute → back to the order.
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { useRouteParams } from '@/lib/routeRef';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -17,7 +18,7 @@ import { pickPhotos } from './photos';
 const MAX = 3;
 
 export function DisputeScreen() {
-  const { orderId } = useLocalSearchParams<{ orderId: string }>();
+  const { orderId } = useRouteParams<{ orderId: string }>();
   const router = useRouter();
   const toast = useToast();
   const { c } = useTheme();

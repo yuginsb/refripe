@@ -1,6 +1,7 @@
 // OWNER: ACHAT — Fiche annonce (header hidden). Readable signed out; actions then lead to /connexion.
 import * as Clipboard from 'expo-clipboard';
-import { useLocalSearchParams, usePathname, useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
+import { useRouteParams, withRouteRef } from '@/lib/routeRef';
 import Head from 'expo-router/head';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
@@ -27,6 +28,8 @@ import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, fonts } from '@/theme/tokens';
 import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, WebFooter, useWebLayout, useWideWeb, type IconName } from '@/ui';
+import { shortRef } from '@/lib/ref';
+import { PriceDrop } from '@/features/catalog/components/PriceDrop';
 
 function RoundButton({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
   const { c } = useTheme();
@@ -37,8 +40,10 @@ function RoundButton({ icon, label, onPress, testID }: { icon: IconName; label: 
   );
 }
 
-export default function Annonce() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+export default withRouteRef('listing', 'id', Annonce);
+
+function Annonce() {
+  const { id } = useRouteParams<{ id: string }>();
   const router = useRouter();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -92,7 +97,7 @@ export default function Annonce() {
   const reserved = reservedForOther(l, userId);
 
   const share = async () => {
-    const url = `${WEB_URL}/annonce/${l.id}`;
+    const url = `${WEB_URL}/annonce/${shortRef(l.id)}`;
     try {
       if (Platform.OS === 'web') {
         const nav = typeof navigator !== 'undefined' ? (navigator as Navigator & { share?: (d: ShareData) => Promise<void> }) : null;
@@ -151,7 +156,7 @@ export default function Annonce() {
 
           <View style={[styles.body, wide && styles.colInfo]}>
             {mine && toAnswer ? (
-              <Pressable testID="product.offers" accessibilityRole="button" onPress={() => router.push({ pathname: '/offres/[listingId]', params: { listingId: l.id } })}
+              <Pressable testID="product.offers" accessibilityRole="button" onPress={() => router.push({ pathname: '/offres/[listingId]', params: { listingId: shortRef(l.id) } })}
                 style={[styles.offersBanner, { backgroundColor: c.accentTint, borderColor: c.accent }]}>
                 <Icon name="pricetag" size={20} color={c.accentText} />
                 <Text variant="headline" style={{ flex: 1, color: c.accentText }}>{toAnswer} offre{toAnswer > 1 ? 's' : ''} à traiter</Text>
@@ -172,7 +177,7 @@ export default function Annonce() {
               {/* Price: plain, not shouted (Vinted-like). */}
               <View style={styles.priceRow}>
                 <Text testID="product.price" style={[styles.price, { color: c.text }]}>{fcfa(l.price)}</Text>
-                {l.oldPrice ? <Text variant="callout" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(l.oldPrice)}</Text> : null}
+                <PriceDrop listing={l} variant="callout" currency size={16} />
                 {l.oldPrice ? <Badge label="Prix en baisse" tone="money" /> : null}
               </View>
               {l.defectLevel !== 'none' ? (
@@ -201,7 +206,7 @@ export default function Annonce() {
 
             {wide ? <BottomBar listing={l} mine={mine} reserved={reserved} onAuth={needAccount} stacked /> : null}
 
-            {seller ? <SellerCard seller={seller} onPress={() => router.push({ pathname: '/membre/[id]', params: { id: seller.id } })} /> : null}
+            {seller ? <SellerCard seller={seller} onPress={() => router.push({ pathname: '/membre/[id]', params: { id: shortRef(seller.id) } })} /> : null}
 
             {l.description ? (
               <View style={{ gap: 6 }}>
@@ -323,7 +328,7 @@ function BottomBar({ listing: l, mine, reserved, onAuth, stacked = false }: {
   const message = onAuth(() => {
     setBusy(true);
     repo.conversationWith(l.sellerId, l.id)
-      .then((conv) => router.push({ pathname: '/conversation/[id]', params: { id: conv.id } }))
+      .then((conv) => router.push({ pathname: '/conversation/[id]', params: { id: shortRef(conv.id) } }))
       .catch((e) => notify('Conversation impossible', e instanceof Error ? e.message : undefined))
       .finally(() => setBusy(false));
   });
@@ -339,10 +344,10 @@ function BottomBar({ listing: l, mine, reserved, onAuth, stacked = false }: {
     );
   }
   const buy = <Button testID="product.buy" title="Acheter" style={stacked ? undefined : { flex: 1 }}
-    onPress={onAuth(() => router.push({ pathname: '/paiement/[listingId]', params: { listingId: l.id } }))} />;
+    onPress={onAuth(() => router.push({ pathname: '/paiement/[listingId]', params: { listingId: shortRef(l.id) } }))} />;
   const offer = l.negotiable ? (
     <Button testID="product.offer" title="Faire une offre" kind="secondary" style={stacked ? undefined : { flex: 1 }}
-      onPress={onAuth(() => router.push({ pathname: '/offre/[listingId]', params: { listingId: l.id } }))} />
+      onPress={onAuth(() => router.push({ pathname: '/offre/[listingId]', params: { listingId: shortRef(l.id) } }))} />
   ) : null;
   // Large screens: stacked full width. Phones: Acheter on top, offer and message side by side.
   if (stacked) return <View style={{ gap: 10 }}>{buy}{offer}{msgButton}</View>;

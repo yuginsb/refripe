@@ -12,6 +12,8 @@ import { radius, space } from '@/theme/tokens';
 import { Button, EmptyState, ErrorState, Loading, Photo, Screen, Text, useToast } from '@/ui';
 
 import { PriceEditor } from './PriceEditor';
+import { shortRef } from '@/lib/ref';
+import { PriceDrop } from '@/features/catalog/components/PriceDrop';
 
 const STATUS: Record<Listing['status'], string> = { active: 'En vente', reserved: 'Réservée', sold: 'Vendue', removed: 'Retirée' };
 const MODERATION: Record<NonNullable<Listing['moderation']>['state'], string> = {
@@ -47,7 +49,7 @@ export function MyListingsScreen() {
         <Text variant="footnote" tone="dim">{data.length} article{data.length > 1 ? 's' : ''}</Text>
         {data.map((l) => (
           <MyListingRow key={l.id} l={l} editing={editing === l.id}
-            onOpen={() => router.push({ pathname: '/annonce/[id]', params: { id: l.id } })}
+            onOpen={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(l.id) } })}
             onEdit={() => setEditing(l.id)} onCancel={() => setEditing(null)}
             onSaved={(n) => { setEditing(null); setData(data.map((x) => (x.id === n.id ? n : x))); }}
             onRemove={() => remove(l)} />
@@ -77,7 +79,7 @@ function MyListingRow({ l, editing, onOpen, onEdit, onCancel, onSaved, onRemove 
           <Text variant="headline" numberOfLines={2}>{l.title}</Text>
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'baseline' }}>
             <Text variant="price">{fcfa(l.price)}</Text>
-            {l.oldPrice ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(l.oldPrice)}</Text> : null}
+            <PriceDrop listing={l} currency />
           </View>
           <Text variant="footnote" tone="dim">{l.sizeLabel}</Text>
           <View style={[styles.status, { backgroundColor: active ? c.moneyTint : c.paperDim }]}>

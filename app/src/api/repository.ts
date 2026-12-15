@@ -4,6 +4,7 @@
 // Screens never import supabase directly: they call `repo` from src/api/index.ts.
 // Each domain lives in its own file in both folders (catalog, offers, orders, messages, account, selling).
 
+import type { RefKind } from '@/lib/ref';
 import type {
   AppConfig, AppNotification, CountryCode, ProfileDetails, ThemeVotes, ChatMessage, Conversation, DeliveryMethod, DisputeReason, FCFA,
   FilterFacets, Listing, ListingDraft, ListingFilters, ListingStats, OfferThread, Order, OrderRole,
@@ -60,6 +61,8 @@ export interface AccountRepo {
 
 export interface CatalogRepo {
   config(): Promise<AppConfig>;
+  /** UUID d'un identifiant court d'adresse (src/lib/ref.ts). not_found s'il n'existe pas ou n'est pas visible. */
+  resolveRef(kind: RefKind, ref: string): Promise<UUID>;
   feed(filters: ListingFilters, page?: { limit: number; offset: number }): Promise<Listing[]>;
   facets(filters: ListingFilters): Promise<FilterFacets>;
   listing(id: UUID): Promise<Listing>;
