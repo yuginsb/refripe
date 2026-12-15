@@ -105,7 +105,7 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.xl + 4, borderWidth: 1, overflow: 'hidden', flexDirection: 'row', marginTop: 18, cursor: 'auto' } as object,
+  card: { overflow: 'hidden', flexDirection: 'row', marginTop: 18, cursor: 'auto' } as object,
   text: { flex: 1, justifyContent: 'space-between', gap: 22, minWidth: 0 },
   row: { flexDirection: 'row', gap: 22, alignItems: 'flex-start' },
   eyebrow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
