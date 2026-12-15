@@ -58,10 +58,21 @@ export function supabaseMessages(): MessagesRepo {
       return (data ?? []).map((r) => mapConversation(r as Row));
     },
     async messages(conversationId) {
-      const { data, error } = await supabase().from('messages').select(MESSAGE_COLUMNS)
-        .eq('conversation_id', conversationId).order('created_at', { ascending: true }).limit(500);
+      const me = await uid();
+      // Discussion effacée de mon côté : seuls les messages arrivés depuis restent visibles.
+      const { data: conv } = await supabase().from('conversations')
+        .select('user_a,cleared_at_a,cleared_at_b').eq('id', conversationId).maybeSingle();
+      const c = conv as Row | null;
+      const cleared = c ? ((c.user_a === me ? c.cleared_at_a : c.cleared_at_b) as string | null) : null;
+      let q = supabase().from('messages').select(MESSAGE_COLUMNS).eq('conversation_id', conversationId);
+      if (cleared) q = q.gt('created_at', cleared);
+      const { data, error } = await q.order('created_at', { ascending: true }).limit(500);
       throwIf(error);
       return (data ?? []).map((r) => mapMessage(r as Row));
+    },
+    async clearConversation(conversationId) {
+      const { error } = await supabase().rpc('clear_conversation', { p_conversation_id: conversationId });
+      throwIf(error);
     },
     async send(conversationId, text) {
       const body = text.trim();
@@ -117,6 +128,15 @@ export function supabaseMessages(): MessagesRepo {
         .order('created_at', { ascending: false }).limit(100);
       throwIf(error);
       return (data ?? []).map((r) => mapNotification(r as Row));
+    },
+    async deleteNotification(id) {
+      const { error } = await supabase().from('notifications').delete().eq('id', id);
+      throwIf(error);
+    },
+    async clearNotifications() {
+      const me = await uid();
+      const { error } = await supabase().from('notifications').delete().eq('user_id', me);
+      throwIf(error);
     },
     async markNotificationsRead() {
       const me = await uid();

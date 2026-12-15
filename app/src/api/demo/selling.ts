@@ -68,6 +68,15 @@ export function demoSelling(db: DemoDB): SellingRepo {
       l.status = 'removed';
     },
 
+    async deleteListing(listingId) {
+      await delay();
+      const l = mine(db, listingId);
+      if (l.status === 'reserved' || db.orders.some((o) => o.listingId === listingId && !['COMPLETED', 'CANCELLED', 'REFUNDED'].includes(o.status))) {
+        throw new RepoError('Une commande est en cours sur cet article, termine-la avant de supprimer l’annonce.', 'invalid_state');
+      }
+      l.status = 'removed';
+    },
+
     async myListings() {
       await delay();
       const me = requireMe(db);

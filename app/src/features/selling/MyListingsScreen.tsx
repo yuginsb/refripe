@@ -27,11 +27,12 @@ export function MyListingsScreen() {
   const [editing, setEditing] = useState<string | null>(null);
 
   const remove = async (l: Listing) => {
-    if (!(await confirm('Retirer cette annonce ?', `« ${l.title} » ne sera plus visible.`, 'Retirer', true))) return;
+    if (!(await confirm('Supprimer cette annonce ?',
+      `« ${l.title} » disparaîtra du site et de ton dressing. Tes ventes passées restent dans ton historique.`, 'Supprimer', true))) return;
     try {
-      await repo.removeListing(l.id);
+      await repo.deleteListing(l.id);
       setData((data ?? []).filter((x) => x.id !== l.id));
-      toast('Annonce retirée');
+      toast('Annonce supprimée');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Réessaie.');
     }
@@ -88,7 +89,7 @@ function MyListingRow({ l, editing, onOpen, onEdit, onCancel, onSaved, onRemove 
             </Text>
           </View>
           {l.moderation?.state === 'pending' ? (
-            <Text variant="footnote" tone="dim">L'équipe la regarde, elle sera visible très vite.</Text>
+            <Text variant="footnote" tone="dim">L’équipe la regarde, elle sera visible très vite.</Text>
           ) : l.moderation?.reason ? (
             <Text variant="footnote" tone="dim">{l.moderation.reason}</Text>
           ) : null}
@@ -100,9 +101,11 @@ function MyListingRow({ l, editing, onOpen, onEdit, onCancel, onSaved, onRemove 
         ) : (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button title="Modifier le prix" kind="secondary" small icon="create-outline" onPress={onEdit} style={{ flex: 1 }} />
-            <Button title="Retirer" kind="ghost" small icon="trash-outline" onPress={onRemove} style={{ flex: 1 }} />
+            <Button title="Supprimer" kind="ghost" small icon="trash-outline" onPress={onRemove} style={{ flex: 1 }} testID="myListings.delete" />
           </View>
         )
+      ) : l.status !== 'reserved' ? (
+        <Button title="Supprimer l’annonce" kind="ghost" small icon="trash-outline" onPress={onRemove} testID="myListings.delete" />
       ) : null}
     </View>
   );

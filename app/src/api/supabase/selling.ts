@@ -86,10 +86,15 @@ export function supabaseSelling(): SellingRepo {
       throwIf(error);
     },
 
+    async deleteListing(listingId) {
+      const { error } = await supabase().rpc('delete_listing', { p_listing_id: listingId });
+      throwIf(error);
+    },
+
     async myListings() {
       const me = await uid();
       const { data, error } = await supabase().from('listings').select(LISTING_OWN_COLUMNS)
-        .eq('seller_id', me).or('status.neq.removed,moderation_state.in.(pending,hidden,owner_banned)').order('created_at', { ascending: false });
+        .eq('seller_id', me).is('deleted_at', null).or('status.neq.removed,moderation_state.in.(pending,hidden,owner_banned)').order('created_at', { ascending: false });
       throwIf(error);
       return ((data as Row[] | null) ?? []).map(mapListing);
     },

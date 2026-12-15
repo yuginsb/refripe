@@ -67,6 +67,9 @@ function cannedReply(prompt: string): string {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+/** Démo : discussions effacées de mon côté (« moi:discussion » → date). */
+const cleared = new Map<string, string>();
+
 export function demoMessages(db: DemoDB): MessagesRepo {
   const s = st(db);
 
@@ -106,6 +109,7 @@ export function demoMessages(db: DemoDB): MessagesRepo {
       return db.conversations
         .filter((c) => c.userIds.includes(me) && !isBlocked(db, me, other(c, me)))
         .map((c) => project(db, c, me))
+        .filter((c) => { const since = cleared.get(`${me}:${c.id}`); return !since || c.lastMessageAt > since; })
         .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
     },
     async messages(conversationId) {
@@ -113,7 +117,17 @@ export function demoMessages(db: DemoDB): MessagesRepo {
       const me = requireMe(db);
       const c = db.conversations.find((x) => x.id === conversationId && x.userIds.includes(me));
       if (!c) throw new RepoError('Conversation introuvable.', 'not_found');
-      return [...(db.messages[conversationId] ?? [])].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+      const since = cleared.get(`${me}:${conversationId}`);
+      return [...(db.messages[conversationId] ?? [])]
+        .filter((m) => !since || m.sentAt > since)
+        .sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+    },
+    async clearConversation(conversationId) {
+      const me = requireMe(db);
+      if (!db.conversations.some((x) => x.id === conversationId && x.userIds.includes(me))) {
+        throw new RepoError('Conversation introuvable.', 'not_found');
+      }
+      cleared.set(`${me}:${conversationId}`, db.now().toISOString());
     },
     async send(conversationId, text) {
       const me = requireMe(db);
@@ -166,6 +180,14 @@ export function demoMessages(db: DemoDB): MessagesRepo {
       await delay();
       const me = requireMe(db);
       return [...(db.notifications[me] ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+    async deleteNotification(id) {
+      const me = requireMe(db);
+      db.notifications[me] = (db.notifications[me] ?? []).filter((n) => n.id !== id);
+    },
+    async clearNotifications() {
+      const me = requireMe(db);
+      db.notifications[me] = [];
     },
     async markNotificationsRead() {
       const me = requireMe(db);

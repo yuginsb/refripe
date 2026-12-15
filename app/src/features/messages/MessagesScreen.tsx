@@ -7,7 +7,7 @@ import { relative } from '@/lib/dates';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
 import { Avatar, CountPin, EmptyState, ErrorState, Field, Icon, Loading, Photo, Screen, PIN_ORANGE, Text } from '@/ui';
-import { notify } from '@/lib/confirm';
+import { confirm, notify } from '@/lib/confirm';
 
 import { useNow } from '../transactions/components';
 import { loadInbox, type Inbox, type TodoItem } from './inbox';
@@ -31,6 +31,13 @@ export function MessagesScreen() {
     } catch (e) { setError(e); }
   }, []);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  const removeConversation = async (id: string) => {
+    if (!(await confirm('Supprimer la discussion ?',
+      'Elle disparaît de tes messages. L’autre membre la garde, et elle reviendra s’il t’écrit à nouveau.', 'Supprimer', true))) return;
+    setData((d) => (d ? { ...d, conversations: d.conversations.filter((x) => x.id !== id) } : d));
+    try { await repo.clearConversation(id); } catch { notify('Suppression impossible', 'Réessaie dans un instant.'); void load(); }
+  };
 
   const openTodo = async (t: TodoItem) => {
     try {
@@ -119,6 +126,11 @@ export function MessagesScreen() {
                   </View>
                 ) : null}
                 {l ? <Photo photo={l.photos[0]} id={l.id} style={styles.convThumb} /> : null}
+                <Pressable testID={`conversation.delete.${cv.id}`} accessibilityRole="button" accessibilityLabel="Supprimer la discussion"
+                  hitSlop={8} onPress={() => void removeConversation(cv.id)}
+                  style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.del, (pressed || hovered) && { backgroundColor: c.paperDim }]}>
+                  <Icon name="trash-outline" size={18} color={c.textDim} />
+                </Pressable>
               </Pressable>
             );
           })}
@@ -129,6 +141,7 @@ export function MessagesScreen() {
 }
 
 const styles = StyleSheet.create({
+  del: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.md, paddingBottom: space.md },
   bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   bellDot: { position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },

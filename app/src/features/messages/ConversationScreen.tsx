@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { repo } from '@/api';
 import type { ChatMessage, Conversation, Listing, OfferRound, OfferThread, Profile } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { notify } from '@/lib/confirm';
+import { confirm, notify } from '@/lib/confirm';
 import { hourMinute } from '@/lib/dates';
 import { fcfa } from '@/lib/money';
 import { hasPhoneNumber } from '@/lib/phone';
@@ -158,6 +158,17 @@ export function ConversationScreen() {
   };
   const goPay = () => listing && router.push({ pathname: '/paiement/[listingId]', params: { listingId: shortRef(listing.id) } });
 
+  const removeConversation = async () => {
+    if (!conv) return;
+    if (!(await confirm('Supprimer la discussion ?',
+      'Elle disparaît de tes messages. L’autre membre la garde, et elle reviendra s’il t’écrit à nouveau.', 'Supprimer', true))) return;
+    try {
+      await repo.clearConversation(conv.id);
+      toast('Discussion supprimée');
+      if (router.canGoBack()) router.back(); else router.replace('/(tabs)/messages');
+    } catch { toast('Suppression impossible'); }
+  };
+
   if (!loaded) return <View style={{ flex: 1, backgroundColor: c.paper }}><Stack.Screen options={{ title: '' }} /><Loading /></View>;
   if (error || !conv) return <View style={{ flex: 1, backgroundColor: c.paper }}><Stack.Screen options={{ title: '' }} /><ErrorState error={error} onRetry={load} /></View>;
 
@@ -233,6 +244,12 @@ export function ConversationScreen() {
               <Text variant="headline">{other?.username ?? ''}</Text>
               <Text variant="caption" tone="dim">Voir le profil</Text>
             </View>
+          </Pressable>
+        ),
+        headerRight: () => (
+          <Pressable testID="conversation.delete" accessibilityRole="button" accessibilityLabel="Supprimer la discussion" hitSlop={10}
+            onPress={() => void removeConversation()} style={{ padding: 6 }}>
+            <Icon name="trash-outline" size={20} color={c.textDim} />
           </Pressable>
         ),
       }} />

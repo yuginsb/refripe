@@ -106,6 +106,8 @@ export interface OrdersRepo {
 export interface MessagesRepo {
   conversations(): Promise<Conversation[]>;
   messages(conversationId: UUID): Promise<ChatMessage[]>;
+  /** Efface la discussion de mon côté (l'autre membre la garde) ; elle revient au prochain message. */
+  clearConversation(conversationId: UUID): Promise<void>;
   send(conversationId: UUID, text: string): Promise<ChatMessage>;
   sendPhoto(conversationId: UUID, photoUri: string): Promise<ChatMessage>;
   /** Get or create the conversation with a member, optionally about a listing. */
@@ -117,6 +119,8 @@ export interface MessagesRepo {
   subscribe(conversationId: UUID, onMessage: (m: ChatMessage) => void): () => void;
   notifications(): Promise<AppNotification[]>;
   markNotificationsRead(): Promise<void>;
+  deleteNotification(id: UUID): Promise<void>;
+  clearNotifications(): Promise<void>;
 }
 
 export interface SellingRepo {
@@ -124,6 +128,8 @@ export interface SellingRepo {
   publish(draft: ListingDraft): Promise<Listing>;
   updatePrice(listingId: UUID, price: FCFA): Promise<Listing>;
   removeListing(listingId: UUID): Promise<void>;
+  /** Supprime l'annonce (vendue comprise), sauf pendant une commande en cours. */
+  deleteListing(listingId: UUID): Promise<void>;
   myListings(): Promise<Listing[]>;
   listingStats(): Promise<ListingStats[]>;
   sellerSummary(): Promise<SellerSummary>;
