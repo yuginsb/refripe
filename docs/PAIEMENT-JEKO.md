@@ -13,13 +13,13 @@ Wave (ou Orange Money), revient sur sa commande, et Jèko prévient le serveur p
      (l'adresse du projet Supabase, celle du secret `SUPABASE_URL`), puis copier le secret de webhook.
 2. **GitHub**, Settings > Secrets and variables > Actions > Secrets : ajouter
    `JEKO_API_KEY`, `JEKO_API_KEY_ID`, `JEKO_STORE_ID`, `JEKO_WEBHOOK_SECRET`.
-3. **GitHub**, onglet Variables : `PAYMENT_MODE` = `live`.
-4. Relancer le workflow **Backend** (Actions > Backend > Run workflow). L'étape « Set Jèko secrets » doit
+3. Relancer le workflow **Backend** (Actions > Backend > Run workflow). L'étape « Set Jèko secrets » doit
    afficher « Jèko configuré. ».
-5. Faire un vrai paiement d'un petit montant (Jèko n'a pas de bac à sable), vérifier que la commande passe
+4. Faire un vrai paiement d'un petit montant (Jèko n'a pas de bac à sable), vérifier que la commande passe
    « Payé », puis la rembourser depuis le Dashboard Jèko si besoin.
 
-Pour revenir en arrière : `PAYMENT_MODE` = `sandbox` et relancer Backend.
+Il n'y a plus de mode test en production : sans prestataire configuré, le paiement échoue
+(« Le paiement en ligne n'est pas disponible pour l'instant ») et la commande est annulée.
 
 ## Fonctionnement (code)
 

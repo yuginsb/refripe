@@ -12,11 +12,11 @@
 // l'app demande le numéro via la RPC set_payment_phone). Priorité : profiles.phone, puis le
 // téléphone de connexion SMS (comptes v1–v3), sinon null.
 //
-// En sandbox (PAYMENT_MODE=sandbox, défaut), le paiement est confirmé
+// En sandbox (PAYMENT_MODE=sandbox, tests locaux uniquement), le paiement est confirmé
 // immédiatement : la commande passe PAYMENT_PENDING → PAID → AWAITING_SHIPMENT.
 
 import { errorResponse, json, optionalEnv, requireEnv, preflight } from "../_shared/http.ts";
-import { type PaymentMethod, providerForMethod } from "../_shared/payments.ts";
+import { type PaymentMethod, PaymentUnavailableError, providerForMethod } from "../_shared/payments.ts";
 import { adminClient, userClient } from "../_shared/supabase.ts";
 
 /** "+2250707070707" → "07 07 •• •• 07" ; "+221770000004" → "77 ••• •• 04". */
@@ -186,6 +186,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     return json({ payment_id: paymentId, provider: provider.name, status, checkout_url: session.checkoutUrl, ...extra });
   } catch (e) {
+    if (e instanceof PaymentUnavailableError) {
+      console.error("payment-init: aucun prestataire", e.message);
+      return errorResponse("Le paiement en ligne n’est pas disponible pour l’instant. Réessaie plus tard.", 503, "payment_unavailable");
+    }
     console.error("payment-init", e);
     return errorResponse("Le paiement n’a pas pu être initialisé. Réessaie dans un instant.", 502, "payment_init_failed");
   }

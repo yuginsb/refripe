@@ -1,9 +1,10 @@
 // Abstraction des prestataires de paiement mobile money (séquestre ReFripe).
 //
-// PAYMENT_MODE=sandbox (défaut) : tous les paiements passent par SandboxProvider,
-//   qui confirme automatiquement (aucun argent ne circule).
-// PAYMENT_MODE=live : Jèko (agrégateur ivoirien : Wave, Orange Money…) si ses clés sont configurées,
-//   sinon Wave ou Orange Money en direct selon le moyen choisi par l'acheteuse.
+// Production : toujours un vrai prestataire. Jèko (agrégateur ivoirien : Wave, Orange Money…) si ses
+//   clés sont configurées, sinon Wave ou Orange Money en direct si leurs clés le sont. Aucun prestataire
+//   configuré : le paiement échoue (PaymentUnavailableError), jamais de confirmation sans argent.
+// PAYMENT_MODE=sandbox : réservé aux tests locaux (SandboxProvider confirme sans argent). Le déploiement
+//   ne le pose jamais.
 //
 // Aucune clé n'est en dur : tout vient des variables d'environnement
 // (`supabase secrets set ...`, voir docs/BACKEND.md).
@@ -358,15 +359,19 @@ export class JekoProvider implements PaymentProvider {
 
 // ---------------------------------------------------------------------------
 
+export class PaymentUnavailableError extends Error {}
+
 export function paymentMode(): "sandbox" | "live" {
-  return optionalEnv("PAYMENT_MODE", "sandbox") === "live" ? "live" : "sandbox";
+  return optionalEnv("PAYMENT_MODE") === "sandbox" ? "sandbox" : "live";
 }
 
 /** Prestataire utilisé pour créer une session selon le moyen choisi. */
 export function providerForMethod(method: PaymentMethod): PaymentProvider {
   if (paymentMode() === "sandbox") return new SandboxProvider();
   if (optionalEnv("JEKO_API_KEY")) return new JekoProvider();
-  return method === "wave" ? new WaveProvider() : new OrangeMoneyProvider();
+  if (method === "wave" && optionalEnv("WAVE_API_KEY")) return new WaveProvider();
+  if (method === "orange_money" && optionalEnv("OM_CLIENT_ID")) return new OrangeMoneyProvider();
+  throw new PaymentUnavailableError(`Aucun prestataire de paiement configuré pour ${method}`);
 }
 
 /** Prestataire désigné par le paramètre `?provider=` du webhook. */
