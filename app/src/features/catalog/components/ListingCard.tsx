@@ -5,7 +5,7 @@ import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
 import { Icon, Photo, Text } from '@/ui';
-import { PriceDrop } from './PriceDrop';
+import { DropPill, PriceDrop } from './PriceDrop';
 
 /** Reserved for another member, reservation still running. */
 export function reservedForOther(l: Listing, me: UUID | null, now = Date.now()): boolean {
@@ -84,27 +84,29 @@ export function ListingCard({
   );
 }
 
-/** « Vendu », « -17 % », « Nouveau » (less than a week old) or « Réservé » for the web card's corner. */
-function cornerBadge(l: Listing, reserved: boolean, own = false): { label: string; tone: 'deal' | 'new' | 'dim' } | null {
+/** « Nouveau » pendant 48 h après la publication. */
+const NEW_FOR_MS = 48 * 3600 * 1000;
+
+/** « Vendu », « Réservé », « Ton article » ou « Nouveau » (48 h) en haut à gauche de la photo. */
+function cornerBadge(l: Listing, reserved: boolean, own = false): { label: string; tone: 'new' | 'dim' } | null {
   if (l.status === 'reserved') return { label: 'Réservé', tone: 'dim' };
   if (l.status !== 'active') return { label: 'Vendu', tone: 'dim' };
   if (own) return { label: 'Ton article', tone: 'new' };
   if (reserved) return { label: 'Réservé', tone: 'dim' };
-  if (l.oldPrice && l.oldPrice > l.price) return { label: `-${Math.round((1 - l.price / l.oldPrice) * 100)} %`, tone: 'deal' };
-  if (Date.now() - new Date(l.createdAt).getTime() < 7 * 86400000) return { label: 'Nouveau', tone: 'new' };
+  if (Date.now() - new Date(l.createdAt).getTime() < NEW_FOR_MS) return { label: 'Nouveau', tone: 'new' };
   return null;
 }
 
 /**
- * Web marketplace card: rounded card, photo inset, badge top-left, heart top-right, title, price
- * (and the old one), size and commune, round « bag » button that opens the listing.
+ * Web marketplace card: rounded card, photo inset, badge top-left, price drop bottom-left, heart top-right,
+ * title, price, size and commune, round « bag » button (not on my own articles) that opens the listing.
  */
 function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }: {
   listing: Listing; favorite: boolean; onToggleFavorite: () => void; onPress: () => void; reserved: boolean; own: boolean;
 }) {
   const { c, dark } = useTheme();
   const badge = cornerBadge(listing, reserved, own);
-  // Light orange badges (« Nouveau », « -17 % », « Ton article »); « Réservé » / « Vendu » stay neutral.
+  // Light orange badges (« Nouveau », « Ton article »); « Réservé » / « Vendu » stay neutral.
   const orange = dark ? { bg: '#4A2B1B', fg: '#FFB68E' } : { bg: '#FDE6D4', fg: '#A8441A' };
   return (
     <Pressable
@@ -124,6 +126,7 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
             <Text variant="caption" style={{ color: badge.tone === 'dim' ? c.text : orange.fg, fontFamily: fonts.medium }}>{badge.label}</Text>
           </View>
         ) : null}
+        <DropPill listing={listing} style={styles.drop} />
         {own ? null : (
         <Pressable testID={`card.heart.${listing.id}`} onPress={onToggleFavorite} hitSlop={6} accessibilityRole="button"
           accessibilityLabel={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} accessibilityState={{ selected: favorite }}
@@ -137,15 +140,16 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
         <Text numberOfLines={1} style={{ color: c.text, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 }}>{listing.title}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 3 }}>
           <Text style={{ fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: c.text, fontVariant: ['tabular-nums'] }}>{fcfa(listing.price)}</Text>
-          <PriceDrop listing={listing} />
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, paddingRight: 44 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, paddingRight: own ? 0 : 44 }}>
           <Icon name="location-outline" size={13} color={c.textDim} />
           <Text variant="footnote" tone="dim" numberOfLines={1} style={{ flex: 1 }}>{[shortSize(listing), listing.district].filter(Boolean).join(', ')}</Text>
         </View>
-        <View style={[styles.go, { backgroundColor: c.accent }]} pointerEvents="none">
-          <Icon name="bag-handle-outline" size={18} color={c.onAccent} />
-        </View>
+        {own ? null : (
+          <View style={[styles.go, { backgroundColor: c.accent }]} pointerEvents="none">
+            <Icon name="bag-handle-outline" size={18} color={c.onAccent} />
+          </View>
+        )}
       </View>
     </Pressable>
   );
@@ -155,6 +159,7 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 16, borderWidth: 1, padding: 10 },
   tilePhoto: { width: '100%', aspectRatio: 1, borderRadius: 12 },
   corner: { position: 'absolute', left: 8, top: 8, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 7 },
+  drop: { position: 'absolute', left: 8, bottom: 8 },
   tileHeart: { position: 'absolute', right: 8, top: 8, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   foot: { paddingHorizontal: 4, paddingTop: 10, paddingBottom: 2 },
   go: { position: 'absolute', right: 2, bottom: 0, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },

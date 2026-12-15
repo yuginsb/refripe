@@ -29,7 +29,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, fonts } from '@/theme/tokens';
 import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, WebFooter, useWebLayout, useWideWeb, type IconName } from '@/ui';
 import { shortRef } from '@/lib/ref';
-import { PriceDrop } from '@/features/catalog/components/PriceDrop';
+import { DropPill, PriceDrop } from '@/features/catalog/components/PriceDrop';
 
 function RoundButton({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
   const { c } = useTheme();
@@ -177,8 +177,8 @@ function Annonce() {
               {/* Price: plain, not shouted (Vinted-like). */}
               <View style={styles.priceRow}>
                 <Text testID="product.price" style={[styles.price, { color: c.text }]}>{fcfa(l.price)}</Text>
-                <PriceDrop listing={l} variant="callout" currency size={16} />
-                {l.oldPrice ? <Badge label="Prix en baisse" tone="money" /> : null}
+                <PriceDrop listing={l} variant="callout" currency />
+                <DropPill listing={l} />
               </View>
               {l.defectLevel !== 'none' ? (
                 <View testID="product.defect" style={styles.defect}>
