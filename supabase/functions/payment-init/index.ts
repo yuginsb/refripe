@@ -1,4 +1,4 @@
-// payment-init — crée la session de paiement (Wave / Orange Money) d'une commande
+// payment-init — crée la session de paiement (Jèko, Wave ou Orange Money) d'une commande
 // PAYMENT_PENDING appartenant à l'acheteuse authentifiée.
 //
 // POST { "order_id": "<uuid>" }   (JWT utilisateur requis : verify_jwt = true)
@@ -44,6 +44,7 @@ interface OrderRow {
   buyer_fee: number;
   payment: PaymentMethod;
   status: string;
+  ref: string;
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -71,7 +72,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const admin = adminClient();
     const { data: order, error: orderError } = await admin
       .from("orders")
-      .select("id, buyer_id, listing_title, item_price, delivery_fee, buyer_fee, payment, status")
+      .select("id, buyer_id, listing_title, item_price, delivery_fee, buyer_fee, payment, status, ref")
       .eq("id", orderId)
       .maybeSingle<OrderRow>();
     if (orderError) throw orderError;
@@ -99,13 +100,34 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const provider = providerForMethod(order.payment);
 
     // Idempotence : une session déjà ouverte pour ce prestataire est réutilisée.
-    const { data: existing } = await admin
+    // Jèko : on demande d'abord où en est cette session (un échec n'envoie pas de webhook,
+    // et le webhook d'un succès peut avoir du retard) : payé → confirmé, échoué → nouvelle session.
+    let { data: existing } = await admin
       .from("payments")
-      .select("id, checkout_url")
+      .select("id, checkout_url, session_id")
       .eq("order_id", order.id)
       .eq("provider", provider.name)
       .eq("state", "pending")
-      .maybeSingle<{ id: string; checkout_url: string | null }>();
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ id: string; checkout_url: string | null; session_id: string | null }>();
+    if (existing && provider.checkStatus && existing.session_id) {
+      const remote = await provider.checkStatus(existing.session_id).catch((e) => {
+        console.warn("payment-init: statut indisponible", provider.name, String(e));
+        return "pending" as const;
+      });
+      if (remote === "success") {
+        const { data, error } = await admin.rpc("confirm_payment", {
+          p_order_id: order.id, p_amount: amount, p_provider: provider.name, p_provider_ref: existing.session_id,
+        });
+        if (error) throw error;
+        return json({ payment_id: existing.id, provider: provider.name, status: String(data), checkout_url: null, ...extra });
+      }
+      if (remote === "error") {
+        await admin.from("payments").update({ state: "failed" }).eq("id", existing.id);
+        existing = null;
+      }
+    }
     if (existing && !provider.autoConfirm) {
       return json({
         payment_id: existing.id, provider: provider.name, status: order.status,
@@ -115,6 +137,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const functionsBase = `${requireEnv("SUPABASE_URL")}/functions/v1`;
     const appScheme = optionalEnv("APP_URL_SCHEME", "refripe");
+    const webUrl = optionalEnv("APP_WEB_URL", "https://refripe.expo.app").replace(/\/$/, "");
     const session = await provider.createSession({
       orderId: order.id,
       amount,
@@ -123,6 +146,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
       description: `ReFripe — ${order.listing_title}`.slice(0, 120),
       successUrl: `${appScheme}://orders/${order.id}?payment=success`,
       errorUrl: `${appScheme}://orders/${order.id}?payment=error`,
+      webSuccessUrl: `${webUrl}/commande/${order.ref}?payment=success`,
+      webErrorUrl: `${webUrl}/commande/${order.ref}?payment=error`,
+      orderRef: order.ref,
       webhookUrl: `${functionsBase}/payment-webhook?provider=${provider.name}`,
     });
 

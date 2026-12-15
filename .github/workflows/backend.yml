@@ -30,6 +30,11 @@ jobs:
       # Analyse des photos (facultatifs : sans eux, les photos restent « à analyser »).
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       PHOTO_SCAN_SECRET: ${{ secrets.PHOTO_SCAN_SECRET }}
+      # Paiement Jèko (facultatifs : sans eux, le mode réel passe par Wave / Orange Money en direct).
+      JEKO_API_KEY: ${{ secrets.JEKO_API_KEY }}
+      JEKO_API_KEY_ID: ${{ secrets.JEKO_API_KEY_ID }}
+      JEKO_STORE_ID: ${{ secrets.JEKO_STORE_ID }}
+      JEKO_WEBHOOK_SECRET: ${{ secrets.JEKO_WEBHOOK_SECRET }}
       SUPABASE_TELEMETRY_DISABLED: '1'
     steps:
       - name: Check required secrets
@@ -78,6 +83,21 @@ jobs:
               PAYMENT_MODE=sandbox \
               SANDBOX_WEBHOOK_SECRET="$SANDBOX_WEBHOOK_SECRET" \
               APP_URL_SCHEME=refripe
+          fi
+
+      - name: Set Jèko secrets
+        run: |
+          # Les quatre ensemble, ou rien (une configuration partielle casserait les paiements).
+          if [ -n "$JEKO_API_KEY" ] && [ -n "$JEKO_API_KEY_ID" ] && [ -n "$JEKO_STORE_ID" ] && [ -n "$JEKO_WEBHOOK_SECRET" ]; then
+            supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
+              JEKO_API_KEY="$JEKO_API_KEY" JEKO_API_KEY_ID="$JEKO_API_KEY_ID" \
+              JEKO_STORE_ID="$JEKO_STORE_ID" JEKO_WEBHOOK_SECRET="$JEKO_WEBHOOK_SECRET" \
+              APP_WEB_URL=https://refripe.expo.app
+            echo "Jèko configuré."
+          elif [ -n "$JEKO_API_KEY$JEKO_API_KEY_ID$JEKO_STORE_ID$JEKO_WEBHOOK_SECRET" ]; then
+            echo "::warning::Secrets Jèko incomplets : il faut JEKO_API_KEY, JEKO_API_KEY_ID, JEKO_STORE_ID et JEKO_WEBHOOK_SECRET. Jèko non activé."
+          else
+            echo "::notice::Secrets Jèko absents : paiement réel par Wave / Orange Money en direct."
           fi
 
       - name: Set photo scan secrets

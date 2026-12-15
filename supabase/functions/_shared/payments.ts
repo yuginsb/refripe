@@ -2,7 +2,8 @@
 //
 // PAYMENT_MODE=sandbox (défaut) : tous les paiements passent par SandboxProvider,
 //   qui confirme automatiquement (aucun argent ne circule).
-// PAYMENT_MODE=live : Wave ou Orange Money selon le moyen choisi par l'acheteuse.
+// PAYMENT_MODE=live : Jèko (agrégateur ivoirien : Wave, Orange Money…) si ses clés sont configurées,
+//   sinon Wave ou Orange Money en direct selon le moyen choisi par l'acheteuse.
 //
 // Aucune clé n'est en dur : tout vient des variables d'environnement
 // (`supabase secrets set ...`, voir docs/BACKEND.md).
@@ -10,7 +11,7 @@
 import { hmacSha256Hex, optionalEnv, requireEnv, timingSafeEqual, verifyTimestampedSignature } from "./http.ts";
 
 export type PaymentMethod = "wave" | "orange_money";
-export type ProviderName = "sandbox" | "wave" | "orange_money";
+export type ProviderName = "sandbox" | "wave" | "orange_money" | "jeko";
 
 export interface CreateSessionInput {
   orderId: string;
@@ -20,6 +21,9 @@ export interface CreateSessionInput {
   description: string;
   successUrl: string;      // deep link de retour dans l'app
   errorUrl: string;
+  webSuccessUrl: string;   // même retour en HTTPS (site), pour les prestataires qui l'exigent (Jèko)
+  webErrorUrl: string;
+  orderRef: string;        // identifiant court de la commande (orders.ref)
   webhookUrl: string;      // URL publique de payment-webhook?provider=...
 }
 
@@ -30,6 +34,8 @@ export interface PaymentSession {
   raw: unknown;
 }
 
+export type RemoteStatus = "pending" | "success" | "error";
+
 export interface WebhookEvent {
   eventId: string;              // identifiant unique (idempotence)
   orderId: string | null;       // null si le prestataire ne le renvoie pas (OM : résolu via notif_token)
@@ -38,6 +44,7 @@ export interface WebhookEvent {
   outcome: "succeeded" | "failed" | "ignored";
   amount: number | null;
   providerRef: string | null;   // identifiant de transaction côté prestataire
+  reference?: string | null;    // Jèko : notre référence de demande (payments.raw->>reference)
   raw: unknown;
 }
 
@@ -48,6 +55,8 @@ export interface PaymentProvider {
   createSession(input: CreateSessionInput): Promise<PaymentSession>;
   /** Vérifie la signature puis traduit la notification. Lève une erreur si invalide. */
   parseWebhook(headers: Headers, rawBody: string): Promise<WebhookEvent>;
+  /** Statut d'une session demandé au prestataire (contre-vérification, reprise). Facultatif. */
+  checkStatus?(sessionId: string): Promise<RemoteStatus>;
 }
 
 export class WebhookSignatureError extends Error {}
@@ -252,6 +261,101 @@ export class OrangeMoneyProvider implements PaymentProvider {
   }
 }
 
+
+// ---------------------------------------------------------------------------
+// Jèko — Partner API, Jèko Checkout (https://developer.jeko.africa/docs/payments/checkout)
+// Variables : JEKO_API_KEY, JEKO_API_KEY_ID, JEKO_STORE_ID, JEKO_WEBHOOK_SECRET, (option) JEKO_API_BASE
+// Webhook à déclarer dans le Dashboard Jèko (Paramètres > API & Webhooks) :
+//   https://<projet>.supabase.co/functions/v1/payment-webhook?provider=jeko
+// Pas de bac à sable chez Jèko : tester avec un petit montant réel.
+// ---------------------------------------------------------------------------
+const JEKO_METHOD: Record<PaymentMethod, string> = { wave: "wave", orange_money: "orange" };
+
+export class JekoProvider implements PaymentProvider {
+  readonly name = "jeko" as const;
+  readonly autoConfirm = false;
+  private readonly baseUrl = optionalEnv("JEKO_API_BASE", "https://api.jeko.africa").replace(/\/$/, "");
+
+  private headers(): HeadersInit {
+    return {
+      "X-API-KEY": requireEnv("JEKO_API_KEY"),
+      "X-API-KEY-ID": requireEnv("JEKO_API_KEY_ID"),
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
+  }
+
+  async createSession(input: CreateSessionInput): Promise<PaymentSession> {
+    // Jèko refuse deux demandes avec la même référence (5 à 100 caractères) :
+    // une référence par tentative, « RF-<COMMANDE>-<4 caractères> ».
+    const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 4).toUpperCase();
+    const reference = `RF-${input.orderRef.toUpperCase()}-${suffix}`;
+    const res = await fetch(`${this.baseUrl}/partner_api/payment_requests`, {
+      method: "POST",
+      headers: this.headers(),
+      body: JSON.stringify({
+        storeId: requireEnv("JEKO_STORE_ID"),
+        amountCents: Math.round(input.amount) * 100,
+        currency: input.currency,
+        reference,
+        paymentDetails: {
+          type: "redirect",
+          data: {
+            paymentMethod: JEKO_METHOD[input.method] ?? "wave",
+            successUrl: input.webSuccessUrl,
+            errorUrl: input.webErrorUrl,
+          },
+        },
+      }),
+    });
+    const data = await res.json().catch(() => ({})) as { id?: string; redirectUrl?: string; status?: string; errorReason?: unknown };
+    if (!res.ok || !data.id || !data.redirectUrl) {
+      throw new Error(`Jèko payment_requests ${res.status}: ${JSON.stringify(data).slice(0, 300)}`);
+    }
+    return { sessionId: String(data.id), checkoutUrl: data.redirectUrl, raw: { ...data, reference } };
+  }
+
+  async checkStatus(sessionId: string): Promise<RemoteStatus> {
+    const res = await fetch(`${this.baseUrl}/partner_api/payment_requests/${encodeURIComponent(sessionId)}`, {
+      headers: this.headers(),
+    });
+    const data = await res.json().catch(() => ({})) as { status?: string };
+    if (!res.ok) throw new Error(`Jèko payment_requests/${sessionId} ${res.status}`);
+    return data.status === "success" ? "success" : data.status === "error" ? "error" : "pending";
+  }
+
+  async parseWebhook(headers: Headers, rawBody: string): Promise<WebhookEvent> {
+    // Jeko-Signature = HMAC-SHA256(JEKO_WEBHOOK_SECRET, corps brut), en hexadécimal.
+    const given = (headers.get("jeko-signature") ?? "").trim().toLowerCase();
+    const expected = await hmacSha256Hex(requireEnv("JEKO_WEBHOOK_SECRET"), rawBody);
+    if (!given || !timingSafeEqual(given, expected)) throw new WebhookSignatureError("Signature Jèko invalide");
+
+    const kind = headers.get("jeko-event") ?? "";
+    const body = JSON.parse(rawBody) as {
+      id?: string; status?: string; transactionType?: string;
+      transactionDetails?: { id?: string; reference?: string; paymentLinkId?: string };
+    };
+    const d = body.transactionDetails ?? {};
+    // Seul TRANSACTION_COMPLETED d'un paiement nous concerne. Un paiement échoué n'envoie rien :
+    // la commande est libérée par l'annulation automatique des commandes impayées.
+    let outcome: WebhookEvent["outcome"] = "ignored";
+    if (kind === "TRANSACTION_COMPLETED" && (body.transactionType ?? "payment") === "payment") {
+      if (body.status === "success") outcome = "succeeded";
+      else if (body.status === "error") outcome = "failed";
+    }
+    return {
+      eventId: `${kind}:${body.id ?? d.id ?? crypto.randomUUID()}:${body.status ?? ""}`,
+      orderId: null,
+      sessionId: d.id ?? null,
+      reference: d.reference ?? null,
+      outcome,
+      amount: null, // montant de la session enregistrée, après contre-vérification
+      providerRef: body.id ?? null,
+      raw: body,
+    };
+  }
+}
+
 // ---------------------------------------------------------------------------
 
 export function paymentMode(): "sandbox" | "live" {
@@ -261,6 +365,7 @@ export function paymentMode(): "sandbox" | "live" {
 /** Prestataire utilisé pour créer une session selon le moyen choisi. */
 export function providerForMethod(method: PaymentMethod): PaymentProvider {
   if (paymentMode() === "sandbox") return new SandboxProvider();
+  if (optionalEnv("JEKO_API_KEY")) return new JekoProvider();
   return method === "wave" ? new WaveProvider() : new OrangeMoneyProvider();
 }
 
@@ -270,6 +375,7 @@ export function providerByName(name: string | null): PaymentProvider | null {
     case "sandbox": return new SandboxProvider();
     case "wave": return new WaveProvider();
     case "orange_money": return new OrangeMoneyProvider();
+    case "jeko": return new JekoProvider();
     default: return null;
   }
 }

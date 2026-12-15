@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Stack, useRouter } from 'expo-router';
 import { useRouteParams } from '@/lib/routeRef';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, View, Platform } from 'react-native';
 
 import { repo } from '@/api';
 import type { DeliveryMethod, Listing, Order, PaymentMethod, PaymentSession } from '@/api/types';
@@ -95,7 +95,10 @@ export function PaymentScreen() {
   }, [sellerId, price]);
 
   const openProvider = useCallback(async (s: PaymentSession) => {
-    if (s.checkoutUrl) await WebBrowser.openBrowserAsync(s.checkoutUrl).catch(() => Linking.openURL(s.checkoutUrl!));
+    // Site : on part sur la page du prestataire dans le même onglet (pas de fenêtre bloquée sur téléphone) ;
+    // il nous renvoie sur la commande (…/commande/<ref>?payment=success|error).
+    if (s.checkoutUrl && Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(s.checkoutUrl);
+    else if (s.checkoutUrl) await WebBrowser.openBrowserAsync(s.checkoutUrl).catch(() => Linking.openURL(s.checkoutUrl!));
     else if (s.ussdCode) await Linking.openURL(`tel:${encodeURIComponent(s.ussdCode)}`).catch(() => {});
   }, []);
 
@@ -184,7 +187,7 @@ export function PaymentScreen() {
           <Step label="Reçu" />
         </Card>
         {session.ussdCode && !session.checkoutUrl ? <Text variant="callout" tone="dim" center style={{ marginTop: space.lg }}>Ou compose {session.ussdCode} sur ton téléphone.</Text> : null}
-        <Text variant="footnote" tone="dim" center style={{ marginTop: space.lg }}>Commande n° {order.id.slice(0, 8).toUpperCase()}</Text>
+        <Text variant="footnote" tone="dim" center style={{ marginTop: space.lg }}>Commande {orderRef(order.id)}</Text>
       </Screen>
     );
   }

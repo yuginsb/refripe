@@ -2,7 +2,7 @@
 // « Article remis » (seller), dispute, review, history. No hand-off code.
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useRouteParams } from '@/lib/routeRef';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
@@ -25,7 +25,7 @@ const LIVE: Order['status'][] = ['PAYMENT_PENDING', 'PAID', 'AWAITING_SHIPMENT',
 const DELIVERY_ICON = { main_propre: 'people-outline', relais: 'storefront-outline', yango: 'bicycle-outline' } as const;
 
 export function OrderScreen() {
-  const { id } = useRouteParams<{ id: string }>();
+  const { id, payment: returned } = useRouteParams<{ id: string; payment?: string }>();
   const router = useRouter();
   const toast = useToast();
   const { c } = useTheme();
@@ -50,6 +50,16 @@ export function OrderScreen() {
     } catch (e) { setError(e); }
   }, [id, me]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  // Retour du paiement en ligne (Jèko : …/commande/<ref>?payment=success|error) : on demande une fois au
+  // serveur où en est la session (un échec n'envoie pas de notification, un succès peut arriver en retard).
+  const checked = useRef(false);
+  const pendingReturn = !!returned && !!order && order.buyerId === me && order.status === 'PAYMENT_PENDING';
+  useEffect(() => {
+    if (!pendingReturn || checked.current || !order) return;
+    checked.current = true;
+    repo.startPayment(order.id).catch(() => {}).finally(() => { void load(); });
+  }, [pendingReturn, order, load]);
 
   // Status moves on its own (payment, shipping): refresh while it's in flight.
   const live = !!order && LIVE.includes(order.status);
@@ -124,6 +134,11 @@ export function OrderScreen() {
         {/* Main action */}
         {buyer && order.status === 'PAYMENT_PENDING' ? (
           <View style={{ gap: 8 }}>
+            {returned ? (
+              <Card><Text variant="callout" tone="dim">{returned === 'error'
+                ? 'Le paiement n’a pas abouti : aucun montant n’a été prélevé. Tu peux réessayer.'
+                : 'Paiement reçu, vérification en cours… Cette page se met à jour toute seule.'}</Text></Card>
+            ) : null}
             <Button title="Reprendre le paiement" onPress={() => router.push({ pathname: '/paiement/[listingId]', params: { listingId: shortRef(order.listingId) } })} testID="order.resume" />
             <Button title="Annuler la commande" kind="ghost" loading={busy === 'cancel'} onPress={cancel} />
           </View>

@@ -1,6 +1,6 @@
 // payment-webhook — notifications des prestataires de paiement.
 //
-// URL : /functions/v1/payment-webhook?provider=wave|orange_money|sandbox
+// URL : /functions/v1/payment-webhook?provider=jeko|wave|orange_money|sandbox
 // verify_jwt = false (appelé par Wave / Orange Money) : l'authenticité est
 // garantie par la signature HMAC (Wave, sandbox) ou le notif_token (Orange Money).
 //
@@ -58,7 +58,34 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
       orderId = payment.order_id;
     }
-    if (!orderId || !/^[0-9a-f-]{36}$/i.test(orderId)) return json({ received: true, ignored: "no_order" });
+    // Jèko : la commande se retrouve par la session (id de la demande) ou par notre référence.
+    let jekoSession: { order_id: string; session_id: string | null } | null = null;
+    const safe = (v: string | null | undefined) => (v && /^[A-Za-z0-9_-]{1,100}$/.test(v) ? v : null);
+    if (!orderId && (safe(event.sessionId) || safe(event.reference))) {
+      event.sessionId = safe(event.sessionId);
+      event.reference = safe(event.reference);
+      let q = admin.from("payments").select("order_id, session_id").eq("provider", provider.name);
+      q = event.sessionId && event.reference
+        ? q.or(`session_id.eq.${event.sessionId},raw->>reference.eq.${event.reference}`)
+        : event.sessionId ? q.eq("session_id", event.sessionId) : q.eq("raw->>reference", event.reference!);
+      const { data, error } = await q.limit(1).maybeSingle<{ order_id: string; session_id: string | null }>();
+      if (error) throw error;
+      jekoSession = data;
+      orderId = data?.order_id ?? null;
+    }
+    if (!orderId || !/^[0-9a-f-]{36}$/i.test(orderId)) {
+      console.warn("payment-webhook: commande introuvable", provider.name, event.sessionId, event.reference);
+      return json({ received: true, ignored: "no_order" });
+    }
+
+    // Contre-vérification auprès du prestataire avant de confirmer (Jèko) : le webhook seul ne suffit pas.
+    if (event.outcome === "succeeded" && provider.checkStatus && jekoSession?.session_id) {
+      const remote = await provider.checkStatus(jekoSession.session_id);
+      if (remote !== "success") {
+        console.warn("payment-webhook: statut non confirmé par le prestataire", provider.name, remote, orderId);
+        return json({ received: true, ignored: `remote_${remote}` });
+      }
+    }
 
     // Une notification n'est prise en compte que si une session de paiement a bien été ouverte
     // par payment-init pour cette commande et ce prestataire (défense en profondeur).
