@@ -29,3 +29,51 @@ jobs:
             "https://api.supabase.com/v1/projects/$REF/database/query" \
             -d "{\"query\":\"select t, has_table_privilege('service_role', t, 'select,insert,update') as ok from unnest(array['public.orders','public.payments','public.profiles','public.listings']) t; \"}"
           echo
+
+  jeko:
+    # Vérifie la connexion à Jèko sans rien afficher de secret : codes HTTP et messages d'erreur de Jèko.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      JEKO_API_KEY: ${{ secrets.JEKO_API_KEY }}
+      JEKO_API_KEY_ID: ${{ secrets.JEKO_API_KEY_ID }}
+      JEKO_STORE_ID: ${{ secrets.JEKO_STORE_ID }}
+    steps:
+      - name: Clés et magasin
+        run: |
+          H=(-H "X-API-KEY: $JEKO_API_KEY" -H "X-API-KEY-ID: $JEKO_API_KEY_ID" -H "Accept: application/json")
+          code=$(curl -s -o stores.json -w '%{http_code}' "${H[@]}" https://api.jeko.africa/partner_api/stores)
+          echo "GET /stores -> HTTP $code"
+          python3 - <<'PY'
+          import json, os
+          try:
+              d = json.load(open("stores.json"))
+          except Exception:
+              print("réponse non JSON"); raise SystemExit
+          items = d if isinstance(d, list) else (d.get("data") or d.get("stores") or d.get("items") or [])
+          if isinstance(items, list):
+              ids = [str(x.get("id")) for x in items if isinstance(x, dict)]
+              print("magasins trouvés :", len(ids))
+              print("JEKO_STORE_ID fait partie des magasins :", os.environ.get("JEKO_STORE_ID", "").strip() in ids)
+              print("JEKO_STORE_ID contient des espaces ou retours à la ligne :", os.environ.get("JEKO_STORE_ID", "") != os.environ.get("JEKO_STORE_ID", "").strip())
+          else:
+              print("clés de la réponse :", list(d.keys()) if isinstance(d, dict) else type(d).__name__)
+              print("message :", (d.get("message") or d.get("error")) if isinstance(d, dict) else "")
+          PY
+      - name: Demande de paiement d'essai (100 FCFA, jamais payée)
+        run: |
+          body=$(python3 -c 'import json,os,uuid; print(json.dumps({"storeId": os.environ["JEKO_STORE_ID"].strip(), "amountCents": 10000, "currency": "XOF", "reference": "RF-DIAG-" + uuid.uuid4().hex[:8].upper(), "paymentDetails": {"type": "redirect", "data": {"paymentMethod": "wave", "successUrl": "https://refripe.expo.app/?payment=success", "errorUrl": "https://refripe.expo.app/?payment=error"}}}))')
+          code=$(curl -s -o pr.json -w '%{http_code}' -X POST -H "X-API-KEY: $JEKO_API_KEY" -H "X-API-KEY-ID: $JEKO_API_KEY_ID" \
+            -H "Content-Type: application/json" -H "Accept: application/json" -d "$body" https://api.jeko.africa/partner_api/payment_requests)
+          echo "POST /payment_requests -> HTTP $code"
+          python3 - <<'PY'
+          import json
+          try:
+              d = json.load(open("pr.json"))
+          except Exception:
+              print("réponse non JSON"); raise SystemExit
+          if isinstance(d, dict):
+              for k in ("status", "message", "error", "errors", "errorReason", "code", "detail"):
+                  if k in d: print(k, ":", json.dumps(d[k], ensure_ascii=False)[:300])
+              print("redirectUrl présente :", bool(d.get("redirectUrl")))
+          PY
