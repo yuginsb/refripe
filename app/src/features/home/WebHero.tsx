@@ -9,10 +9,9 @@ import { Icon, Text, useWebLayout } from '@/ui';
 
 import { HeroFade } from './HeroFade';
 
-// The clothes rack of the web mock-up, used as is (arcs in ReFripe blue).
+// Le portant (image détourée, fond transparent) : la même de jour et de nuit, posée sur le fond du thème.
 const RACK = require('../../../assets/web/hero-rack.webp');
-// Day version (cream ground).
-const RACK_LIGHT = require('../../../assets/web/hero-rack-light.webp');
+const RACK_RATIO = 1774 / 887;
 
 export type HeroAction = 'shop' | 'sell' | 'how' | 'new';
 type Slide = { eyebrow: string; before: string; hot: string; sub: string; brand?: boolean; cta: string; action: HeroAction };
@@ -96,8 +95,8 @@ export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
       </View>
       {wide ? (
         <View style={[styles.art, !roomy && { flex: 0.75 }]}>
-          <Image source={dark ? RACK : RACK_LIGHT} accessibilityIgnoresInvertColors resizeMode="cover"
-            style={[styles.rack, { height: H, width: H * (dark ? 1840 / 854 : 1774 / 887) }, (dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter) ? ({ filter: dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter } as object) : null]} />
+          <Image source={RACK} accessibilityIgnoresInvertColors resizeMode="cover"
+            style={[styles.rack, { height: H, width: H * RACK_RATIO }, (dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter) ? ({ filter: dark ? theme.photoFilterNight ?? theme.photoFilter : theme.photoFilter } as object) : null]} />
           <HeroFade color={T.ground} width={70} />
         </View>
       ) : null}

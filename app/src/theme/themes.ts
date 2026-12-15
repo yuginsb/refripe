@@ -57,7 +57,7 @@ const sauge: Theme = {
     teal: SAUGE.sage, tealText: '#A9C3AC', onTeal: '#141413',
   },
   hero: {
-    night: { ground: '#060D0A', ink: COAL.text, dim: COAL.textDim, eyebrow: SAUGE.sage, hot: SAUGE.sage, cta: SAUGE.sage, onCta: '#141413', dot: SAUGE.sage, border: 'rgba(243,240,232,0.08)' },
+    night: { ground: COAL.card, ink: COAL.text, dim: COAL.textDim, eyebrow: SAUGE.sage, hot: SAUGE.sage, cta: SAUGE.sage, onCta: '#141413', dot: SAUGE.sage, border: 'rgba(243,240,232,0.08)' },
     day: { ground: '#FAEFE1', ink: '#1C2B24', dim: '#5E6B62', eyebrow: SAUGE.dark, hot: SAUGE.sage, cta: SAUGE.dark, onCta: SAUGE.white, dot: SAUGE.dark, border: 'rgba(36,75,60,0.10)' },
   },
 };
