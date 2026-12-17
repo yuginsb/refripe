@@ -39,6 +39,17 @@ jobs:
       JEKO_API_KEY_ID: ${{ secrets.JEKO_API_KEY_ID }}
       JEKO_STORE_ID: ${{ secrets.JEKO_STORE_ID }}
     steps:
+      - name: Forme des secrets (rien n'est affiché)
+        run: |
+          python3 - <<'PY'
+          import os, re
+          kid = os.environ.get("JEKO_API_KEY_ID", "").strip(); key = os.environ.get("JEKO_API_KEY", "").strip()
+          uuid = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
+          print("JEKO_API_KEY_ID a la forme d'un identifiant (UUID) :", bool(uuid.match(kid)))
+          print("JEKO_API_KEY_ID commence comme l'ID affiché dans Jèko (344ed839) :", kid.lower().startswith("344ed839"))
+          print("JEKO_API_KEY a la forme d'un identifiant (UUID) :", bool(uuid.match(key)), "| longueur :", len(key))
+          PY
+
       - name: Clés et magasin
         run: |
           H=(-H "X-API-KEY: $JEKO_API_KEY" -H "X-API-KEY-ID: $JEKO_API_KEY_ID" -H "Accept: application/json")
