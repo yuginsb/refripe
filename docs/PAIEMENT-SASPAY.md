@@ -12,7 +12,9 @@ quand sa clé est configurée.
      copier le secret de signature (affiché une seule fois).
 2. GitHub > Settings > Secrets and variables > Actions > Secrets : `SASPAY_SECRET_KEY`, `SASPAY_WEBHOOK_SECRET`.
 3. Relancer le workflow **Backend** (étape « Set SasPay secrets »), puis **Diagnose backend** (job saspay).
-4. Passage en réel : remplacer la clé par la `sk_live_…` (après validation du compte par SasPay) et le
+4. Frais SasPay : régler le mode de frais sur **DEDUCTED** (frais retirés du solde ReFripe) dans le
+   tableau de bord, ou autoriser l'override client. Sinon (ADD_ON) l'acheteur paie plus que le total affiché.
+5. Passage en réel : remplacer la clé par la `sk_live_…` (après validation du compte par SasPay) et le
    secret par celui du webhook du mode réel, puis relancer Backend.
 
 **Tant que la clé est une clé de test, les paiements du site sont fictifs** (numéros de test SasPay) :

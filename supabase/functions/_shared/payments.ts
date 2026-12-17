@@ -397,6 +397,10 @@ export class SasPayProvider implements PaymentProvider {
         customer_name: input.customerName || "Acheteur ReFripe",
         ...(input.customerPhone ? { customer_phone: input.customerPhone } : {}),
         return_url: input.webSuccessUrl,
+        // Frais SasPay retirés du solde de ReFripe : l'acheteur paie exactement le total affiché.
+        // Pris en compte seulement si « ALLOW_CLIENT_OVERRIDE » est activé chez SasPay ; sinon, c'est le
+        // mode réglé dans le tableau de bord qui s'applique (à mettre sur DEDUCTED).
+        fee_charge_mode: "DEDUCTED",
         metadata: { order_id: input.orderId, order_ref: input.orderRef },
       }),
     });
