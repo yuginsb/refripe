@@ -77,3 +77,35 @@ jobs:
                   if k in d: print(k, ":", json.dumps(d[k], ensure_ascii=False)[:300])
               print("redirectUrl présente :", bool(d.get("redirectUrl")))
           PY
+
+  saspay:
+    # Vérifie la clé SasPay : crée une session de paiement (jamais payée) et lit son statut.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SASPAY_SECRET_KEY: ${{ secrets.SASPAY_SECRET_KEY }}
+      SASPAY_WEBHOOK_SECRET: ${{ secrets.SASPAY_WEBHOOK_SECRET }}
+    steps:
+      - name: Session de paiement d'essai
+        run: |
+          [ -n "$SASPAY_WEBHOOK_SECRET" ] && echo "secret de webhook : présent" || echo "secret de webhook : ABSENT"
+          case "$SASPAY_SECRET_KEY" in
+            sk_live_*) BASE=https://api.saspay.me/api/v1; echo "clé : réelle (sk_live_)";;
+            sk_test_*) BASE=https://sandbox-api.saspay.me/api/v1; echo "clé : test (sk_test_)";;
+            "") echo "clé : ABSENTE"; exit 0;;
+            *) BASE=https://sandbox-api.saspay.me/api/v1; echo "clé : format inattendu (ni sk_test_ ni sk_live_)";;
+          esac
+          code=$(curl -s -o cs.json -w '%{http_code}' -X POST "$BASE/checkout-sessions/" -H "Authorization: Bearer $SASPAY_SECRET_KEY" \
+            -H "Content-Type: application/json" -d '{"amount":"200.00","currency":"XOF","country":"CI","description":"Diagnostic ReFripe","customer_email":"diag@refripe.app","customer_name":"Diagnostic"}')
+          echo "POST /checkout-sessions/ -> HTTP $code"
+          python3 - <<'PY'
+          import json
+          try: d = json.load(open("cs.json"))
+          except Exception: print("réponse non JSON"); raise SystemExit
+          data = d.get("data", d) if isinstance(d, dict) else {}
+          print("session créée :", bool(isinstance(data, dict) and data.get("id")))
+          print("checkout_url présente :", bool(isinstance(data, dict) and data.get("checkout_url")))
+          for k in ("message", "code", "error", "detail"):
+              if isinstance(d, dict) and k in d: print(k, ":", json.dumps(d[k], ensure_ascii=False)[:300])
+              if isinstance(data, dict) and k in data and data is not d: print(k, ":", json.dumps(data[k], ensure_ascii=False)[:300])
+          PY

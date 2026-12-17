@@ -1,6 +1,6 @@
 // Abstraction des prestataires de paiement mobile money (séquestre ReFripe).
 //
-// Production : toujours un vrai prestataire. Jèko (agrégateur ivoirien : Wave, Orange Money…) si ses
+// Production : toujours un vrai prestataire. SasPay si sa clé est configurée, sinon Jèko (agrégateur ivoirien : Wave, Orange Money…) si ses
 //   clés sont configurées, sinon Wave ou Orange Money en direct si leurs clés le sont. Aucun prestataire
 //   configuré : le paiement échoue (PaymentUnavailableError), jamais de confirmation sans argent.
 // PAYMENT_MODE=sandbox : réservé aux tests locaux (SandboxProvider confirme sans argent). Le déploiement
@@ -12,7 +12,7 @@
 import { hmacSha256Hex, optionalEnv, requireEnv, timingSafeEqual, verifyTimestampedSignature } from "./http.ts";
 
 export type PaymentMethod = "wave" | "orange_money";
-export type ProviderName = "sandbox" | "wave" | "orange_money" | "jeko";
+export type ProviderName = "sandbox" | "wave" | "orange_money" | "jeko" | "saspay";
 
 export interface CreateSessionInput {
   orderId: string;
@@ -25,6 +25,9 @@ export interface CreateSessionInput {
   webSuccessUrl: string;   // même retour en HTTPS (site), pour les prestataires qui l'exigent (Jèko)
   webErrorUrl: string;
   orderRef: string;        // identifiant court de la commande (orders.ref)
+  customerEmail?: string;
+  customerName?: string;
+  customerPhone?: string;
   webhookUrl: string;      // URL publique de payment-webhook?provider=...
 }
 
@@ -58,6 +61,8 @@ export interface PaymentProvider {
   parseWebhook(headers: Headers, rawBody: string): Promise<WebhookEvent>;
   /** Statut d'une session demandé au prestataire (contre-vérification, reprise). Facultatif. */
   checkStatus?(sessionId: string): Promise<RemoteStatus>;
+  /** Le webhook ne désigne pas la session : revérifier toutes les sessions en attente (SasPay). */
+  readonly reconcileOnWebhook?: boolean;
 }
 
 export class WebhookSignatureError extends Error {}
@@ -358,6 +363,87 @@ export class JekoProvider implements PaymentProvider {
 }
 
 // ---------------------------------------------------------------------------
+// SasPay — page de paiement hébergée (https://docs.saspay.me, spécification OpenAPI)
+// Variables : SASPAY_SECRET_KEY (sk_test_… ou sk_live_…), SASPAY_WEBHOOK_SECRET.
+// L'adresse suit la clé : sk_test_ → sandbox-api.saspay.me (aucune transaction réelle),
+// sk_live_ → api.saspay.me. Attention : api.saspay.me débite pour de vrai, même avec une clé de test.
+// Webhook à créer dans le tableau de bord (Développeur > Webhooks) :
+//   https://<projet>.supabase.co/functions/v1/payment-webhook?provider=saspay
+// ---------------------------------------------------------------------------
+export class SasPayProvider implements PaymentProvider {
+  readonly name = "saspay" as const;
+  readonly autoConfirm = false;
+  /** Le webhook SasPay ne donne pas la session : il déclenche une revérification des sessions en attente. */
+  readonly reconcileOnWebhook = true;
+
+  private key(): string { return requireEnv("SASPAY_SECRET_KEY").trim(); }
+  private base(): string {
+    return this.key().startsWith("sk_live_") ? "https://api.saspay.me/api/v1" : "https://sandbox-api.saspay.me/api/v1";
+  }
+  private headers(): HeadersInit {
+    return { Authorization: `Bearer ${this.key()}`, "Content-Type": "application/json", Accept: "application/json" };
+  }
+
+  async createSession(input: CreateSessionInput): Promise<PaymentSession> {
+    const res = await fetch(`${this.base()}/checkout-sessions/`, {
+      method: "POST",
+      headers: this.headers(),
+      body: JSON.stringify({
+        amount: `${Math.round(input.amount)}.00`,
+        currency: input.currency,
+        country: "CI",
+        description: input.description,
+        customer_email: input.customerEmail || "acheteur@refripe.app",
+        customer_name: input.customerName || "Acheteur ReFripe",
+        ...(input.customerPhone ? { customer_phone: input.customerPhone } : {}),
+        return_url: input.webSuccessUrl,
+        metadata: { order_id: input.orderId, order_ref: input.orderRef },
+      }),
+    });
+    const body = await res.json().catch(() => ({})) as { data?: Record<string, unknown> } & Record<string, unknown>;
+    const d = (body.data ?? body) as { id?: string; checkout_url?: string };
+    if (!res.ok || !d.id || !d.checkout_url) {
+      throw new Error(`SasPay checkout-sessions ${res.status}: ${JSON.stringify(body).slice(0, 300)}`);
+    }
+    return { sessionId: String(d.id), checkoutUrl: d.checkout_url, raw: d };
+  }
+
+  async checkStatus(sessionId: string): Promise<RemoteStatus> {
+    // Revérifié côté opérateur par SasPay à chaque appel.
+    const res = await fetch(`${this.base()}/checkout-sessions/${encodeURIComponent(sessionId)}/status/`, { headers: this.headers() });
+    const body = await res.json().catch(() => ({})) as { data?: Record<string, unknown> } & Record<string, unknown>;
+    if (!res.ok) throw new Error(`SasPay checkout-sessions/${sessionId}/status ${res.status}`);
+    const d = (body.data ?? body) as { status?: string; transaction_status?: string };
+    if (d.status === "PAID" && (d.transaction_status ?? "SUCCESS") === "SUCCESS") return "success";
+    if (d.status === "EXPIRED" || d.status === "CANCELLED") return "error";
+    return "pending";
+  }
+
+  async parseWebhook(headers: Headers, rawBody: string): Promise<WebhookEvent> {
+    // X-Webhook-Signature = HMAC-SHA256(secret, `${X-Webhook-Timestamp}.${corps brut}`) en hexadécimal ;
+    // horodatage à moins de 5 minutes.
+    const ts = headers.get("x-webhook-timestamp") ?? "";
+    const given = (headers.get("x-webhook-signature") ?? "").trim().toLowerCase();
+    const now = Math.floor(Date.now() / 1000);
+    if (!/^\d+$/.test(ts) || Math.abs(now - Number(ts)) > 300) throw new WebhookSignatureError("Horodatage SasPay invalide");
+    const expected = await hmacSha256Hex(requireEnv("SASPAY_WEBHOOK_SECRET"), `${ts}.${rawBody}`);
+    if (!given || !timingSafeEqual(given, expected)) throw new WebhookSignatureError("Signature SasPay invalide");
+    const body = JSON.parse(rawBody) as { event?: string; data?: { id?: string; status?: string; metadata?: { order_id?: string } } };
+    const kind = body.event ?? headers.get("x-webhook-event") ?? "";
+    const d = body.data ?? {};
+    return {
+      eventId: `${kind}:${d.id ?? crypto.randomUUID()}:${d.status ?? ""}`,
+      orderId: d.metadata?.order_id ?? null,
+      sessionId: null,
+      outcome: "ignored", // la décision vient de la revérification des sessions (voir payment-webhook)
+      amount: null,
+      providerRef: d.id ?? null,
+      raw: body,
+    };
+  }
+}
+
+// ---------------------------------------------------------------------------
 
 export class PaymentUnavailableError extends Error {}
 
@@ -368,6 +454,7 @@ export function paymentMode(): "sandbox" | "live" {
 /** Prestataire utilisé pour créer une session selon le moyen choisi. */
 export function providerForMethod(method: PaymentMethod): PaymentProvider {
   if (paymentMode() === "sandbox") return new SandboxProvider();
+  if (optionalEnv("SASPAY_SECRET_KEY")) return new SasPayProvider();
   if (optionalEnv("JEKO_API_KEY")) return new JekoProvider();
   if (method === "wave" && optionalEnv("WAVE_API_KEY")) return new WaveProvider();
   if (method === "orange_money" && optionalEnv("OM_CLIENT_ID")) return new OrangeMoneyProvider();
@@ -381,6 +468,7 @@ export function providerByName(name: string | null): PaymentProvider | null {
     case "wave": return new WaveProvider();
     case "orange_money": return new OrangeMoneyProvider();
     case "jeko": return new JekoProvider();
+    case "saspay": return new SasPayProvider();
     default: return null;
   }
 }

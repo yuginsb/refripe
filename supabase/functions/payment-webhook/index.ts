@@ -1,6 +1,6 @@
 // payment-webhook — notifications des prestataires de paiement.
 //
-// URL : /functions/v1/payment-webhook?provider=jeko|wave|orange_money|sandbox
+// URL : /functions/v1/payment-webhook?provider=saspay|jeko|wave|orange_money|sandbox
 // verify_jwt = false (appelé par Wave / Orange Money) : l'authenticité est
 // garantie par la signature HMAC (Wave, sandbox) ou le notif_token (Orange Money).
 //
@@ -9,6 +9,7 @@
 // idempotents côté SQL. Transition : PAYMENT_PENDING → PAID → AWAITING_SHIPMENT.
 
 import { errorResponse, json } from "../_shared/http.ts";
+import { reconcilePending } from "../_shared/reconcile.ts";
 import { type PaymentProvider, paymentMode, providerByName, timingSafeEqual, type WebhookEvent, WebhookSignatureError } from "../_shared/payments.ts";
 import { adminClient } from "../_shared/supabase.ts";
 
@@ -42,6 +43,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   try {
+    // SasPay : la notification ne désigne pas la session ; elle déclenche la revérification, auprès de
+    // SasPay, des sessions en attente (statut revérifié côté opérateur, jamais celui du message).
+    if (provider.reconcileOnWebhook) {
+      const result = await reconcilePending(admin, provider);
+      return json({ received: true, ...result });
+    }
+
     // Résolution de la commande et vérification complémentaire.
     let orderId = event.orderId;
     if (event.notifToken) {

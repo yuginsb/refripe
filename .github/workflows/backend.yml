@@ -33,6 +33,9 @@ jobs:
       JEKO_API_KEY_ID: ${{ secrets.JEKO_API_KEY_ID }}
       JEKO_STORE_ID: ${{ secrets.JEKO_STORE_ID }}
       JEKO_WEBHOOK_SECRET: ${{ secrets.JEKO_WEBHOOK_SECRET }}
+      # Paiement SasPay (prioritaire sur Jèko quand sa clé est là). sk_test_ = mode test, sk_live_ = réel.
+      SASPAY_SECRET_KEY: ${{ secrets.SASPAY_SECRET_KEY }}
+      SASPAY_WEBHOOK_SECRET: ${{ secrets.SASPAY_WEBHOOK_SECRET }}
       SUPABASE_TELEMETRY_DISABLED: '1'
     steps:
       - name: Check required secrets
@@ -74,6 +77,21 @@ jobs:
           # échoue au lieu d'être confirmé sans argent. Le mode sandbox ne sert qu'aux tests locaux.
           supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" PAYMENT_MODE=live APP_URL_SCHEME=refripe
           supabase secrets unset --project-ref "$SUPABASE_PROJECT_REF" SANDBOX_WEBHOOK_SECRET </dev/null >/dev/null 2>&1 || true
+
+      - name: Set SasPay secrets
+        run: |
+          if [ -n "$SASPAY_SECRET_KEY" ] && [ -n "$SASPAY_WEBHOOK_SECRET" ]; then
+            supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
+              SASPAY_SECRET_KEY="$SASPAY_SECRET_KEY" SASPAY_WEBHOOK_SECRET="$SASPAY_WEBHOOK_SECRET" APP_WEB_URL=https://refripe.expo.app
+            case "$SASPAY_SECRET_KEY" in
+              sk_live_*) echo "SasPay configuré (mode réel)." ;;
+              *) echo "::warning::SasPay configuré en MODE TEST : les paiements du site sont fictifs (numéros de test)." ;;
+            esac
+          elif [ -n "$SASPAY_SECRET_KEY$SASPAY_WEBHOOK_SECRET" ]; then
+            echo "::warning::Secrets SasPay incomplets : il faut SASPAY_SECRET_KEY et SASPAY_WEBHOOK_SECRET. SasPay non activé."
+          else
+            echo "::notice::Secrets SasPay absents."
+          fi
 
       - name: Set Jèko secrets
         run: |

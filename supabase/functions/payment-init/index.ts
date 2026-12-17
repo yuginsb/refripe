@@ -136,6 +136,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     const functionsBase = `${requireEnv("SUPABASE_URL")}/functions/v1`;
+    const { data: buyerProfile } = await admin.from("profiles").select("username").eq("id", userId).maybeSingle<{ username: string }>();
+    const buyerName = buyerProfile?.username ?? undefined;
     const appScheme = optionalEnv("APP_URL_SCHEME", "refripe");
     const webUrl = optionalEnv("APP_WEB_URL", "https://refripe.expo.app").replace(/\/$/, "");
     const session = await provider.createSession({
@@ -149,6 +151,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       webSuccessUrl: `${webUrl}/commande/${order.ref}?payment=success`,
       webErrorUrl: `${webUrl}/commande/${order.ref}?payment=error`,
       orderRef: order.ref,
+      customerEmail: userData.user.email ?? undefined,
+      customerName: buyerName,
       webhookUrl: `${functionsBase}/payment-webhook?provider=${provider.name}`,
     });
 
