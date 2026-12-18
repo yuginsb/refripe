@@ -2,10 +2,16 @@
 # Prépare l export web Expo (output static) pour Cloudflare Pages :
 # - chaque route dynamique (annonce/[id].html…) est copiée en __param.html et servie par une réécriture
 #   (_redirects, statut 200) : /annonce/7d11q3pc38 affiche la page annonce ;
-# - +not-found.html devient 404.html.
+# - +not-found.html devient 404.html ;
+# - assets/node_modules (polices, icônes) devient assets/nm : Cloudflare Pages n envoie jamais un dossier
+#   nommé node_modules, et ces fichiers manquaient (404) sur le site.
 # Usage : scripts/cloudflare-pages-prep.sh app/dist
 set -e
 D="$1"
+if [ -d "$D/assets/node_modules" ]; then
+  mv "$D/assets/node_modules" "$D/assets/nm"
+  grep -rlZ --include=*.js --include=*.html --include=*.css --include=*.json "assets/node_modules/" "$D" | xargs -0 -r sed -i "s#assets/node_modules/#assets/nm/#g"
+fi
 : > "$D/_redirects"
 while IFS= read -r f; do
   rel="${f#$D/}"; dir="$(dirname "$rel")"; base="$(basename "$rel" .html)"; param="${base#[}"; param="${param%]}"
