@@ -1,0 +1,132 @@
+name: Production
+
+# Actions ponctuelles sur la base de production, lancées à la main (onglet Actions > Production > Run workflow).
+# Le dépôt est public : les journaux n'affichent que des comptes et des statuts, jamais de données personnelles.
+#   inventaire : lecture seule, nombre de lignes par table et de fichiers par bucket.
+#   vider      : efface toutes les données (comptes, annonces, commandes, messages, photos…). Les réglages
+#                (app_settings, synonymes de recherche) et la structure restent. Exige confirmation = VIDER REFRIPE.
+#   staff      : donne un rôle d'équipe (admin, moderateur, support) au membre dont le pseudo est donné.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: inventaire, vider ou staff
+        type: choice
+        options: [inventaire, vider, staff]
+        default: inventaire
+      confirmation:
+        description: "Pour vider : écrire VIDER REFRIPE"
+        required: false
+      pseudo:
+        description: "Pour staff : pseudo du membre (sans @)"
+        required: false
+      role:
+        description: "Pour staff : admin, moderateur ou support"
+        required: false
+        default: admin
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      ACTION: ${{ inputs.action }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+      PSEUDO: ${{ inputs.pseudo }}
+      ROLE: ${{ inputs.role }}
+    steps:
+      - name: Prepare
+        run: |
+          cat > /tmp/sql.py <<'EOF'
+          # Exécute une requête SQL via l'API Management de Supabase ; affiche le résultat en tableau.
+          import json, os, sys, urllib.request
+          q = sys.stdin.read()
+          req = urllib.request.Request(
+              f"https://api.supabase.com/v1/projects/{os.environ['REF']}/database/query",
+              data=json.dumps({"query": q}).encode(), method="POST",
+              headers={"Authorization": f"Bearer {os.environ['SUPABASE_ACCESS_TOKEN']}", "Content-Type": "application/json",
+                       "User-Agent": "refripe-production"})
+          try:
+              rows = json.load(urllib.request.urlopen(req, timeout=120))
+          except urllib.error.HTTPError as e:
+              print("Erreur SQL :", e.code, e.read().decode()[:500]); sys.exit(1)
+          for r in rows if isinstance(rows, list) else [rows]:
+              print("  ".join(f"{k}={v}" for k, v in r.items()))
+          EOF
+
+      - name: Inventaire
+        run: |
+          python3 /tmp/sql.py <<'EOF'
+          select s.schema || '.' || s.name as "table",
+                 (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', s.schema, s.name), false, true, '')))[1]::text::int as lignes
+          from (select table_schema as schema, table_name as name from information_schema.tables
+                where table_schema in ('public', 'private') and table_type = 'BASE TABLE'
+                union all select 'auth', 'users') s
+          order by 1;
+          EOF
+          echo "--- Photos (fichiers par bucket)"
+          python3 /tmp/sql.py <<'EOF'
+          select b.id as bucket, count(o.id) as fichiers, coalesce(pg_size_pretty(sum((o.metadata->>'size')::bigint)), '0') as taille
+          from storage.buckets b left join storage.objects o on o.bucket_id = b.id group by b.id order by 1;
+          EOF
+          echo "--- Taille de la base"
+          python3 /tmp/sql.py <<'EOF'
+          select pg_size_pretty(pg_database_size(current_database())) as base;
+          EOF
+
+      - name: Vider la base
+        if: inputs.action == 'vider'
+        run: |
+          if [ "$CONFIRMATION" != "VIDER REFRIPE" ]; then echo "::error::Confirmation absente : écrire exactement VIDER REFRIPE."; exit 1; fi
+          # Toutes les tables de public et private, sauf les réglages et les synonymes de recherche.
+          python3 /tmp/sql.py <<'EOF'
+          do $$
+          declare t text;
+          begin
+            select string_agg(format('%I.%I', table_schema, table_name), ', ') into t
+            from information_schema.tables
+            where table_schema in ('public', 'private') and table_type = 'BASE TABLE'
+              and (table_schema, table_name) not in (('public', 'app_settings'), ('private', 'search_synonyms'));
+            execute 'truncate ' || t || ' restart identity cascade';
+            delete from auth.users;
+          end $$;
+          select 'base vidée' as statut;
+          EOF
+          # Photos : l'API Storage vide chaque bucket (la suppression directe en SQL est interdite par Supabase).
+          # La clé service_role est lue au moment même et masquée ; elle n'est enregistrée nulle part.
+          KEY=$(curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/api-keys?reveal=true" \
+            | python3 -c 'import json,sys; print(next(k["api_key"] for k in json.load(sys.stdin) if k.get("name")=="service_role"))')
+          echo "::add-mask::$KEY"
+          for b in $(curl -s -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "https://$REF.supabase.co/storage/v1/bucket" | python3 -c 'import json,sys; print(" ".join(x["id"] for x in json.load(sys.stdin)))'); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "https://$REF.supabase.co/storage/v1/bucket/$b/empty")
+            echo "bucket $b vidé : HTTP $code"
+          done
+          sleep 20
+          echo "--- Après nettoyage"
+          python3 /tmp/sql.py <<'EOF'
+          select (select count(*) from auth.users) as comptes, (select count(*) from public.listings) as annonces,
+                 (select count(*) from public.orders) as commandes, (select count(*) from storage.objects) as photos,
+                 (select count(*) from public.app_settings) as reglages_gardes;
+          EOF
+
+      - name: Rôle d'équipe
+        if: inputs.action == 'staff'
+        run: |
+          case "$ROLE" in admin|moderateur|support) ;; *) echo "::error::Rôle inconnu : admin, moderateur ou support."; exit 1;; esac
+          P=$(printf '%s' "$PSEUDO" | sed 's/^@//; s/[^A-Za-z0-9_.-]//g')
+          [ -n "$P" ] || { echo "::error::Pseudo manquant."; exit 1; }
+          python3 /tmp/sql.py <<EOF
+          with p as (select id from public.profiles where lower(username) = lower('$P'))
+          insert into public.staff (user_id, role) select id, '$ROLE' from p
+          on conflict (user_id) do update set role = excluded.role
+          returning '$P' as pseudo, role;
+          EOF
