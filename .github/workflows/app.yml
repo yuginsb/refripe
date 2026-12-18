@@ -104,6 +104,7 @@ jobs:
     steps:
       - name: Check secrets
         id: secrets
+        working-directory: /
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::notice::Secrets Cloudflare absents : publication Cloudflare ignorée."; echo "ok=false" >> "$GITHUB_OUTPUT"
