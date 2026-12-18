@@ -16,10 +16,29 @@ export interface AdminStats {
   openReports: number;
   pendingAppeals: number;
   openDisputes: number;
+  /** Versements et remboursements à faire. */
+  settlementsDue: number;
   suspendedMembers: number;
   orders30d: number;
   salesVolume30d: FCFA;
   commission30d: FCFA;
+}
+
+/** Argent à envoyer : au vendeur d'une vente terminée (payout) ou à l'acheteur remboursé (refund). */
+export interface Settlement {
+  id: UUID;
+  kind: 'payout' | 'refund';
+  orderId: UUID;
+  amount: FCFA;
+  userId: UUID;
+  username: string;
+  /** Numéro de paiement du membre (Wave / mobile money), vide s'il n'en a pas donné. */
+  phone: string;
+  listingTitle: string;
+  listingPhoto: Photo | null;
+  createdAt: ISODate;
+  doneAt: ISODate | null;
+  reference: string;
 }
 
 export interface ListingReport { id: UUID; reason: ReportReason; details: string; createdAt: ISODate }
@@ -149,6 +168,9 @@ export interface AdminRepo {
   decideAppeal(sanctionId: UUID, accept: boolean, note: string): Promise<void>;
   openDisputes(): Promise<OpenDispute[]>;
   resolveDispute(orderId: UUID, outcome: 'buyer' | 'seller', note: string): Promise<void>;
+  settlements(done: boolean): Promise<Settlement[]>;
+  /** L'argent a été envoyé (référence de l'opération, facultative) ; le membre est prévenu. */
+  settlementDone(id: UUID, reference: string): Promise<void>;
   settings(): Promise<AdminSetting[]>;
   setSetting(key: string, value: unknown): Promise<void>;
   log(limit?: number): Promise<LogEntry[]>;

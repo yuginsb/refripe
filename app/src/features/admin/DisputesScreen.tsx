@@ -23,7 +23,7 @@ export function DisputesScreen() {
         return (
           <View>
             <Text variant="footnote" tone="dim">
-              Le remboursement réel se fait chez l'agrégateur de paiement : ici, la commande passe en « Remboursée ».
+              « Rembourser » passe la commande en « Remboursée » et ajoute le remboursement à la page Versements ; « Payer » ajoute le versement au vendeur.
             </Text>
             {data.map((d, i) => (
               <Item key={d.orderId} last={i === data.length - 1} testID={`disputes.${d.orderId}`}>

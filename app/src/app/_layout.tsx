@@ -108,6 +108,7 @@ function RootStack() {
           <Stack.Screen name="admin/membres" options={{ title: 'Membres' }} />
           <Stack.Screen name="admin/contestations" options={{ title: 'Contestations' }} />
           <Stack.Screen name="admin/litiges" options={{ title: 'Litiges' }} />
+          <Stack.Screen name="admin/versements" options={{ title: 'Versements' }} />
           <Stack.Screen name="admin/reglages" options={{ title: 'Réglages' }} />
           <Stack.Screen name="admin/journal" options={{ title: 'Journal' }} />
         </Stack.Protected>

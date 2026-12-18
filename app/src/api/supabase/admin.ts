@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase';
 
 import type {
   AdminMember, AdminRepo, AdminSetting, AdminStats, LogEntry, OpenDispute, OpenReport, PendingAppeal,
-  PendingListing, Sanction, StaffMember, StaffRole,
+  PendingListing, Sanction, Settlement, StaffMember, StaffRole,
 } from '../adminTypes';
 import type { Photo } from '../types';
 import { BUCKETS, rpc, toPhoto } from './shared';
@@ -42,7 +42,7 @@ export function supabaseAdmin(): AdminRepo {
       return {
         members: n(r.members), members7d: n(r.members_7d), listingsActive: n(r.listings_active),
         listings7d: n(r.listings_7d), pendingListings: n(r.pending_listings), openReports: n(r.open_reports),
-        pendingAppeals: n(r.pending_appeals), openDisputes: n(r.open_disputes),
+        pendingAppeals: n(r.pending_appeals), openDisputes: n(r.open_disputes), settlementsDue: n(r.settlements_due),
         suspendedMembers: n(r.suspended_members), orders30d: n(r.orders_30d),
         salesVolume30d: n(r.sales_volume_30d), commission30d: n(r.commission_30d),
       };
@@ -123,6 +123,19 @@ export function supabaseAdmin(): AdminRepo {
     },
     async resolveDispute(orderId, outcome, note) {
       await rpc('admin_resolve_dispute', { p_order_id: orderId, p_outcome: outcome, p_note: note });
+    },
+
+    async settlements(done) {
+      const rows = (await rpc<Row[]>('admin_settlements', { p_done: done })) ?? [];
+      return rows.map((r): Settlement => ({
+        id: s(r.id), kind: r.kind === 'refund' ? 'refund' : 'payout', orderId: s(r.order_id), amount: n(r.amount),
+        userId: s(r.user_id), username: s(r.username), phone: s(r.phone), listingTitle: s(r.listing_title),
+        listingPhoto: toPhoto(r.listing_photo), createdAt: s(r.created_at), doneAt: (r.done_at as string | null) ?? null,
+        reference: s(r.reference),
+      }));
+    },
+    async settlementDone(id, reference) {
+      await rpc('admin_settlement_done', { p_id: id, p_reference: reference });
     },
 
     async settings() {

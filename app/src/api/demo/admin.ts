@@ -1,7 +1,7 @@
 // Back-office in demo mode: the signed-in demo user (Awa) is an admin. In-memory, same rules as the
 // server for what the screens rely on (motif obligatoire, bannissement réservé aux admins…).
 import { RepoError } from '../repository';
-import type { AdminRepo, LogEntry, PendingListing, Sanction, SanctionKind, StaffRole } from '../adminTypes';
+import type { AdminRepo, LogEntry, PendingListing, Sanction, SanctionKind, Settlement, StaffRole } from '../adminTypes';
 import type { ReportReason, UUID } from '../types';
 import { ids, uuid, type DemoDB } from './store';
 
@@ -34,7 +34,27 @@ function state(db: DemoDB): DemoAdminState {
 
 const ROLES: Record<UUID, StaffRole> = { [ids.awa]: 'admin' };
 
+/** Démo : versements dus, déduits des commandes terminées (vendeur) ou remboursées (acheteuse). */
+const doneSettlements = new Map<string, { at: string; reference: string }>();
+
 export function demoAdmin(db: DemoDB): AdminRepo {
+  const demoSettlements = (done: boolean): Settlement[] => db.orders
+    .filter((o) => o.status === 'COMPLETED' || o.status === 'REFUNDED')
+    .map((o): Settlement => {
+      const payout = o.status === 'COMPLETED';
+      const id = `${payout ? 'p' : 'r'}-${o.id}`;
+      const d = doneSettlements.get(id);
+      const userId = payout ? o.sellerId : o.buyerId;
+      return {
+        id, kind: payout ? 'payout' : 'refund', orderId: o.id,
+        amount: payout ? Math.round(o.itemPrice * 0.95) + o.deliveryFee : o.itemPrice + o.deliveryFee,
+        userId, username: db.profiles[userId]?.username ?? '', phone: '+2250700000000',
+        listingTitle: o.listingTitle, listingPhoto: o.listingPhoto ?? null, createdAt: o.createdAt,
+        doneAt: d?.at ?? null, reference: d?.reference ?? '',
+      };
+    })
+    .filter((x) => (x.doneAt !== null) === done);
+
   const me = () => {
     if (!db.me) throw new RepoError('Connecte-toi pour continuer.', 'auth');
     return db.me;
@@ -82,6 +102,7 @@ export function demoAdmin(db: DemoDB): AdminRepo {
         openReports: db.reports.length,
         pendingAppeals: st.sanctions.filter((x) => x.appealStatus === 'pending').length,
         openDisputes: Object.keys(db.disputes).filter((id) => db.orders.find((o) => o.id === id)?.status === 'DISPUTED').length,
+        settlementsDue: demoSettlements(false).length,
         suspendedMembers: new Set(st.sanctions.filter((x) => x.kind !== 'warning' && !x.liftedAt).map((x) => x.userId)).size,
         orders30d: db.orders.length,
         salesVolume30d: db.orders.reduce((t, o) => t + o.itemPrice, 0),
@@ -224,6 +245,16 @@ export function demoAdmin(db: DemoDB): AdminRepo {
           photos: d.photos.map((url) => ({ url })), openedAt: d.openedAt,
         };
       });
+    },
+
+    async settlements(done) {
+      require(['support', 'admin']);
+      return demoSettlements(done);
+    },
+    async settlementDone(id, reference) {
+      require(['support', 'admin']);
+      if (doneSettlements.has(id)) throw new RepoError('Déjà marqué comme fait.', 'invalid_state');
+      doneSettlements.set(id, { at: new Date().toISOString(), reference });
     },
 
     async resolveDispute(orderId, outcome, note) {

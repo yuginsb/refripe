@@ -49,8 +49,12 @@ function Dashboard({ role }: { role: StaffRole }) {
           </>
         ) : null}
         {support ? (
-          <Row icon="alert-circle-outline" title="Litiges" value={String(s.openDisputes)}
-            onPress={() => go('/admin/litiges')} testID="admin.disputes" />
+          <>
+            <Row icon="cash-outline" title="Versements et remboursements" value={String(s.settlementsDue)}
+              onPress={() => go('/admin/versements')} testID="admin.settlements" />
+            <Row icon="alert-circle-outline" title="Litiges" value={String(s.openDisputes)}
+              onPress={() => go('/admin/litiges')} testID="admin.disputes" />
+          </>
         ) : null}
         {role === 'admin' ? (
           <Row icon="chatbubbles-outline" title="Contestations" value={String(s.pendingAppeals)}
