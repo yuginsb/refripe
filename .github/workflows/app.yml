@@ -87,3 +87,71 @@ jobs:
           npx eas-cli@latest deploy --prod --non-interactive --dev-domain refripe 2>&1 | tee deploy.log || npx eas-cli@latest deploy --prod --non-interactive 2>&1 | tee deploy.log
           echo "### Site en ligne" >> "$GITHUB_STEP_SUMMARY"
           grep -Eo 'https://[a-z0-9.-]+\.expo\.app[^ ]*' deploy.log | sort -u >> "$GITHUB_STEP_SUMMARY" || true
+
+  deploy-cloudflare:
+    # Site sur Cloudflare Pages (gratuit), branché sur refripe.ci et www.refripe.ci.
+    # Secrets : CLOUDFLARE_API_TOKEN (Pages : modifier ; DNS de refripe.ci : modifier), CLOUDFLARE_ACCOUNT_ID.
+    name: Publish website (Cloudflare)
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: refripe
+      DOMAIN: refripe.ci
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Secrets Cloudflare absents : publication Cloudflare ignorée."; echo "ok=false" >> "$GITHUB_OUTPUT"
+          else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        if: steps.secrets.outputs.ok == 'true'
+      - name: Export the website
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_WEB_URL: ${{ vars.WEB_URL || 'https://refripe.expo.app' }}
+          CI: '1'
+        run: npx expo export --platform web && bash ../scripts/cloudflare-pages-prep.sh dist
+      - name: Deploy to Cloudflare Pages
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          npx -y wrangler@4 pages project create "$PROJECT" --production-branch=main 2>/dev/null || true
+          npx -y wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main --commit-dirty=true
+      - name: Attach refripe.ci and www.refripe.ci
+        if: steps.secrets.outputs.ok == 'true'
+        working-directory: .
+        run: |
+          set -e
+          API=https://api.cloudflare.com/client/v4
+          H=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json")
+          SUB=$(curl -s "${H[@]}" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["subdomain"])')
+          echo "Adresse Cloudflare du site : https://$SUB"
+          ZONE=$(curl -s "${H[@]}" "$API/zones?name=$DOMAIN" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print(r[0]["id"] if r else "")')
+          for host in "$DOMAIN" "www.$DOMAIN"; do
+            # Domaine du projet Pages (déjà présent : sans effet).
+            curl -s "${H[@]}" -X POST "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/domains" -d "{\"name\":\"$host\"}" \
+              | python3 -c 'import json,sys; d=json.load(sys.stdin); print("domaine Pages", "'$host'", ":", "ok" if d.get("success") else [e.get("message") for e in d.get("errors",[])])'
+            if [ -n "$ZONE" ]; then
+              existing=$(curl -s "${H[@]}" "$API/zones/$ZONE/dns_records?name=$host" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print(r[0]["id"] if r else "")')
+              body="{\"type\":\"CNAME\",\"name\":\"$host\",\"content\":\"$SUB\",\"proxied\":true,\"ttl\":1}"
+              if [ -n "$existing" ]; then curl -s "${H[@]}" -X PUT "$API/zones/$ZONE/dns_records/$existing" -d "$body" >/dev/null; else curl -s "${H[@]}" -X POST "$API/zones/$ZONE/dns_records" -d "$body" >/dev/null; fi
+              echo "DNS $host -> $SUB"
+            else
+              echo "::warning::Zone $DOMAIN introuvable dans Cloudflare (jeton sans accès DNS ?)"
+            fi
+          done
+          echo "### Cloudflare : https://$DOMAIN (et https://$SUB)" >> "$GITHUB_STEP_SUMMARY"
