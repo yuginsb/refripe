@@ -10,6 +10,9 @@ export default function Root({ children }: PropsWithChildren) {
     <html lang="fr" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
+        {/* Single address: the old address (refripe.expo.app), www and the Cloudflare one send to
+            https://refripe.ci, same page (path, query and hash kept, so payment returns still work). */}
+        <script dangerouslySetInnerHTML={{ __html: "(function(){var h=location.hostname;if(h==='refripe.expo.app'||h==='www.refripe.ci'||h==='refripe.pages.dev'){location.replace('https://refripe.ci'+location.pathname+location.search+location.hash)}})()" }} />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         {/* maximum-scale=1: iPhones no longer zoom in when a field (search bar…) gets the focus,
             which broke the layout. Pinch-to-zoom still works on iOS. */}

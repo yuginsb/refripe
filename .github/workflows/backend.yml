@@ -1,8 +1,8 @@
 name: Backend
 
 # Déploie le backend Supabase (migrations + Edge Functions + secrets) sur le projet hébergé.
-# L'authentification (e-mail, Google, Apple, URL de redirection) se règle dans le dashboard :
-# pas de `supabase config push` ici. Voir docs/BACKEND.md § 7 et § 10.
+# L'authentification (e-mail, Google, Apple) se règle dans le dashboard : pas de `supabase config push` ici ;
+# seule l'adresse du site (refripe.ci) et ses redirections sont posées par l'étape « Set auth site address ». Voir docs/BACKEND.md § 7 et § 10.
 on:
   push:
     branches: [main]
@@ -78,11 +78,26 @@ jobs:
           supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" PAYMENT_MODE=live APP_URL_SCHEME=refripe
           supabase secrets unset --project-ref "$SUPABASE_PROJECT_REF" SANDBOX_WEBHOOK_SECRET </dev/null >/dev/null 2>&1 || true
 
+      - name: Set auth site address (refripe.ci)
+        run: |
+          # Adresse du site pour la connexion (liens et retours Google / Apple) : https://refripe.ci.
+          # Les adresses autorisées déjà présentes sont gardées ; seules les nouvelles sont ajoutées.
+          API="https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/auth"
+          body=$(curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$API" | python3 -c '
+          import json,sys
+          cur=json.load(sys.stdin)
+          keep=[u for u in (cur.get("uri_allow_list") or "").split(",") if u.strip()]
+          for u in ["https://refripe.ci/**","https://www.refripe.ci/**","https://refripe.expo.app/**","refripe://**"]:
+              if u not in keep: keep.append(u)
+          print(json.dumps({"site_url":"https://refripe.ci","uri_allow_list":",".join(keep)}))')
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" "$API" -d "$body")
+          if [ "$code" = 200 ]; then echo "Adresse du site (connexion) : https://refripe.ci"; else echo "::warning::Réglage de l'adresse de connexion refusé (HTTP $code) : à faire dans le dashboard Supabase (Authentication > URL Configuration)."; fi
+
       - name: Set SasPay secrets
         run: |
           if [ -n "$SASPAY_SECRET_KEY" ] && [ -n "$SASPAY_WEBHOOK_SECRET" ]; then
             supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
-              SASPAY_SECRET_KEY="$SASPAY_SECRET_KEY" SASPAY_WEBHOOK_SECRET="$SASPAY_WEBHOOK_SECRET" APP_WEB_URL=https://refripe.expo.app
+              SASPAY_SECRET_KEY="$SASPAY_SECRET_KEY" SASPAY_WEBHOOK_SECRET="$SASPAY_WEBHOOK_SECRET" APP_WEB_URL=https://refripe.ci
             case "$SASPAY_SECRET_KEY" in
               sk_live_*) echo "SasPay configuré (mode réel)." ;;
               *) echo "::warning::SasPay configuré en MODE TEST : les paiements du site sont fictifs (numéros de test)." ;;
@@ -100,7 +115,7 @@ jobs:
             supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
               JEKO_API_KEY="$JEKO_API_KEY" JEKO_API_KEY_ID="$JEKO_API_KEY_ID" \
               JEKO_STORE_ID="$JEKO_STORE_ID" JEKO_WEBHOOK_SECRET="$JEKO_WEBHOOK_SECRET" \
-              APP_WEB_URL=https://refripe.expo.app
+              APP_WEB_URL=https://refripe.ci
             echo "Jèko configuré."
           elif [ -n "$JEKO_API_KEY$JEKO_API_KEY_ID$JEKO_STORE_ID$JEKO_WEBHOOK_SECRET" ]; then
             echo "::warning::Secrets Jèko incomplets : il faut JEKO_API_KEY, JEKO_API_KEY_ID, JEKO_STORE_ID et JEKO_WEBHOOK_SECRET. Jèko non activé."

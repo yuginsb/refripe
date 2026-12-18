@@ -1,6 +1,6 @@
 // Utilitaires HTTP / crypto partagés par les Edge Functions ReFripe.
 
-// CORS : le site web (refripe.expo.app, autre origine que supabase.co) appelle les fonctions depuis le
+// CORS : le site web (refripe.ci, autre origine que supabase.co) appelle les fonctions depuis le
 // navigateur, qui envoie d'abord une requête OPTIONS. Sans ces en-têtes, l'appel est bloqué avant
 // d'atteindre la fonction. « * » suffit : l'accès se fait par jeton (Authorization), jamais par cookie.
 export const CORS_HEADERS: Record<string, string> = {

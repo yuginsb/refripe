@@ -104,8 +104,8 @@ Paramètres communs (tous optionnels, `null` = pas de filtre) :
   `+225XXXXXXXXXX` ou `+221XXXXXXXXX`), demandé au premier paiement. `public.has_payment_phone() returns boolean`.
 - `create_order` ne demande plus le téléphone ; `payment-init` renvoie `masked_phone = null` s'il manque
   (mode sandbox : accepté).
-- `supabase/config.toml` : `[auth.email] enable_signup = true`, OTP à 6 chiffres, `site_url = "https://refripe.expo.app"`,
-  `additional_redirect_urls = ["https://refripe.expo.app/**", "refripe://**"]`, Google activé
+- `supabase/config.toml` : `[auth.email] enable_signup = true`, OTP à 6 chiffres, `site_url = "https://refripe.ci"`,
+  `additional_redirect_urls = ["https://refripe.ci/**", "refripe://**"]`, Google activé
   (`env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)` / `…_SECRET`), Apple activé (client id du bundle).
 
 ## Ce que l'app lit directement (RLS)

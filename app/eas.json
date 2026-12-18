@@ -11,7 +11,7 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_WEB_URL": "https://refripe.expo.app"
+        "EXPO_PUBLIC_WEB_URL": "https://refripe.ci"
       }
     },
     "demo": {

@@ -26,7 +26,7 @@ Il n'y a plus de mode test en production : sans prestataire configuré, le paiem
 - `supabase/functions/_shared/payments.ts`, `JekoProvider` :
   - `POST /partner_api/payment_requests` (type `redirect`, montant en centimes, une référence
     `RF-<COMMANDE>-<4 caractères>` par tentative : Jèko refuse les références en double) ;
-  - retour sur `https://refripe.expo.app/commande/<ref>?payment=success|error` ;
+  - retour sur `https://refripe.ci/commande/<ref>?payment=success|error` ;
   - webhook `TRANSACTION_COMPLETED` signé (`Jeko-Signature`, HMAC-SHA256 hexadécimal du corps brut).
 - `payment-webhook` retrouve la commande par l'id de la demande ou la référence, **revérifie le statut
   auprès de Jèko** (`GET /partner_api/payment_requests/{id}`) avant de confirmer, puis applique le montant

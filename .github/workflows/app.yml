@@ -1,6 +1,6 @@
 name: App
 
-# Checks the Expo app on every change, and publishes the website (refripe.expo.app) from main.
+# Checks the Expo app on every change, and publishes the website (refripe.ci on Cloudflare, plus the old refripe.expo.app address) from main.
 on:
   push:
     branches: [main]
@@ -77,7 +77,7 @@ jobs:
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          EXPO_PUBLIC_WEB_URL: https://refripe.expo.app
+          EXPO_PUBLIC_WEB_URL: https://refripe.ci
           CI: '1'
         run: npx expo export --platform web
       - name: Deploy to EAS Hosting
@@ -124,7 +124,7 @@ jobs:
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          EXPO_PUBLIC_WEB_URL: ${{ vars.WEB_URL || 'https://refripe.expo.app' }}
+          EXPO_PUBLIC_WEB_URL: https://refripe.ci
           CI: '1'
         run: npx expo export --platform web && bash ../scripts/cloudflare-pages-prep.sh dist
       - name: Deploy to Cloudflare Pages

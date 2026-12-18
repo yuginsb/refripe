@@ -139,7 +139,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const { data: buyerProfile } = await admin.from("profiles").select("username").eq("id", userId).maybeSingle<{ username: string }>();
     const buyerName = buyerProfile?.username ?? undefined;
     const appScheme = optionalEnv("APP_URL_SCHEME", "refripe");
-    const webUrl = optionalEnv("APP_WEB_URL", "https://refripe.expo.app").replace(/\/$/, "");
+    const webUrl = optionalEnv("APP_WEB_URL", "https://refripe.ci").replace(/\/$/, "");
     const session = await provider.createSession({
       orderId: order.id,
       amount,

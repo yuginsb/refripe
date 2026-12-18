@@ -81,7 +81,7 @@ jobs:
           # Read by the "Bundle React Native code" build phase (inlined into the JS bundle).
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          EXPO_PUBLIC_WEB_URL: https://refripe.expo.app
+          EXPO_PUBLIC_WEB_URL: https://refripe.ci
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/keys"

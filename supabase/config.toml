@@ -34,10 +34,10 @@ file_size_limit = "10MiB"
 
 [auth]
 enabled = true
-# v4 : app Expo (web + iOS + Android). Le web est servi par https://refripe.expo.app ;
+# v4 : app Expo (web + iOS + Android). Le web est servi par https://refripe.ci (Cloudflare Pages ; l'ancienne adresse refripe.expo.app y renvoie) ;
 # les apps natives reviennent par le schéma refripe://.
-site_url = "https://refripe.expo.app"
-additional_redirect_urls = ["https://refripe.expo.app/**", "refripe://**"]
+site_url = "https://refripe.ci"
+additional_redirect_urls = ["https://refripe.ci/**", "https://www.refripe.ci/**", "https://refripe.expo.app/**", "refripe://**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
