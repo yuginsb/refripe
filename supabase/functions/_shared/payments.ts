@@ -12,7 +12,7 @@
 
 import { hmacSha256Hex, optionalEnv, requireEnv, timingSafeEqual, verifyTimestampedSignature } from "./http.ts";
 
-export type PaymentMethod = "wave" | "orange_money";
+export type PaymentMethod = "wave" | "orange_money" | "mtn" | "moov" | "djamo";
 export type ProviderName = "sandbox" | "wave" | "orange_money" | "jeko" | "saspay";
 
 export interface CreateSessionInput {
@@ -276,7 +276,8 @@ export class OrangeMoneyProvider implements PaymentProvider {
 //   https://<projet>.supabase.co/functions/v1/payment-webhook?provider=jeko
 // Pas de bac à sable chez Jèko : tester avec un petit montant réel.
 // ---------------------------------------------------------------------------
-const JEKO_METHOD: Record<PaymentMethod, string> = { wave: "wave", orange_money: "orange" };
+// Réseau choisi par l'acheteur dans ReFripe, transmis à Jèko (qui l'exige pour ouvrir la demande).
+const JEKO_METHOD: Record<PaymentMethod, string> = { wave: "wave", orange_money: "orange", mtn: "mtn", moov: "moov", djamo: "djamo" };
 
 export class JekoProvider implements PaymentProvider {
   readonly name = "jeko" as const;

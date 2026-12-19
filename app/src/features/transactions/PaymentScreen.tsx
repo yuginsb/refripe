@@ -273,7 +273,7 @@ export function PaymentScreen() {
           )
         ) : null}
 
-        {/* One method for now (Mobile Money through the provider): no choice to show. */}
+        {/* The buyer's network: sent to Jèko and kept on the order. */}
         {payments.length > 1 ? (
           <Group title="Payer avec">
             {payments.map((p, i) => (

@@ -140,16 +140,19 @@ const LEGACY_DELIVERY: { value: DeliveryMethod; label: string; detail: string }[
 export const deliveryLabel = (d: DeliveryMethod) => [...DELIVERY, ...LEGACY_DELIVERY].find((x) => x.value === d)?.label ?? '';
 
 /**
- * How the buyer pays. « wave » is the stored value of the payment through our provider (Jèko, or SasPay as a fallback):
- * its page offers Wave, Orange Money, MTN and Moov, so it is shown as « Mobile Money ».
+ * The buyer's network, chosen in ReFripe before paying: Jèko needs it to open the payment request,
+ * and the order keeps it (« Payé avec MTN MoMo »). With SasPay (fallback), the buyer confirms it on
+ * SasPay's page.
  */
 export const PAYMENTS: { value: PaymentMethod; label: string; countries: string[] }[] = [
-  { value: 'wave', label: 'Mobile Money', countries: ['CI', 'SN', 'ML', 'BF', 'GM', 'UG'] },
+  { value: 'wave', label: 'Wave', countries: ['CI', 'SN', 'ML', 'BF', 'GM', 'UG'] },
   { value: 'orange_money', label: 'Orange Money', countries: ['CI', 'SN', 'ML', 'BF', 'CM', 'GN', 'NE', 'CD', 'CF', 'MG', 'BW', 'LR', 'SL', 'GW'] },
+  { value: 'mtn', label: 'MTN MoMo', countries: ['CI', 'CM', 'GH', 'BJ', 'GN', 'UG', 'RW', 'ZM', 'CG'] },
+  { value: 'moov', label: 'Moov Money', countries: ['CI', 'BJ', 'TG', 'BF', 'ML', 'NE'] },
+  { value: 'djamo', label: 'Djamo', countries: ['CI', 'SN'] },
 ];
 /** Methods open in a country (all of them when none matches, so nobody is stuck). */
-/** Connected today: Mobile Money through the provider's page. */
-const ENABLED_PAYMENTS: PaymentMethod[] = ['wave'];
+const ENABLED_PAYMENTS: PaymentMethod[] = ['wave', 'orange_money', 'mtn', 'moov', 'djamo'];
 export const paymentsFor = (country: string | null | undefined) => {
   const open = PAYMENTS.filter((p) => ENABLED_PAYMENTS.includes(p.value));
   const list = open.filter((p) => !country || p.countries.includes(country));
