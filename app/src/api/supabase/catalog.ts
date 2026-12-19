@@ -50,10 +50,9 @@ export function supabaseCatalog(): CatalogRepo {
   const sb = () => supabase();
   return {
     async resolveRef(kind, ref) {
-      const table = { listing: 'listings', order: 'orders', conversation: 'conversations', profile: 'profiles' }[kind];
-      const { data, error } = await sb().from(table).select('id').eq('ref', ref.toLowerCase()).limit(1);
-      throwIf(error);
-      const id = (data as Row[] | null)?.[0]?.id as string | undefined;
+      // Server-side lookup: a reserved or sold listing is hidden from a plain table read (its policy),
+      // which made a reload of /paiement/… or /annonce/… say « n'existe pas ».
+      const id = await rpc<string | null>('resolve_ref', { p_kind: kind, p_ref: ref.toLowerCase() });
       if (!id) throw new RepoError('Cette page n’existe pas ou plus.', 'not_found');
       return id;
     },
