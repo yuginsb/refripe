@@ -1,8 +1,15 @@
 import { WEB_URL } from '@/lib/config';
 
-// TODO: put the real ReFripe support WhatsApp number (international format, digits only) before launch.
-export const HELP_WHATSAPP_NUMBER = '2250000000000';
-export const HELP_URL = `https://wa.me/${HELP_WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour ReFripe, j’ai une question.')}`;
+/** Adresses e-mail (Cloudflare Email Routing vers la boîte de l'équipe). */
+export const CONTACT_EMAIL = 'contact@refripe.ci';
+export const SUPPORT_EMAIL = 'support@refripe.ci';
+
+/** Numéro WhatsApp de l'équipe (format international, chiffres seulement). Vide : l'aide passe par e-mail. */
+export const HELP_WHATSAPP_NUMBER = '';
+/** « Écrire à l'équipe » : WhatsApp si un numéro est renseigné, sinon un e-mail à support@refripe.ci. */
+export const HELP_BY_WHATSAPP = HELP_WHATSAPP_NUMBER.length > 0;
+export const HELP_URL = HELP_BY_WHATSAPP ? `https://wa.me/${HELP_WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour ReFripe, j’ai une question.')}`
+  : `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Aide ReFripe')}`;
 
 // Placeholders until the pages exist on the web site.
 export const TERMS_URL = `${WEB_URL}/cgu`;

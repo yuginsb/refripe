@@ -1,7 +1,7 @@
 // Assistant ReFripe : la discussion (panneau du site et écran /assistant).
 // 1. La base locale (engine.ts) répond tout de suite, sans réseau.
 // 2. Sinon, pour une membre connectée : l'Edge Function `assistant` (quota par jour).
-// 3. Sinon : questions proches + l'équipe sur WhatsApp.
+// 3. Sinon : questions proches + l'équipe (WhatsApp, ou e-mail tant qu'aucun numéro n'est renseigné).
 import { useRouter, type Href } from 'expo-router';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
@@ -10,7 +10,7 @@ import { repo } from '@/api';
 import { RepoError } from '@/api/repository';
 import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
-import { HELP_URL } from '@/features/profile/constants';
+import { HELP_BY_WHATSAPP, HELP_URL } from '@/features/profile/constants';
 import { DEMO } from '@/lib/config';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
@@ -110,7 +110,7 @@ export function AssistantChat({ onNavigate }: { onNavigate?: () => void }) {
               <View style={styles.actions}>
                 {m.link ? <Action icon="arrow-forward" label={m.link.label} onPress={() => go(m.link!.href)} /> : null}
                 {m.login ? <Action icon="person-outline" label="Me connecter" onPress={() => { onNavigate?.(); askSignIn('login'); }} /> : null}
-                {m.whatsapp ? <Action icon="logo-whatsapp" label="Écrire à l'équipe" onPress={() => void Linking.openURL(HELP_URL)} /> : null}
+                {m.whatsapp ? <Action icon={HELP_BY_WHATSAPP ? 'logo-whatsapp' : 'mail-outline'} label="Écrire à l'équipe" onPress={() => void Linking.openURL(HELP_URL)} /> : null}
               </View>
             ) : null}
             {m.chips?.length ? (
@@ -149,7 +149,7 @@ export function AssistantChat({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Action({ icon, label, onPress }: { icon: 'arrow-forward' | 'logo-whatsapp' | 'person-outline'; label: string; onPress: () => void }) {
+function Action({ icon, label, onPress }: { icon: 'arrow-forward' | 'logo-whatsapp' | 'mail-outline' | 'person-outline'; label: string; onPress: () => void }) {
   const { c } = useTheme();
   return (
     <Pressable accessibilityRole="button" onPress={onPress}

@@ -30,6 +30,8 @@ const COLUMNS: { title: string; links: { label: string; href: Href }[] }[] = [
     { label: 'Vendre', href: '/aide#vendre' as Href },
     { label: 'Paiement et livraison', href: '/aide#paiement-et-livraison' as Href },
     { label: 'Confiance et sécurité', href: '/aide#confiance-et-securite' as Href },
+    { label: 'support@refripe.ci', href: 'mailto:support@refripe.ci' as Href },
+    { label: 'contact@refripe.ci', href: 'mailto:contact@refripe.ci' as Href },
   ] },
 ];
 
@@ -62,7 +64,7 @@ export function WebFooter({ inset }: { inset?: number }) {
           <View key={col.title} style={{ gap: 10, minWidth: 170 }}>
             <Text variant="headline" style={{ fontFamily: fonts.regular, color: c.textDim }}>{col.title}</Text>
             {col.links.map((l) => (
-              <Pressable key={l.label} accessibilityRole="link" onPress={() => router.push(l.href)}>
+              <Pressable key={l.label} accessibilityRole="link" onPress={() => (String(l.href).startsWith('mailto:') ? open(String(l.href)) : router.push(l.href))}>
                 {({ hovered }: { pressed: boolean; hovered?: boolean }) => (
                   <Text variant="callout" tone="dim" style={hovered ? { textDecorationLine: 'underline', color: c.text } : undefined}>{l.label}</Text>
                 )}
@@ -108,7 +110,7 @@ export function WebFooter({ inset }: { inset?: number }) {
         <Text variant="footnote" tone="dim">© {new Date().getFullYear()} ReFripe</Text>
         <View style={styles.legal}>
           {LEGAL.map((l) => (
-            <Pressable key={l.label} accessibilityRole="link" onPress={() => router.push(l.href)}>
+            <Pressable key={l.label} accessibilityRole="link" onPress={() => (String(l.href).startsWith('mailto:') ? open(String(l.href)) : router.push(l.href))}>
               {({ hovered }: { pressed: boolean; hovered?: boolean }) => (
                 <Text variant="footnote" tone="dim" style={hovered ? { textDecorationLine: 'underline', color: c.text } : undefined}>{l.label}</Text>
               )}
