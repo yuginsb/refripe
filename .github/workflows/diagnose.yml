@@ -120,3 +120,20 @@ jobs:
               if isinstance(d, dict) and k in d: print(k, ":", json.dumps(d[k], ensure_ascii=False)[:300])
               if isinstance(data, dict) and k in data and data is not d: print(k, ":", json.dumps(data[k], ensure_ascii=False)[:300])
           PY
+
+  auth-email:
+    # Envoi des e-mails de connexion : un serveur SMTP est-il configuré ? (oui/non, rien de secret)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - run: |
+          curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/config/auth" | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)
+          print("SMTP personnalisé configuré :", bool(d.get("smtp_host")))
+          print("Expéditeur renseigné :", bool(d.get("smtp_admin_email")))
+          print("Limite d envoi par heure :", d.get("rate_limit_email_sent"))
+          print("Connexion par e-mail active :", d.get("external_email_enabled"))'
