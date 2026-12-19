@@ -4,21 +4,20 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { LocalPhoto } from '@/api/types';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
-import { Field, Icon, Text } from '@/ui';
+import { Icon, Text } from '@/ui';
 
 import { GUIDED_SLOTS, type PhotoSlot } from './draftStore';
 import { CAN_USE_CAMERA } from './photos';
 
 export function PhotoStep({
-  photos, slots, min, max, busy, onAdd, onRemove, onFirst, defectComment, onDefectComment,
+  photos, slots, min, max, busy, onAdd, onRemove, onFirst,
 }: {
   photos: LocalPhoto[]; slots: PhotoSlot[]; min: number; max: number; busy: boolean;
-  defectComment: string; onDefectComment: (t: string) => void;
   onAdd: (source: 'library' | 'camera' | 'ask', slot: PhotoSlot | null) => void;
   onRemove: (i: number) => void; onFirst: (i: number) => void;
 }) {
   const { c } = useTheme();
-  // The defect is a text field (below), not a photo tile; a defect photo stays possible via « + ».
+  // The defect is described at the next step, not as a photo tile; a defect photo stays possible via « + ».
   const missing = GUIDED_SLOTS.filter((g) => g.slot !== 'defaut' && !slots.includes(g.slot));
   const full = photos.length >= max;
   return (
@@ -91,9 +90,6 @@ export function PhotoStep({
           ) : null}
         </View>
       ) : null}
-
-      <Field testID="sell.photoDefect" label="Défaut" placeholder="Un défaut ? Décris-le ici (facultatif)"
-        value={defectComment} onChangeText={onDefectComment} maxLength={500} multiline />
     </View>
   );
 }

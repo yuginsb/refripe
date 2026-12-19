@@ -8,7 +8,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radius, fonts } from '@/theme/tokens';
 import { Chip, Field, Icon, Photo, Text } from '@/ui';
 
-import { ChipWrap, percent, Section } from './parts';
+import { ChipWrap, percent, RequiredNote, Section } from './parts';
 import { draftSizeType, MIN_PRICE } from './rules';
 
 export function PriceStep({
@@ -35,10 +35,13 @@ export function PriceStep({
 
   return (
     <View style={{ gap: 22 }}>
-      <Text variant="title">Prix et aperçu</Text>
+      <View style={{ gap: 4 }}>
+        <Text variant="title">Prix et aperçu</Text>
+        <RequiredNote />
+      </View>
 
       <View style={{ gap: 8 }}>
-        <Field testID="sell.price" label="Prix" keyboardType="number-pad" inputMode="numeric" placeholder="0" suffix="FCFA"
+        <Field testID="sell.price" label="Prix" required keyboardType="number-pad" inputMode="numeric" placeholder="0" suffix="FCFA"
           variant="line" width={220}
           value={draft.price != null ? fcfa(draft.price, false) : ''} error={priceError}
           onChangeText={(t) => onChange({ price: parseFcfa(t) })} style={{ fontSize: 22, fontFamily: fonts.bold }} />
@@ -68,7 +71,7 @@ export function PriceStep({
         ) : null}
       </View>
 
-      <Section label="Livraison">
+      <Section label="Livraison" required>
         <ChipWrap>
           {DELIVERY.map((d) => {
             const on = draft.deliveryMethods.includes(d.value);

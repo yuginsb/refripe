@@ -28,7 +28,7 @@ import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, fonts } from '@/theme/tokens';
 import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, WebFooter, useWebLayout, useWideWeb, type IconName } from '@/ui';
-import { shortRef } from '@/lib/ref';
+import { listingSlug, shortRef } from '@/lib/ref';
 import { DropPill, PriceDrop } from '@/features/catalog/components/PriceDrop';
 
 function RoundButton({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
@@ -72,6 +72,11 @@ function Annonce() {
   }, [id]);
 
   useEffect(() => { if (id) void repo.recordView(id).catch(() => {}); }, [id]);
+  // Site: the address shows the listing's current title (/annonce/7d11q3pc38-robe-wax), like Vinted.
+  const slug = data ? listingSlug(data.listing) : null;
+  useEffect(() => {
+    if (Platform.OS === 'web' && slug && !pathname.endsWith(`/${slug}`)) router.setParams({ id: slug });
+  }, [slug, pathname, router]);
   // Seller looking at their own listing: offers waiting for an answer.
   const [toAnswer, setToAnswer] = useState(0);
   const ownerId = data?.listing.sellerId;
@@ -97,7 +102,7 @@ function Annonce() {
   const reserved = reservedForOther(l, userId);
 
   const share = async () => {
-    const url = `${WEB_URL}/annonce/${shortRef(l.id)}`;
+    const url = `${WEB_URL}/annonce/${listingSlug(l)}`;
     try {
       if (Platform.OS === 'web') {
         const nav = typeof navigator !== 'undefined' ? (navigator as Navigator & { share?: (d: ShareData) => Promise<void> }) : null;

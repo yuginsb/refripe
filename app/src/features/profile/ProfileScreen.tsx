@@ -13,7 +13,7 @@ import { Avatar, Button, Group, Icon, Photo, Row, Screen, Text, useToast } from 
 
 import { shareLink } from '../selling/share';
 import { rating1, responseTime } from './constants';
-import { shortRef } from '@/lib/ref';
+import { listingSlug, shortRef } from '@/lib/ref';
 
 export function ProfileScreen() {
   const { c } = useTheme();
@@ -93,7 +93,7 @@ export function ProfileScreen() {
                 const l = listings?.[i];
                 return (
                   <Pressable key={i} disabled={!l} accessibilityRole={l ? 'button' : undefined} accessibilityLabel={l?.title}
-                    onPress={() => l && router.push({ pathname: '/annonce/[id]', params: { id: shortRef(l.id) } })} style={{ flex: 1 }}>
+                    onPress={() => l && router.push({ pathname: '/annonce/[id]', params: { id: listingSlug(l) } })} style={{ flex: 1 }}>
                     <Photo photo={l?.photos[0]} id={l?.id ?? `p${i}`} style={styles.dressingPhoto} />
                   </Pressable>
                 );

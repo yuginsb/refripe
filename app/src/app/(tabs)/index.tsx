@@ -106,8 +106,8 @@ export default function Accueil() {
   return (
     <Screen wide scroll={false} padded={false}>
       <Head>
-        <title>ReFripe, la fripe d&apos;Abidjan et de Dakar</title>
-        <meta name="description" content="Vêtements de seconde main entre particuliers à Abidjan et Dakar. Paiement Wave protégé jusqu'à la réception." />
+        <title>ReFripe, la fripe en ligne entre particuliers</title>
+        <meta name="description" content="Vêtements de seconde main entre particuliers en Côte d'Ivoire. Paiement protégé : le vendeur est payé après la réception." />
       </Head>
       {wide ? (
         <View style={{ paddingHorizontal: gutter }}>

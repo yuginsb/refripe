@@ -12,7 +12,7 @@ import { radius, space } from '@/theme/tokens';
 import { Button, EmptyState, ErrorState, Loading, Photo, Screen, Text, useToast } from '@/ui';
 
 import { PriceEditor } from './PriceEditor';
-import { shortRef } from '@/lib/ref';
+import { listingSlug } from '@/lib/ref';
 import { PriceDrop } from '@/features/catalog/components/PriceDrop';
 
 const STATUS: Record<Listing['status'], string> = { active: 'En vente', reserved: 'Réservée', sold: 'Vendue', removed: 'Retirée' };
@@ -50,7 +50,7 @@ export function MyListingsScreen() {
         <Text variant="footnote" tone="dim">{data.length} article{data.length > 1 ? 's' : ''}</Text>
         {data.map((l) => (
           <MyListingRow key={l.id} l={l} editing={editing === l.id}
-            onOpen={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(l.id) } })}
+            onOpen={() => router.push({ pathname: '/annonce/[id]', params: { id: listingSlug(l) } })}
             onEdit={() => setEditing(l.id)} onCancel={() => setEditing(null)}
             onSaved={(n) => { setEditing(null); setData(data.map((x) => (x.id === n.id ? n : x))); }}
             onRemove={() => remove(l)} />

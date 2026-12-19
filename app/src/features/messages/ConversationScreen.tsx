@@ -17,7 +17,7 @@ import { Avatar, Button, ErrorState, Icon, Loading, Photo, Text, useToast } from
 import { ofRole } from '@/lib/people';
 
 import { acceptedAmount, buyerOfferCount, canMakeOffer, dayLabel, lastRound, MAX_OFFERS } from '../transactions/logic';
-import { shortRef } from '@/lib/ref';
+import { listingSlug, shortRef } from '@/lib/ref';
 
 type Item =
   | { type: 'day'; key: string; label: string }
@@ -256,7 +256,7 @@ export function ConversationScreen() {
       {listing ? (
         <View style={[styles.listingCard, { borderBottomColor: c.line }]}>
           <View style={styles.max}>
-            <Pressable style={styles.listingRow} accessibilityRole="button" onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(listing.id) } })}>
+            <Pressable style={styles.listingRow} accessibilityRole="button" onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: listingSlug(listing) } })}>
               <Photo photo={listing.photos[0]} id={listing.id} style={styles.listingThumb} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="headline" numberOfLines={1}>{listing.title}</Text>

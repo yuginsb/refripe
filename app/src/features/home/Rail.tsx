@@ -15,7 +15,7 @@ import { useLoad } from '@/lib/useLoad';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts } from '@/theme/tokens';
 import { Icon, type IconName, Text, useWebLayout } from '@/ui';
-import { shortRef } from '@/lib/ref';
+import { listingSlug } from '@/lib/ref';
 
 const GAP = 20;
 
@@ -65,7 +65,7 @@ export function Rail({ title, icon, sort, testID }: { title: string; icon?: Icon
               <View key={l.id} style={{ width: cardW }}>
                 <ListingCard listing={l} me={userId} favorite={fav.has(l.id)}
                   onToggleFavorite={() => (status === 'ready' ? void fav.toggle(l.id) : askSignIn())}
-                  onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(l.id) } })} />
+                  onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: listingSlug(l) } })} />
               </View>
             ))}
           </ScrollView>

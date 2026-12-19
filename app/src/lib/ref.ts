@@ -32,6 +32,25 @@ export function shortRef(id: string): string {
   return out;
 }
 
+/** « robe-wax-imprimee » : the title in an address (accents removed, 60 characters at most). */
+export function slugify(title: string): string {
+  return title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+}
+
+/**
+ * Listing address like Vinted's: /annonce/7d11q3pc38-robe-wax-imprimee. Only the 10 characters before
+ * the first « - » count (refPart); the title part is for people and search engines, and may be stale.
+ * Orders and conversations keep the bare reference: their titles stay out of addresses.
+ */
+export function listingSlug(l: { id: string; title?: string | null }): string {
+  const s = l.title ? slugify(l.title) : '';
+  return s ? `${shortRef(l.id)}-${s}` : shortRef(l.id);
+}
+
+/** The reference in an address segment: a full UUID, or what comes before the first « - ». */
+export const refPart = (raw: string) => (isUuid(raw) ? raw : raw.split('-')[0]);
+
 /** « RF-7D11Q3PC38 » : la référence d'une commande affichée aux membres. */
 export const orderRef = (id: string) => `RF-${shortRef(id).toUpperCase()}`;
 

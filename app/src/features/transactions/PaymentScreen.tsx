@@ -132,7 +132,7 @@ export function PaymentScreen() {
       setPhoneError(null);
     }
     if (!(await confirm('Confirmer le paiement ?',
-      `Tu vas payer ${fcfa(total)} avec ${provider} pour « ${listing!.title} ». L’argent reste bloqué chez ReFripe jusqu’à ce que tu confirmes la réception.`,
+      `Tu vas payer ${fcfa(total)} avec ${provider} pour « ${listing!.title} ». ReFripe garde le paiement et ne paie le vendeur qu’après ta confirmation de réception.`,
       'Payer'))) return;
     setBusy(true);
     try {

@@ -1,4 +1,4 @@
-// Adresses courtes : une page reçoit /commande/7d11q3pc38 ou l'ancien /commande/<uuid>.
+// Adresses courtes : une page reçoit /commande/7d11q3pc38, /annonce/7d11q3pc38-robe-wax ou l'ancien /commande/<uuid>.
 // withRouteRef retrouve l'UUID (cache de la session, sinon une requête), puis le donne à l'écran par
 // useRouteParams. Sur le site, un ancien lien avec l'UUID est réécrit en adresse courte.
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
 import { repo } from '@/api';
 import { ErrorState, Loading, Screen } from '@/ui';
 
-import { cachedUuid, isShortRef, isUuid, rememberRef, shortRef, type RefKind } from './ref';
+import { cachedUuid, isShortRef, isUuid, refPart, rememberRef, shortRef, type RefKind } from './ref';
 
 const Override = createContext<Record<string, string>>({});
 
@@ -23,7 +23,7 @@ export function withRouteRef(kind: RefKind, name: string, Inner: ComponentType) 
   function Route() {
     const params = useLocalSearchParams();
     const router = useRouter();
-    const raw = String(params[name] ?? '');
+    const raw = refPart(String(params[name] ?? ''));
     const known = isUuid(raw) ? raw.toLowerCase() : cachedUuid(raw) ?? null;
     const [found, setFound] = useState<{ raw: string; id: string } | null>(null);
     const [error, setError] = useState<unknown>(null);

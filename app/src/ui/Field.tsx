@@ -11,14 +11,20 @@ import { Text } from './Text';
 type FieldProps = TextInputProps & {
   label?: string; hint?: string; error?: string | null; suffix?: string; ref?: React.ComponentProps<typeof TextInput>['ref'];
   variant?: 'box' | 'line'; width?: number;
+  /** Shows « * » after the label (required field). */
+  required?: boolean;
 };
 
-export function Field({ label, hint, error, suffix, style, ref, variant = 'box', width, ...rest }: FieldProps) {
+export function Field({ label, hint, error, suffix, style, ref, variant = 'box', width, required, ...rest }: FieldProps) {
   {
     const { c } = useTheme();
     return (
       <View style={{ gap: 6, maxWidth: width, width: width ? '100%' : undefined }}>
-        {label ? <Text variant="subheadline" tone="dim">{label}</Text> : null}
+        {label ? (
+          <Text variant="subheadline" tone="dim">
+            {label}{required ? <Text variant="subheadline" style={{ color: c.accentText }}> *</Text> : null}
+          </Text>
+        ) : null}
         <View style={variant === 'line'
           ? [styles.line, { borderBottomColor: error ? c.danger : c.lineStrong }]
           : [styles.box, { backgroundColor: c.paperDim, borderColor: error ? c.danger : 'transparent' }]}>

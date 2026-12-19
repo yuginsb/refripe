@@ -8,9 +8,9 @@ import type {
 export const SELL_GENDERS: { value: Gender; label: string }[] = [
   { value: 'femme', label: 'Femme' },
   { value: 'homme', label: 'Homme' },
-  { value: 'mixte', label: 'Tout' },
   { value: 'enfant', label: 'Enfants' },
   { value: 'bebe', label: 'Bébés' },
+  { value: 'mixte', label: 'Tout' },
 ];
 
 /** Home delivery terms, as the seller picks them and as buyers read them. */
@@ -30,11 +30,11 @@ export function homeDeliveryTerms(l: { homeDelivery?: import('@/api/types').Home
 }
 
 export const GENDERS: { value: Gender | null; label: string }[] = [
-  { value: null, label: 'Tout' },
   { value: 'femme', label: 'Femme' },
   { value: 'homme', label: 'Homme' },
   { value: 'enfant', label: 'Enfants' },
   { value: 'bebe', label: 'Bébés' },
+  { value: null, label: 'Tout' },
 ];
 
 /**

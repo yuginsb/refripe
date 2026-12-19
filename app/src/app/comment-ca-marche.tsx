@@ -31,7 +31,7 @@ export default function CommentCaMarche() {
   const buy: Step[] = [
     { icon: 'search-outline', title: 'Trouve ta pièce', text: 'Filtre par taille, commune, état et budget. Pas besoin de compte pour regarder.' },
     { icon: 'chatbubble-outline', title: 'Pose tes questions', text: 'Écris au vendeur ou à la vendeuse, ou fais une offre si le prix est négociable.' },
-    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: `Wave. L’argent reste bloqué chez ReFripe jusqu’à la réception. Les frais de protection (${protection}) s’ajoutent au prix.` },
+    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: `Par Mobile Money, sur une page de paiement sécurisée. ReFripe garde le paiement et ne paie le vendeur qu’après ta réception. Les frais de protection (${protection}) s’ajoutent au prix.` },
     { icon: 'checkmark-circle-outline', title: 'Confirme la réception', text: `Article en main et conforme ? Appuie sur « J’ai reçu l’article ». Si le vendeur déclare la remise sans ta confirmation, tu as ${hours} h pour signaler un problème.` },
   ];
   const sell: Step[] = [
@@ -60,12 +60,12 @@ export default function CommentCaMarche() {
     <Screen wide>
       <Head>
         <title>Comment ça marche | ReFripe</title>
-        <meta name="description" content="Acheter et vendre de la fripe à Abidjan et Dakar : paiement Wave protégé jusqu'à la réception, remise en main propre ou livraison à domicile." />
+        <meta name="description" content="Acheter et vendre de la fripe en Côte d'Ivoire : paiement protégé, le vendeur est payé après la réception, remise en main propre ou livraison à domicile." />
       </Head>
       <View style={{ gap: space.xxl, paddingVertical: space.xl }}>
         <View style={{ gap: space.sm, maxWidth: 680 }}>
           <Text variant="largeTitle">Acheter et vendre sans risque</Text>
-          <Text variant="body" tone="dim">ReFripe met en relation des particuliers d&apos;Abidjan et de Dakar. Le paiement passe par nous et n&apos;est versé qu&apos;une fois l&apos;article reçu.</Text>
+          <Text variant="body" tone="dim">ReFripe met en relation des particuliers près de chez toi. Le paiement passe par nous et n&apos;est versé qu&apos;une fois l&apos;article reçu.</Text>
         </View>
 
         <View style={{ gap: space.md }}>

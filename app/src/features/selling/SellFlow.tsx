@@ -14,14 +14,13 @@ import { Button, Icon, Screen, Text } from '@/ui';
 import { clearDraft, initialSellState, isBlank, loadDraft, saveDraft, type PhotoSlot, type SellState, GUIDED_SLOTS } from './draftStore';
 import { ItemStep } from './ItemStep';
 import { PhotoStep } from './PhotoStep';
-import { detectColor } from './detectColor';
 import { CAN_USE_CAMERA, pickFromLibrary, takePhoto } from './photos';
 import { PriceStep } from './PriceStep';
 import { DEFAULT_CONFIG, defaultMinOffer, draftSizeType, MIN_PRICE } from './rules';
 import { onNewSaleRequest, requestNewSale } from './newSale';
 import { SellSuccess } from './SellSuccess';
 import { SIZES } from '@/lib/catalog';
-import { shortRef } from '@/lib/ref';
+import { listingSlug } from '@/lib/ref';
 
 const STEP_NAMES = ['Photos', "L'article", 'Prix'] as const;
 
@@ -100,20 +99,6 @@ export function SellFlow() {
     return { ...s, draft };
   }), [update]);
 
-  // Automatic colour: guessed from the main photo while the person hasn't chosen one.
-  const [autoColor, setAutoColor] = useState(false);
-  const mainPhoto = state.draft.photos[0];
-  const colorEmpty = !state.draft.color;
-  useEffect(() => {
-    if (!mainPhoto || (!colorEmpty && !autoColor) || state.draft.itemType === 'livre') return undefined;
-    let alive = true;
-    void detectColor(mainPhoto).then((name) => {
-      if (!alive || !name) return;
-      patchDraft({ color: name });
-      setAutoColor(true);
-    });
-    return () => { alive = false; };
-  }, [mainPhoto?.uri]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addPhotos = useCallback((photos: LocalPhoto[], slot: PhotoSlot | null) => update((s) => {
     const room = config.maxPhotos - s.draft.photos.length;
@@ -199,7 +184,7 @@ export function SellFlow() {
     return (
       <SellSuccess listing={published}
         onAnother={startAnother}
-        onView={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(published.id) } })} />
+        onView={() => router.push({ pathname: '/annonce/[id]', params: { id: listingSlug(published) } })} />
     );
   }
 
@@ -252,15 +237,10 @@ export function SellFlow() {
       <View style={{ paddingTop: space.md }}>
         {state.step === 0 ? (
           <PhotoStep photos={state.draft.photos} slots={state.slots} min={config.minPhotos} max={config.maxPhotos}
-            busy={busy} onAdd={onAdd} onRemove={removePhoto} onFirst={firstPhoto}
-            defectComment={state.draft.defectComment}
-            onDefectComment={(t) => patchDraft({
-              defectComment: t,
-              defectLevel: t.trim() ? (state.draft.defectLevel === 'none' ? 'minor' : state.draft.defectLevel) : 'none',
-            })} />
+            busy={busy} onAdd={onAdd} onRemove={removePhoto} onFirst={firstPhoto} />
         ) : state.step === 1 ? (
-          <ItemStep draft={state.draft} hasDefectPhoto={hasDefectPhoto} autoColor={autoColor}
-            onChange={(p) => { if (p.color !== undefined) setAutoColor(false); patchDraft(p); }}
+          <ItemStep draft={state.draft} hasDefectPhoto={hasDefectPhoto}
+            onChange={patchDraft}
             onTitle={(t) => update((s) => ({ ...s, titleTouched: true, draft: { ...s.draft, title: t } }))}
             onAddDefectPhoto={() => onAdd('ask', 'defaut')} />
         ) : (

@@ -10,7 +10,7 @@ import { useWebLayout } from '@/ui';
 
 import { useFavorites } from '../favorites';
 import { ListingCard } from './ListingCard';
-import { shortRef } from '@/lib/ref';
+import { listingSlug } from '@/lib/ref';
 
 /** Largeur minimale d'une carte sur le site : le nombre de colonnes suit la place réellement disponible
  *  (une page étroite, comme le profil d'un membre, n'a pas les 6 colonnes de la fenêtre). */
@@ -36,7 +36,7 @@ export function CardGrid({ listings }: { listings: Listing[] }) {
             me={userId}
             favorite={fav.has(l.id)}
             onToggleFavorite={() => (status === 'ready' ? void fav.toggle(l.id) : askSignIn())}
-            onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: shortRef(l.id) } })}
+            onPress={() => router.push({ pathname: '/annonce/[id]', params: { id: listingSlug(l) } })}
           />
         </View>
       ))}

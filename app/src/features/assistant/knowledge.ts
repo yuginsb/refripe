@@ -30,7 +30,7 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'acheter', q: 'Comment acheter un article ?',
-    a: "Ouvre l'article, appuie sur **Acheter**, choisis main propre ou livraison, puis paie avec Wave. L'article est réservé pour toi pendant le paiement. Ensuite tout se passe dans ta commande (Profil > Mes achats).",
+    a: "Ouvre l'article, appuie sur **Acheter**, choisis main propre ou livraison, puis paie par Mobile Money. L'article est réservé pour toi pendant le paiement. Ensuite tout se passe dans ta commande (Profil > Mes achats).",
     keys: ['acheter', 'achat', 'commander', 'commande', 'comment acheter', 'passer commande'],
   },
   {
@@ -45,12 +45,12 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'payer', q: 'Comment payer ?',
-    a: "Avec Wave, depuis la page de paiement de l'article. Tu valides sur la page de Wave : ReFripe ne voit jamais tes codes. Le total comprend l'article, la livraison éventuelle et les frais de protection.",
+    a: "Par Mobile Money (Wave, Orange Money, MTN, Moov), depuis la page de paiement de l'article. Tu valides sur une page de paiement sécurisée : ReFripe ne voit jamais tes codes. Le total comprend l'article, la livraison éventuelle et les frais de protection.",
     keys: ['payer', 'paie', 'regler', 'paiement', 'wave', 'moyen de paiement', 'orange money', 'mtn', 'moov', 'carte', 'mobile money', 'especes'],
   },
   {
     id: 'paiement-echec', q: 'Mon paiement a échoué, que faire ?',
-    a: "Aucun argent n'est pris tant que le paiement n'est pas validé sur Wave. Réessaie depuis l'article ou depuis ta commande (« Reprendre le paiement »). Si tu ne paies pas, la réservation est annulée toute seule et l'article redevient disponible.",
+    a: "Aucun argent n'est pris tant que le paiement n'est pas validé sur la page de paiement. Réessaie depuis l'article ou depuis ta commande (« Reprendre le paiement »). Si tu ne paies pas, la réservation est annulée toute seule et l'article redevient disponible.",
     keys: ['paiement echoue', 'echec', 'echoue', 'erreur paiement', 'pas pu demarrer', 'bloque', 'ne marche pas', 'debite', 'reprendre le paiement'],
   },
   {
@@ -75,7 +75,7 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'rembourse', q: 'Comment être remboursé ?',
-    a: "Si la commande est annulée ou si un litige te donne raison, tu récupères tout ce que tu as payé, frais de protection compris, sur ton compte Wave.",
+    a: "Si la commande est annulée ou si un litige te donne raison, tu récupères tout ce que tu as payé, frais de protection compris, sur ton numéro Mobile Money.",
     keys: ['rembourse', 'remboursement', 'recuperer mon argent', 'rendre l argent'],
   },
   {
@@ -130,7 +130,7 @@ export const ANSWERS: Answer[] = [
   // Confiance
   {
     id: 'securite', q: 'Le paiement est-il sûr ?',
-    a: "Oui : tu paies sur la page de Wave, l'argent est bloqué chez ReFripe et n'est versé au vendeur qu'après la réception. Reste sur ReFripe pour payer : un paiement en dehors n'est pas protégé.",
+    a: "Oui : tu paies par Mobile Money sur une page de paiement sécurisée ; ReFripe garde le paiement et ne le verse au vendeur qu'après la réception. Reste sur ReFripe pour payer : un paiement en dehors n'est pas protégé.",
     keys: ['sur', 'securite', 'securise', 'confiance', 'fiable', 'arnaque', 'protege', 'risque'],
   },
   {
