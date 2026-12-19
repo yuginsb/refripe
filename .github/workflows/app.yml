@@ -158,3 +158,24 @@ jobs:
             fi
           done
           echo "### Cloudflare : https://$DOMAIN (et https://$SUB)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Web Analytics (sans cookies)
+        if: steps.secrets.outputs.ok == 'true'
+        working-directory: .
+        run: |
+          # Statistiques de visite Cloudflare : sans cookies ni pistage, donc sans bandeau de consentement.
+          # Le site passe par Cloudflare (proxy) : le script est ajouté automatiquement (auto_install).
+          API=https://api.cloudflare.com/client/v4
+          H=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json")
+          have=$(curl -s "${H[@]}" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/rum/site_info/list?per_page=50" | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)
+          if not d.get("success"): print("ERR", [e.get("message") for e in d.get("errors",[])]); sys.exit()
+          print("yes" if any((x.get("host") or "")=="refripe.ci" for x in d.get("result") or []) else "no")')
+          case "$have" in
+            yes) echo "Web Analytics : déjà actif pour refripe.ci" ;;
+            no)
+              ZONE=$(curl -s "${H[@]}" "$API/zones?name=$DOMAIN" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print(r[0]["id"] if r else "")')
+              curl -s "${H[@]}" -X POST "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/rum/site_info" -d "{\"host\":\"refripe.ci\",\"zone_tag\":\"$ZONE\",\"auto_install\":true}" \
+                | python3 -c 'import json,sys; d=json.load(sys.stdin); print("Web Analytics activé" if d.get("success") else ["Web Analytics refusé :", [e.get("message") for e in d.get("errors",[])]])' ;;
+            *) echo "::warning::Web Analytics : $have (le jeton Cloudflare n a pas le droit « Account Analytics ») : l activer dans le dashboard." ;;
+          esac
