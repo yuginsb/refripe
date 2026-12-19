@@ -64,7 +64,7 @@ export function ReferralScreen() {
     let p: string | null = null;
     if (!hasPhone) {
       p = /^0\d{9}$/.test(phone) ? normalizePhone(phone, profile?.city ?? 'Abidjan') : null;
-      if (!p) { setFieldError('Numéro Wave à 10 chiffres commençant par 0'); return; }
+      if (!p) { setFieldError('Numéro Mobile Money à 10 chiffres commençant par 0'); return; }
     }
     setBusy(true);
     try {
@@ -144,7 +144,7 @@ export function ReferralScreen() {
               error={hasPhone ? fieldError : null}
             />
             {!hasPhone ? (
-              <PhoneField testID="referral.phone" label="Ton numéro Wave" value={phone}
+              <PhoneField testID="referral.phone" label="Ton numéro Mobile Money" value={phone}
                 onChange={(d) => { setPhone(d); setFieldError(null); }} error={fieldError} />
             ) : null}
             <Button title="Valider le code" kind="secondary" onPress={apply} loading={busy} testID="referral.apply" />

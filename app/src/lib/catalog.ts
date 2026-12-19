@@ -131,7 +131,7 @@ export const defectLabel = (d: DefectLevel) => DEFECT_LEVELS.find((x) => x.value
  * No relay points for now; « relais » only names older orders.
  */
 export const DELIVERY: { value: DeliveryMethod; label: string; detail: string }[] = [
-  { value: 'main_propre', label: 'Main propre', detail: 'Rendez-vous dans ta commune' },
+  { value: 'main_propre', label: 'Main propre', detail: 'Lieu à convenir avec le vendeur' },
   { value: 'yango', label: 'Livraison à domicile', detail: 'Par coursier, à l’adresse de ton choix' },
 ];
 const LEGACY_DELIVERY: { value: DeliveryMethod; label: string; detail: string }[] = [
@@ -140,16 +140,15 @@ const LEGACY_DELIVERY: { value: DeliveryMethod; label: string; detail: string }[
 export const deliveryLabel = (d: DeliveryMethod) => [...DELIVERY, ...LEGACY_DELIVERY].find((x) => x.value === d)?.label ?? '';
 
 /**
- * Mobile money we can take today: the ones whose API is connected (Wave Checkout, Orange Money
- * Web Payment), in the countries where each works. MTN MoMo, Moov Money and Free Money need their
- * own API or an aggregator (CinetPay, PayDunya) before they can be listed here.
+ * How the buyer pays. « wave » is the stored value of the payment through our provider (SasPay):
+ * its page offers Wave, Orange Money, MTN and Moov, so it is shown as « Mobile Money ».
  */
 export const PAYMENTS: { value: PaymentMethod; label: string; countries: string[] }[] = [
-  { value: 'wave', label: 'Wave', countries: ['CI', 'SN', 'ML', 'BF', 'GM', 'UG'] },
+  { value: 'wave', label: 'Mobile Money', countries: ['CI', 'SN', 'ML', 'BF', 'GM', 'UG'] },
   { value: 'orange_money', label: 'Orange Money', countries: ['CI', 'SN', 'ML', 'BF', 'CM', 'GN', 'NE', 'CD', 'CF', 'MG', 'BW', 'LR', 'SL', 'GW'] },
 ];
 /** Methods open in a country (all of them when none matches, so nobody is stuck). */
-/** Connected today: Wave only (Orange Money comes later). */
+/** Connected today: Mobile Money through the provider's page. */
 const ENABLED_PAYMENTS: PaymentMethod[] = ['wave'];
 export const paymentsFor = (country: string | null | undefined) => {
   const open = PAYMENTS.filter((p) => ENABLED_PAYMENTS.includes(p.value));

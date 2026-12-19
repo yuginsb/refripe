@@ -167,23 +167,22 @@ export function PaymentScreen() {
 
   if (phase.kind === 'pending') {
     const { session, order } = phase;
-    const name = paymentLabel(session.method);
     return (
       <Screen edges={['bottom']} bottom={session.checkoutUrl || session.ussdCode ? (
-        <Button title={session.checkoutUrl ? `Ouvrir ${name}` : `Composer ${session.ussdCode}`} onPress={() => openProvider(session)} testID="pay.open" />
+        <Button title={session.checkoutUrl ? 'Ouvrir la page de paiement' : `Composer ${session.ussdCode}`} onPress={() => openProvider(session)} testID="pay.open" />
       ) : undefined}>
         <Stack.Screen options={{ title: 'Paiement', headerBackVisible: false, headerLeft: () => null }} />
         <View style={{ alignItems: 'center', gap: 8, paddingVertical: space.xxl }} testID="pay.pending">
           {session.sandbox ? (
             <View style={[styles.sandbox, { backgroundColor: c.blueTint }]}><Text variant="caption" tone="blue">Paiement test</Text></View>
           ) : null}
-          <Text variant="title" center>Valide dans {name}</Text>
+          <Text variant="title" center>Valide ton paiement</Text>
           <Text variant="priceLarge">{fcfa(session.amount)}</Text>
           {session.maskedPhone ? <Text variant="callout" tone="dim">Sur le {session.maskedPhone}</Text> : null}
         </View>
         <Card>
           <Step done label={reservedLabel(listing.itemType, itemTypeLabel(listing.itemType))} />
-          <Step active label={`En attente de ${name}…`} />
+          <Step active label="En attente du paiement…" />
           <Step label="Reçu" />
         </Card>
         {session.ussdCode && !session.checkoutUrl ? <Text variant="callout" tone="dim" center style={{ marginTop: space.lg }}>Ou compose {session.ussdCode} sur ton téléphone.</Text> : null}
@@ -274,7 +273,7 @@ export function PaymentScreen() {
           )
         ) : null}
 
-        {/* Wave only for now: no choice to show until another method is connected. */}
+        {/* One method for now (Mobile Money through the provider): no choice to show. */}
         {payments.length > 1 ? (
           <Group title="Payer avec">
             {payments.map((p, i) => (

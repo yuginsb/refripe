@@ -26,7 +26,6 @@ export default function CommentCaMarche() {
   const rate = cfg ? pct(cfg.commissionRate) : '...';
   const protection = cfg ? (cfg.buyerFeeRate > 0 ? pct(cfg.buyerFeeRate) : 'Aucun') : '...';
   const hours = cfg?.escrowHours ?? 72;
-  const yango = cfg?.deliveryFees.yango;
 
   const buy: Step[] = [
     { icon: 'search-outline', title: 'Trouve ta pièce', text: 'Filtre par taille, commune, état et budget. Pas besoin de compte pour regarder.' },
@@ -38,7 +37,7 @@ export default function CommentCaMarche() {
     { icon: 'camera-outline', title: 'Photographie', text: 'Face, dos et un détail, à la lumière du jour. Décris les défauts s’il y en a.' },
     { icon: 'pricetag-outline', title: 'Fixe ton prix', text: 'Accepte ou non les offres, choisis la main propre, la livraison à domicile ou les deux.' },
     { icon: 'cube-outline', title: 'Remets l’article', text: 'En main propre ou au coursier qui livre à domicile. L’acheteur confirme la réception d’un simple bouton.' },
-    { icon: 'wallet-outline', title: 'Reçois ton argent', text: `Sur ton compte Wave, moins la commission ReFripe de ${rate}.` },
+    { icon: 'wallet-outline', title: 'Reçois ton argent', text: `Sur ton numéro Mobile Money, moins la commission ReFripe de ${rate}.` },
   ];
 
   const Steps = ({ list }: { list: Step[] }) => (
@@ -81,13 +80,13 @@ export default function CommentCaMarche() {
           <Fact label="Commission sur la vente" value={rate} note="Déduite au moment du versement" />
           <Fact label="Frais de protection" value={protection}
             note={cfg && cfg.buyerFeeMin > 0 ? `Payés par l'acheteur, ${fcfa(cfg.buyerFeeMin)} minimum` : "Payés par l'acheteur"} />
-          <Fact label="Livraison à domicile" value={yango != null ? fcfa(yango) : '...'} note="Payée à l'achat" />
-          <Fact label="Main propre" value="Gratuit" note="Rendez-vous dans ta commune" />
+          <Fact label="Livraison à domicile" value="Selon le vendeur" note="Offerte ou payante, prix affiché avant l'achat" />
+          <Fact label="Main propre" value="Gratuit" note="Lieu à convenir avec le vendeur" />
         </View>
 
         <View style={{ gap: space.sm }}>
           <Text variant="title3">Si quelque chose ne va pas</Text>
-          <Text variant="body" tone="dim" style={{ maxWidth: 680 }}>Article différent de l&apos;annonce, jamais remis, abîmé : ouvre un litige depuis la commande avant de confirmer la réception. Le versement est suspendu pendant que l&apos;équipe regarde les photos et la conversation.</Text>
+          <Text variant="body" tone="dim" style={{ maxWidth: 680 }}>Article différent de l&apos;annonce, jamais remis, abîmé : ouvre un litige depuis la commande avant de confirmer la réception. Le versement est suspendu pendant que l&apos;équipe vérifie.</Text>
         </View>
 
         {status !== 'ready' ? (

@@ -97,7 +97,7 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'paye-vendeur', q: 'Comment je reçois mon argent ?',
-    a: "Sur ton numéro Wave, une fois que l'acheteur a confirmé la réception, ou {escrow} après la remise sans réclamation. Vérifie ton numéro de paiement dans ton profil.",
+    a: "Sur ton numéro Mobile Money, une fois que l'acheteur a confirmé la réception, ou {escrow} après la remise sans réclamation. Vérifie ton numéro de paiement dans ton profil.",
     keys: ['recevoir mon argent', 'etre paye', 'versement', 'virement', 'gains', 'toucher', 'numero de paiement', 'quand suis je paye'],
   },
   {
@@ -124,7 +124,7 @@ export const ANSWERS: Answer[] = [
   // Livraison
   {
     id: 'livraison', q: 'Comment se passe la livraison ?',
-    a: "Deux possibilités, choisies par le vendeur : la **main propre** (rendez-vous dans ta commune, fixé par la messagerie) ou la **livraison à domicile** par coursier. Pour la livraison, l'annonce indique si elle est offerte, à prix fixe ou à régler au coursier.",
+    a: "Deux possibilités, choisies par le vendeur : la **main propre** (lieu et heure à convenir avec le vendeur par la messagerie) ou la **livraison à domicile** par coursier. Pour la livraison, l'annonce indique si elle est offerte, à prix fixe ou à régler au coursier.",
     keys: ['livraison', 'livrer', 'livreur', 'coursier', 'main propre', 'domicile', 'yango', 'delai', 'quand vais je recevoir', 'frais de livraison', 'prix livraison'],
   },
   // Confiance

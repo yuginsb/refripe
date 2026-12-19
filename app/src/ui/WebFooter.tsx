@@ -121,7 +121,8 @@ export function WebFooter({ inset }: { inset?: number }) {
 }
 
 const styles = StyleSheet.create({
-  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 28, marginTop: 24, width: '100%' },
+  // paddingBottom: room under the links for the « Une question ? » button, fixed bottom right.
+  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 96, marginTop: 24, width: '100%' },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
   stores: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   store: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: radius.control, paddingHorizontal: 14, paddingVertical: 8, minWidth: 150 },
