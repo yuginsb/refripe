@@ -12,7 +12,7 @@
 
 import { hmacSha256Hex, optionalEnv, requireEnv, timingSafeEqual, verifyTimestampedSignature } from "./http.ts";
 
-export type PaymentMethod = "wave" | "orange_money" | "mtn" | "moov" | "djamo";
+export type PaymentMethod = "wave" | "orange_money" | "mtn" | "moov" | "djamo" | "mobile_money";
 export type ProviderName = "sandbox" | "wave" | "orange_money" | "jeko" | "saspay";
 
 export interface CreateSessionInput {
@@ -277,7 +277,7 @@ export class OrangeMoneyProvider implements PaymentProvider {
 // Pas de bac à sable chez Jèko : tester avec un petit montant réel.
 // ---------------------------------------------------------------------------
 // Réseau choisi par l'acheteur dans ReFripe, transmis à Jèko (qui l'exige pour ouvrir la demande).
-const JEKO_METHOD: Record<PaymentMethod, string> = { wave: "wave", orange_money: "orange", mtn: "mtn", moov: "moov", djamo: "djamo" };
+const JEKO_METHOD: Record<Exclude<PaymentMethod, "mobile_money">, string> = { wave: "wave", orange_money: "orange", mtn: "mtn", moov: "moov", djamo: "djamo" };
 
 export class JekoProvider implements PaymentProvider {
   readonly name = "jeko" as const;
@@ -309,7 +309,7 @@ export class JekoProvider implements PaymentProvider {
         paymentDetails: {
           type: "redirect",
           data: {
-            paymentMethod: JEKO_METHOD[input.method] ?? "wave",
+            paymentMethod: JEKO_METHOD[input.method as Exclude<PaymentMethod, "mobile_money">] ?? "wave",
             successUrl: input.webSuccessUrl,
             errorUrl: input.webErrorUrl,
           },
@@ -464,7 +464,8 @@ export function paymentMode(): "sandbox" | "live" {
 export function providersForMethod(method: PaymentMethod): PaymentProvider[] {
   if (paymentMode() === "sandbox") return [new SandboxProvider()];
   const list: PaymentProvider[] = [];
-  if (optionalEnv("JEKO_API_KEY") && optionalEnv("JEKO_API_KEY_ID") && optionalEnv("JEKO_STORE_ID")) list.push(new JekoProvider());
+  // Jèko a besoin du réseau : « mobile_money » (pas de choix dans ReFripe) passe directement à SasPay.
+  if (method !== "mobile_money" && optionalEnv("JEKO_API_KEY") && optionalEnv("JEKO_API_KEY_ID") && optionalEnv("JEKO_STORE_ID")) list.push(new JekoProvider());
   if (optionalEnv("SASPAY_SECRET_KEY")) list.push(new SasPayProvider());
   if (method === "wave" && optionalEnv("WAVE_API_KEY")) list.push(new WaveProvider());
   if (method === "orange_money" && optionalEnv("OM_CLIENT_ID")) list.push(new OrangeMoneyProvider());

@@ -19,7 +19,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   commissionRate: 0.05, minPhotos: 2, maxPhotos: 8, escrowHours: 72, reservationHours: 2,
   deliveryFees: { main_propre: 0, relais: 1000, yango: 2500 },
   buyerFeeRate: 0.03, buyerFeeMin: 150,
-  referral: { enabled: true, sellerSales: 3, perkDays: 60, minOrder: 2000, monthlyCap: 10 },
+  referral: { enabled: true, sellerSales: 3, perkDays: 60, minOrder: 2000, monthlyCap: 10 }, paymentNetworkChoice: false,
 };
 
 export function emptyDraft(): ListingDraft {

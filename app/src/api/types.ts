@@ -16,7 +16,7 @@ export type ItemType =
   | 'jean' | 'jupe' | 'chaussures' | 'sac' | 'accessoire' | 'autre'
   | 'tshirt' | 'pull' | 'veste' | 'traditionnel' | 'short' | 'sandales' | 'livre' | 'jouet';
 export type DeliveryMethod = 'relais' | 'main_propre' | 'yango';
-export type PaymentMethod = 'wave' | 'orange_money' | 'mtn' | 'moov' | 'djamo';
+export type PaymentMethod = 'wave' | 'orange_money' | 'mtn' | 'moov' | 'djamo' | 'mobile_money';
 export type ListingStatus = 'active' | 'reserved' | 'sold' | 'removed';
 /** v4: declared at publication, shown under the condition on the listing page. */
 export type DefectLevel = 'none' | 'minor' | 'visible';
@@ -112,6 +112,8 @@ export interface AppConfig {
   buyerFeeRate: number;           // 0.03 = 3 %
   buyerFeeMin: FCFA;              // 150
   referral: ReferralConfig;
+  /** Choose the network (Wave, Orange Money…) in ReFripe before paying: on when Jèko collects. */
+  paymentNetworkChoice: boolean;
 }
 
 /** Parrainage settings (app_settings), see docs/PARRAINAGE.md. */

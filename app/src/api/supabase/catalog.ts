@@ -81,6 +81,7 @@ export function supabaseCatalog(): CatalogRepo {
           minOrder: Number(ref.min_order ?? 0),
           monthlyCap: Number(ref.monthly_cap ?? 0),
         },
+        paymentNetworkChoice: c.payment_network_choice === true,
       };
       return cfg;
     },

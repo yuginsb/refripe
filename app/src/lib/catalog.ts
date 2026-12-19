@@ -150,10 +150,13 @@ export const PAYMENTS: { value: PaymentMethod; label: string; countries: string[
   { value: 'mtn', label: 'MTN MoMo', countries: ['CI', 'CM', 'GH', 'BJ', 'GN', 'UG', 'RW', 'ZM', 'CG'] },
   { value: 'moov', label: 'Moov Money', countries: ['CI', 'BJ', 'TG', 'BF', 'ML', 'NE'] },
   { value: 'djamo', label: 'Djamo', countries: ['CI', 'SN'] },
+  // No choice in ReFripe (SasPay asks on its own page): the order says « Mobile Money ».
+  { value: 'mobile_money', label: 'Mobile Money', countries: [] },
 ];
 /** Methods open in a country (all of them when none matches, so nobody is stuck). */
 const ENABLED_PAYMENTS: PaymentMethod[] = ['wave', 'orange_money', 'mtn', 'moov', 'djamo'];
-export const paymentsFor = (country: string | null | undefined) => {
+export const paymentsFor = (country: string | null | undefined, chooseNetwork = true) => {
+  if (!chooseNetwork) return PAYMENTS.filter((p) => p.value === 'mobile_money');
   const open = PAYMENTS.filter((p) => ENABLED_PAYMENTS.includes(p.value));
   const list = open.filter((p) => !country || p.countries.includes(country));
   return list.length ? list : open;

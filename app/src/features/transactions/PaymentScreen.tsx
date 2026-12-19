@@ -32,8 +32,10 @@ export function PaymentScreen() {
   const [needsPhone, setNeedsPhone] = useState(false);
   const [existing, setExisting] = useState<Order | null>(null);
   const [delivery, setDelivery] = useState<DeliveryMethod | null>(null);
-  const payments = paymentsFor(profile?.country);
-  const [payment, setPayment] = useState<PaymentMethod>(payments[0]?.value ?? 'wave');
+  const payments = paymentsFor(profile?.country, config?.paymentNetworkChoice ?? false);
+  const [picked, setPayment] = useState<PaymentMethod | null>(null);
+  // A method that is offered (the settings may arrive after the first render).
+  const payment: PaymentMethod = picked && payments.some((p) => p.value === picked) ? picked : (payments[0]?.value ?? 'mobile_money');
   // Home delivery address: the saved one is shown with « Modifier »; otherwise a field.
   const [address, setAddress] = useState('');
   const [savedAddress, setSavedAddress] = useState('');
@@ -273,7 +275,7 @@ export function PaymentScreen() {
           )
         ) : null}
 
-        {/* The buyer's network: sent to Jèko and kept on the order. */}
+        {/* The buyer's network, only when Jèko collects (sent to it, kept on the order); SasPay asks on its page. */}
         {payments.length > 1 ? (
           <Group title="Payer avec">
             {payments.map((p, i) => (

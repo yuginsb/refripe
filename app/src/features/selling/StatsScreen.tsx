@@ -21,7 +21,6 @@ function tiles(s: SellerSummary): { label: string; value: string }[] {
     { label: 'Ventes ce mois', value: String(s.salesThisMonth) },
     { label: 'Revenus nets ce mois', value: fcfa(s.netRevenueThisMonth) },
     { label: 'Délai avant 1re vente', value: dash(s.medianDaysToFirstSale == null ? null : `${decimal(s.medianDaysToFirstSale)} j`) },
-    { label: 'Part vendue', value: dash(s.sellThroughRate == null ? null : `${Math.round(s.sellThroughRate * 100)} %`) },
   ];
 }
 
