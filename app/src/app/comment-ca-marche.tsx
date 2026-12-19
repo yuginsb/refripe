@@ -40,21 +40,6 @@ export default function CommentCaMarche() {
     { icon: 'wallet-outline', title: 'Reçois ton argent', text: `Sur ton numéro Mobile Money, moins la commission ReFripe de ${rate}.` },
   ];
 
-  const Steps = ({ list }: { list: Step[] }) => (
-    <View style={[styles.steps, wide && { flexDirection: 'row' }]}>
-      {list.map((s, i) => (
-        <View key={s.title} style={[styles.step, { borderColor: c.line, backgroundColor: c.card }, wide && { flex: 1 }]}>
-          <View style={styles.stepHead}>
-            <View style={styles.ic}><Icon name={s.icon} size={24} color={c.accentText} /></View>
-            <Text variant="footnote" tone="dim">Étape {i + 1}</Text>
-          </View>
-          <Text variant="headline">{s.title}</Text>
-          <Text variant="callout" tone="dim">{s.text}</Text>
-        </View>
-      ))}
-    </View>
-  );
-
   return (
     <Screen wide>
       <Head>
@@ -69,11 +54,11 @@ export default function CommentCaMarche() {
 
         <View style={{ gap: space.md }}>
           <Text variant="title3">Pour acheter</Text>
-          <Steps list={buy} />
+          <Steps list={buy} wide={wide} />
         </View>
         <View style={{ gap: space.md }}>
           <Text variant="title3">Pour vendre</Text>
-          <Steps list={sell} />
+          <Steps list={sell} wide={wide} />
         </View>
 
         <View style={[styles.facts, { backgroundColor: c.paperDim }, wide && { flexDirection: 'row' }]}>
@@ -98,6 +83,24 @@ export default function CommentCaMarche() {
       </View>
       <WebFooter />
     </Screen>
+  );
+}
+
+function Steps({ list, wide }: { list: Step[]; wide: boolean }) {
+  const { c } = useTheme();
+  return (
+    <View style={[styles.steps, wide && { flexDirection: 'row' }]}>
+      {list.map((s, i) => (
+        <View key={s.title} style={[styles.step, { borderColor: c.line, backgroundColor: c.card }, wide && { flex: 1 }]}>
+          <View style={styles.stepHead}>
+            <View style={styles.ic}><Icon name={s.icon} size={24} color={c.accentText} /></View>
+            <Text variant="footnote" tone="dim">Étape {i + 1}</Text>
+          </View>
+          <Text variant="headline">{s.title}</Text>
+          <Text variant="callout" tone="dim">{s.text}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
 
