@@ -14,6 +14,8 @@ import { type PaymentProvider, paymentMode, providerByName, timingSafeEqual, typ
 import { adminClient } from "../_shared/supabase.ts";
 
 Deno.serve(async (req: Request): Promise<Response> => {
+  // Vérification de l'adresse par le prestataire (SasPay teste l'URL à l'enregistrement) : 200, rien d'autre.
+  if (req.method === "GET" || req.method === "HEAD") return json({ ok: true });
   if (req.method !== "POST") return errorResponse("Méthode non autorisée", 405);
 
   const providerName = new URL(req.url).searchParams.get("provider");
@@ -36,6 +38,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   } catch (e) {
     if (e instanceof WebhookSignatureError || e instanceof SyntaxError) {
       console.warn("payment-webhook: signature/corps invalide", provider.name, (e as Error).message);
+      // SasPay envoie un appel de test non signé quand on enregistre l'URL : on répond 200 sans rien
+      // faire (aucune commande touchée). Les autres prestataires gardent le refus 401.
+      if (provider.name === "saspay") return json({ received: true, ignored: "signature" });
       return errorResponse("Signature invalide", 401);
     }
     console.error("payment-webhook: parse", e);
