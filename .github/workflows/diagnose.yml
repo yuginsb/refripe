@@ -134,6 +134,10 @@ jobs:
           import json,sys
           d=json.load(sys.stdin)
           print("SMTP personnalisé configuré :", bool(d.get("smtp_host")))
+          h=(d.get("smtp_host") or "")
+          known=[k for k in ("resend","brevo","sendinblue","gmail","google","zoho","mailgun","sendgrid","amazonaws","postmark","mailjet","ovh","safaricloud") if k in h.lower()]
+          print("Service d envoi :", known[0] if known else ("autre" if h else "aucun"))
+          print("Domaine de l expéditeur :", (d.get("smtp_admin_email") or "").split("@")[-1])
           print("Expéditeur renseigné :", bool(d.get("smtp_admin_email")))
           print("Limite d envoi par heure :", d.get("rate_limit_email_sent"))
           print("Connexion par e-mail active :", d.get("external_email_enabled"))'
