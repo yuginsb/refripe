@@ -1,5 +1,5 @@
 // Versements aux vendeurs et remboursements aux acheteurs : l'argent est sur le solde ReFripe chez le
-// prestataire de paiement ; l'équipe l'envoie (tableau de bord SasPay ou Wave), puis appuie sur « Fait ».
+// prestataire de paiement ; l'équipe l'envoie (tableau de bord Jèko ou SasPay), puis appuie sur « Fait ».
 // Le membre est prévenu. Liste remplie par le serveur (migration 20261218000001_settlements.sql).
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
@@ -16,6 +16,9 @@ import { fonts, radius } from '@/theme/tokens';
 import { EmptyState, ErrorState, Icon, Loading, Photo, Text, useToast } from '@/ui';
 
 import { DecisionButton, Item, Meta, StaffScreen, dateTime } from './common';
+
+/** Prestataire qui a encaissé l'acheteur : le versement part de son solde. */
+const PROVIDER_LABEL: Record<string, string> = { jeko: 'Jèko', saspay: 'SasPay', wave: 'Wave', orange_money: 'Orange Money' };
 
 export function SettlementsScreen() {
   const { c } = useTheme();
@@ -43,7 +46,7 @@ export function SettlementsScreen() {
           </View>
           {!done ? (
             <Text variant="footnote" tone="dim">
-              Envoie l’argent depuis le tableau de bord SasPay (ou Wave) au numéro indiqué, puis appuie sur « Fait » :
+              Envoie l’argent depuis le tableau de bord Jèko ou SasPay (là où le paiement a été reçu) au numéro indiqué, puis appuie sur « Fait » :
               le membre est prévenu. Les ventes ne s’affichent ici qu’une fois terminées (réception confirmée ou 72 h).
             </Text>
           ) : null}
@@ -67,6 +70,7 @@ export function SettlementsScreen() {
                         </Text>
                         <Text variant="title" style={{ fontFamily: fonts.medium }}>{fcfa(x.amount)}</Text>
                         <Text variant="callout">{x.username}</Text>
+                        {x.provider ? <Text variant="footnote" tone="dim">{`Payé via ${PROVIDER_LABEL[x.provider] ?? x.provider} : envoyer depuis ce solde`}</Text> : null}
                         <Pressable accessibilityRole="button" accessibilityLabel="Copier le numéro"
                           onPress={() => (x.phone ? void copy(x.phone, 'Numéro') : undefined)}
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

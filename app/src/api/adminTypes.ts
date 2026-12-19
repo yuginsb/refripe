@@ -39,6 +39,8 @@ export interface Settlement {
   createdAt: ISODate;
   doneAt: ISODate | null;
   reference: string;
+  /** Prestataire qui a reçu le paiement (jeko, saspay…) : l'argent part de ce solde. */
+  provider: string;
 }
 
 export interface ListingReport { id: UUID; reason: ReportReason; details: string; createdAt: ISODate }

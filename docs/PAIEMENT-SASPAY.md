@@ -1,8 +1,8 @@
 # Paiement par SasPay
 
 SasPay (https://docs.saspay.me) encaisse pour ReFripe : l'acheteur est envoyé sur la page SasPay, choisit
-son réseau (Wave, Orange Money, MTN, Moov…), paie, puis revient sur sa commande. Prioritaire sur Jèko
-quand sa clé est configurée.
+son réseau (Wave, Orange Money, MTN, Moov…), paie, puis revient sur sa commande. Jèko passe en premier quand ses clés sont configurées ;
+SasPay prend le relais si Jèko refuse d'ouvrir la session (clés refusées, API coupée).
 
 ## Mise en service
 

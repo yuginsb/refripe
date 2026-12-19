@@ -50,7 +50,7 @@ export function demoAdmin(db: DemoDB): AdminRepo {
         amount: payout ? Math.round(o.itemPrice * 0.95) + o.deliveryFee : o.itemPrice + o.deliveryFee,
         userId, username: db.profiles[userId]?.username ?? '', phone: '+2250700000000',
         listingTitle: o.listingTitle, listingPhoto: o.listingPhoto ?? null, createdAt: o.createdAt,
-        doneAt: d?.at ?? null, reference: d?.reference ?? '',
+        doneAt: d?.at ?? null, reference: d?.reference ?? '', provider: 'jeko',
       };
     })
     .filter((x) => (x.doneAt !== null) === done);

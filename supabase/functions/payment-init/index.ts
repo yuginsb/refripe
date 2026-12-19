@@ -16,7 +16,7 @@
 // immédiatement : la commande passe PAYMENT_PENDING → PAID → AWAITING_SHIPMENT.
 
 import { errorResponse, json, optionalEnv, requireEnv, preflight } from "../_shared/http.ts";
-import { type PaymentMethod, PaymentUnavailableError, providerForMethod } from "../_shared/payments.ts";
+import { type PaymentMethod, PaymentUnavailableError, providersForMethod } from "../_shared/payments.ts";
 import { adminClient, userClient } from "../_shared/supabase.ts";
 
 /** "+2250707070707" → "07 07 •• •• 07" ; "+221770000004" → "77 ••• •• 04". */
@@ -97,66 +97,84 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return json({ payment_id: null, provider: null, status: order.status, checkout_url: null, ...extra });
     }
 
-    const provider = providerForMethod(order.payment);
+    const providers = providersForMethod(order.payment);
 
-    // Idempotence : une session déjà ouverte pour ce prestataire est réutilisée.
-    // Jèko : on demande d'abord où en est cette session (un échec n'envoie pas de webhook,
+    // Idempotence : une session déjà ouverte (chez l'un des prestataires configurés) est réutilisée.
+    // On demande d'abord où en est cette session (un échec n'envoie pas toujours de webhook,
     // et le webhook d'un succès peut avoir du retard) : payé → confirmé, échoué → nouvelle session.
     let { data: existing } = await admin
       .from("payments")
-      .select("id, checkout_url, session_id")
+      .select("id, checkout_url, session_id, provider")
       .eq("order_id", order.id)
-      .eq("provider", provider.name)
+      .in("provider", providers.map((p) => p.name))
       .eq("state", "pending")
       .order("created_at", { ascending: false })
       .limit(1)
-      .maybeSingle<{ id: string; checkout_url: string | null; session_id: string | null }>();
-    if (existing && provider.checkStatus && existing.session_id) {
-      const remote = await provider.checkStatus(existing.session_id).catch((e) => {
-        console.warn("payment-init: statut indisponible", provider.name, String(e));
+      .maybeSingle<{ id: string; checkout_url: string | null; session_id: string | null; provider: string }>();
+    const existingProvider = existing ? providers.find((p) => p.name === existing!.provider) ?? null : null;
+    if (existing && existingProvider?.checkStatus && existing.session_id) {
+      const remote = await existingProvider.checkStatus(existing.session_id).catch((e) => {
+        console.warn("payment-init: statut indisponible", existingProvider.name, String(e));
         return "pending" as const;
       });
       if (remote === "success") {
         const { data, error } = await admin.rpc("confirm_payment", {
-          p_order_id: order.id, p_amount: amount, p_provider: provider.name, p_provider_ref: existing.session_id,
+          p_order_id: order.id, p_amount: amount, p_provider: existingProvider.name, p_provider_ref: existing.session_id,
         });
         if (error) throw error;
-        return json({ payment_id: existing.id, provider: provider.name, status: String(data), checkout_url: null, ...extra });
+        return json({ payment_id: existing.id, provider: existingProvider.name, status: String(data), checkout_url: null, ...extra });
       }
       if (remote === "error") {
         await admin.from("payments").update({ state: "failed" }).eq("id", existing.id);
         existing = null;
       }
     }
-    if (existing && !provider.autoConfirm) {
+    if (existing && existingProvider && !existingProvider.autoConfirm) {
       return json({
-        payment_id: existing.id, provider: provider.name, status: order.status,
+        payment_id: existing.id, provider: existingProvider.name, status: order.status,
         checkout_url: existing.checkout_url, ...extra,
       });
     }
+    existing = null;
 
     const functionsBase = `${requireEnv("SUPABASE_URL")}/functions/v1`;
     const { data: buyerProfile } = await admin.from("profiles").select("username").eq("id", userId).maybeSingle<{ username: string }>();
     const buyerName = buyerProfile?.username ?? undefined;
     const appScheme = optionalEnv("APP_URL_SCHEME", "refripe");
     const webUrl = optionalEnv("APP_WEB_URL", "https://refripe.ci").replace(/\/$/, "");
-    const session = await provider.createSession({
-      orderId: order.id,
-      amount,
-      currency: "XOF",
-      method: order.payment,
-      description: `ReFripe — ${order.listing_title}`.slice(0, 120),
-      successUrl: `${appScheme}://orders/${order.id}?payment=success`,
-      errorUrl: `${appScheme}://orders/${order.id}?payment=error`,
-      webSuccessUrl: `${webUrl}/commande/${order.ref}?payment=success`,
-      webErrorUrl: `${webUrl}/commande/${order.ref}?payment=error`,
-      orderRef: order.ref,
-      customerEmail: userData.user.email ?? undefined,
-      customerName: buyerName,
-      webhookUrl: `${functionsBase}/payment-webhook?provider=${provider.name}`,
-    });
 
-    let paymentId: string | null = existing?.id ?? null;
+    // Premier prestataire qui accepte d'ouvrir la session ; s'il refuse (clés refusées, API coupée),
+    // le suivant prend le relais. Tous refusent : l'erreur du dernier remonte.
+    let provider = providers[0];
+    let session: Awaited<ReturnType<typeof provider.createSession>> | null = null;
+    let lastError: unknown = null;
+    for (const candidate of providers) {
+      try {
+        session = await candidate.createSession({
+          orderId: order.id,
+          amount,
+          currency: "XOF",
+          method: order.payment,
+          description: `ReFripe — ${order.listing_title}`.slice(0, 120),
+          successUrl: `${appScheme}://orders/${order.id}?payment=success`,
+          errorUrl: `${appScheme}://orders/${order.id}?payment=error`,
+          webSuccessUrl: `${webUrl}/commande/${order.ref}?payment=success`,
+          webErrorUrl: `${webUrl}/commande/${order.ref}?payment=error`,
+          orderRef: order.ref,
+          customerEmail: userData.user.email ?? undefined,
+          customerName: buyerName,
+          webhookUrl: `${functionsBase}/payment-webhook?provider=${candidate.name}`,
+        });
+        provider = candidate;
+        break;
+      } catch (e) {
+        lastError = e;
+        console.warn("payment-init: prestataire indisponible, essai du suivant", candidate.name, String(e).slice(0, 300));
+      }
+    }
+    if (!session) throw lastError ?? new PaymentUnavailableError("Aucun prestataire n’a ouvert la session");
+
+    let paymentId: string | null = null;
     if (!paymentId) {
       const { data: inserted, error: insertError } = await admin
         .from("payments")

@@ -130,7 +130,7 @@ export function supabaseAdmin(): AdminRepo {
       return rows.map((r): Settlement => ({
         id: s(r.id), kind: r.kind === 'refund' ? 'refund' : 'payout', orderId: s(r.order_id), amount: n(r.amount),
         userId: s(r.user_id), username: s(r.username), phone: s(r.phone), listingTitle: s(r.listing_title),
-        listingPhoto: toPhoto(r.listing_photo), createdAt: s(r.created_at), doneAt: (r.done_at as string | null) ?? null,
+        listingPhoto: toPhoto(r.listing_photo), createdAt: s(r.created_at), doneAt: (r.done_at as string | null) ?? null, provider: s(r.provider),
         reference: s(r.reference),
       }));
     },

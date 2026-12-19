@@ -1,7 +1,8 @@
 // Abstraction des prestataires de paiement mobile money (séquestre ReFripe).
 //
-// Production : toujours un vrai prestataire. SasPay si sa clé est configurée, sinon Jèko (agrégateur ivoirien : Wave, Orange Money…) si ses
-//   clés sont configurées, sinon Wave ou Orange Money en direct si leurs clés le sont. Aucun prestataire
+// Production : toujours un vrai prestataire, dans cet ordre : Jèko (agrégateur ivoirien : Wave, Orange Money…),
+//   puis SasPay, puis Wave ou Orange Money en direct, selon les clés configurées. Si le premier refuse
+//   d'ouvrir la session (clés refusées, API coupée), payment-init essaie le suivant. Aucun prestataire
 //   configuré : le paiement échoue (PaymentUnavailableError), jamais de confirmation sans argent.
 // PAYMENT_MODE=sandbox : réservé aux tests locaux (SandboxProvider confirme sans argent). Le déploiement
 //   ne le pose jamais.
@@ -455,14 +456,19 @@ export function paymentMode(): "sandbox" | "live" {
   return optionalEnv("PAYMENT_MODE") === "sandbox" ? "sandbox" : "live";
 }
 
-/** Prestataire utilisé pour créer une session selon le moyen choisi. */
-export function providerForMethod(method: PaymentMethod): PaymentProvider {
-  if (paymentMode() === "sandbox") return new SandboxProvider();
-  if (optionalEnv("SASPAY_SECRET_KEY")) return new SasPayProvider();
-  if (optionalEnv("JEKO_API_KEY")) return new JekoProvider();
-  if (method === "wave" && optionalEnv("WAVE_API_KEY")) return new WaveProvider();
-  if (method === "orange_money" && optionalEnv("OM_CLIENT_ID")) return new OrangeMoneyProvider();
-  throw new PaymentUnavailableError(`Aucun prestataire de paiement configuré pour ${method}`);
+/**
+ * Prestataires configurés pour ce moyen, par ordre de préférence : Jèko d'abord, SasPay en secours,
+ * puis Wave / Orange Money en direct. Liste vide : PaymentUnavailableError.
+ */
+export function providersForMethod(method: PaymentMethod): PaymentProvider[] {
+  if (paymentMode() === "sandbox") return [new SandboxProvider()];
+  const list: PaymentProvider[] = [];
+  if (optionalEnv("JEKO_API_KEY") && optionalEnv("JEKO_API_KEY_ID") && optionalEnv("JEKO_STORE_ID")) list.push(new JekoProvider());
+  if (optionalEnv("SASPAY_SECRET_KEY")) list.push(new SasPayProvider());
+  if (method === "wave" && optionalEnv("WAVE_API_KEY")) list.push(new WaveProvider());
+  if (method === "orange_money" && optionalEnv("OM_CLIENT_ID")) list.push(new OrangeMoneyProvider());
+  if (!list.length) throw new PaymentUnavailableError(`Aucun prestataire de paiement configuré pour ${method}`);
+  return list;
 }
 
 /** Prestataire désigné par le paramètre `?provider=` du webhook. */

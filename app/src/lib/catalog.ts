@@ -140,7 +140,7 @@ const LEGACY_DELIVERY: { value: DeliveryMethod; label: string; detail: string }[
 export const deliveryLabel = (d: DeliveryMethod) => [...DELIVERY, ...LEGACY_DELIVERY].find((x) => x.value === d)?.label ?? '';
 
 /**
- * How the buyer pays. « wave » is the stored value of the payment through our provider (SasPay):
+ * How the buyer pays. « wave » is the stored value of the payment through our provider (Jèko, or SasPay as a fallback):
  * its page offers Wave, Orange Money, MTN and Moov, so it is shown as « Mobile Money ».
  */
 export const PAYMENTS: { value: PaymentMethod; label: string; countries: string[] }[] = [
