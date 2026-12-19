@@ -27,7 +27,7 @@ export default function Route() {
       <View nativeID="parametres" testID="cookies.settings" style={{ gap: space.sm, marginTop: space.md }}>
         <Text variant="title3">Paramètres des cookies</Text>
         <Setting title="Indispensables" text="Connexion, mode clair ou sombre, brouillon de vente." state="Toujours actifs" />
-        <Setting title="Mesure d'audience" text="ReFripe n'en utilise pas aujourd'hui." state="Non utilisée" />
+        <Setting title="Statistiques de visite" text="Anonymes et sans cookies (Cloudflare Web Analytics) : rien n'est enregistré dans ton navigateur." state="Sans cookies" />
         <Setting title="Publicité et réseaux sociaux" text="Aucun cookie publicitaire, aucun bouton qui te piste." state="Non utilisés" />
       </View>
     </LegalPage>
