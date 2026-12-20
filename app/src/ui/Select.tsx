@@ -91,6 +91,8 @@ export function Select<T extends string>({
       ) : (
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={[styles.scrim, { backgroundColor: c.scrim }]} onPress={() => setOpen(false)} accessibilityLabel="Fermer" />
+        {/* Feuille collée au bas de l'écran, centrée (largeur max 560) : même rendu sur téléphone et grand écran. */}
+        <View pointerEvents="box-none" style={styles.sheetWrap}>
         <View style={[styles.sheet, { backgroundColor: c.card, paddingBottom: insets.bottom + space.md }]}>
           <View style={styles.head}>
             <Text variant="headline">{label}</Text>
@@ -128,6 +130,7 @@ export function Select<T extends string>({
             }}
           />
         </View>
+        </View>
       </Modal>
       )}
     </View>
@@ -140,8 +143,9 @@ const styles = StyleSheet.create({
   pill: { minHeight: 42, paddingHorizontal: 16, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   field: { minHeight: 48, borderRadius: radius.control, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  sheetWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   sheet: {
-    position: 'absolute', left: 0, right: 0, bottom: 0, maxWidth: 520, marginHorizontal: 'auto', width: '100%',
+    width: '100%', maxWidth: 560,
     borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.sm,
   },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, minHeight: 48 },

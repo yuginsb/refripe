@@ -71,6 +71,10 @@ export const OTHER_CITY = '__autre__';
 /** Countries open for sign-up (payments work in Côte d'Ivoire first). Add a code here to open a country. */
 export const OPEN_COUNTRIES: string[] = ['CI'];
 
+/** Drapeau d'un pays à partir de son code ISO (« CI » donne 🇨🇮), sans image ni dépendance. */
+export const flagOf = (code: string) =>
+  /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65)) : '';
+
 export const countryOf = (code: string | null | undefined) => AFRICA.find((x) => x.code === code);
 export const countryLabel = (code: string | null | undefined) => countryOf(code)?.label ?? code ?? '';
 export const citiesOf = (code: string | null | undefined): string[] => countryOf(code)?.cities.map((x) => x.name) ?? [];

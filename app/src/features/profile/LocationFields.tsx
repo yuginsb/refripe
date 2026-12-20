@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { AFRICA, citiesOf, districtsOf, OPEN_COUNTRIES, OTHER_CITY } from '@/lib/geo';
+import { AFRICA, citiesOf, districtsOf, flagOf, OPEN_COUNTRIES, OTHER_CITY } from '@/lib/geo';
 import { space } from '@/theme/tokens';
 import { Field, Select, Text } from '@/ui';
 
@@ -23,7 +23,7 @@ export function LocationFields({ value, onChange, testID }: { value: Place; onCh
       <View style={{ gap: 6 }}>
         <Select testID={`${testID}.country`} label="Pays" value={value.country || null} placeholder="Choisis ton pays"
           onChange={(code) => { setTyping(false); onChange({ country: code, city: citiesOf(code)[0] ?? '', district: '' }); }}
-          options={AFRICA.filter((x) => OPEN_COUNTRIES.includes(x.code) || x.code === value.country).map((x) => ({ value: x.code, label: x.label }))} />
+          options={AFRICA.filter((x) => OPEN_COUNTRIES.includes(x.code) || x.code === value.country).map((x) => ({ value: x.code, label: `${flagOf(x.code)} ${x.label}`.trim() }))} />
         {OPEN_COUNTRIES.length === 1 ? (
           <Text variant="footnote" tone="dim">ReFripe ouvre d’abord en Côte d’Ivoire. D’autres pays arrivent bientôt.</Text>
         ) : null}
