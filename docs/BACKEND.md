@@ -385,9 +385,9 @@ supabase functions deploy payment-webhook --no-verify-jwt
 L'app envoie les numéros au format E.164 (`+2250700000001`).
 
 **Sign in with Apple** (natif, `signInWithIdToken`) :
-1. Apple Developer → Identifiers → l'App ID `dev.eugenebessan.refripe` : coche « Sign In with Apple ». L'entitlement est déjà dans `project.yml`.
+1. Apple Developer → Identifiers → l'App ID `ci.refripe.app` : coche « Sign In with Apple ». L'entitlement est déjà dans `project.yml`.
 2. Supabase → Authentication → Sign In / Providers → **Apple** → Enable.
-3. Dans « Client IDs », ajoute le Bundle ID `dev.eugenebessan.refripe`. Pour le flux natif iOS, pas besoin de Services ID ni de clé secrète. Ils ne servent qu'au flux web OAuth.
+3. Dans « Client IDs », ajoute le Bundle ID `ci.refripe.app`. Pour le flux natif iOS, pas besoin de Services ID ni de clé secrète. Ils ne servent qu'au flux web OAuth.
 4. Côté app, la vue d'onboarding transmet l'`idToken` et le **nonce brut** à `signInWithApple(idToken:nonce:)`. Apple reçoit le SHA-256 du nonce.
 
 ### Clés côté app : `Config/Secrets.local.xcconfig`
@@ -514,7 +514,7 @@ Lecture : `select` pour anon + authenticated, aucune écriture côté client (Ta
 - `complete_signup` renvoie maintenant la ligne `profiles` (mêmes clés que le jsonb v3, + `phone`, `updated_at`, `deleted_at`) ; aucun téléphone requis (repris de `auth.users.phone` pour les comptes SMS).
 - `set_payment_phone(p_phone)` : espaces / points / tirets tolérés, préfixe `00` accepté ; stocké `+225XXXXXXXXXX` ou `+221XXXXXXXXX`, sinon `invalid_phone`. `has_payment_phone()`.
 - `create_order` n'a jamais exigé de téléphone ; `payment-init` renvoie `masked_phone: null` sans numéro.
-- `config.toml` (local) : e-mail OTP 6 chiffres (gabarits `supabase/templates/*.html` avec `{{ .Token }}`), `site_url = https://refripe.ci`, redirections `https://refripe.ci/**` et `refripe://**`, Google (`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` dans `supabase/.env`), Apple (`dev.eugenebessan.refripe`). SMS conservé pour l'app Swift et le seed. Projet hébergé : mêmes réglages dans le dashboard (Authentication → Providers / URL Configuration / Email Templates).
+- `config.toml` (local) : e-mail OTP 6 chiffres (gabarits `supabase/templates/*.html` avec `{{ .Token }}`), `site_url = https://refripe.ci`, redirections `https://refripe.ci/**` et `refripe://**`, Google (`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` dans `supabase/.env`), Apple (`ci.refripe.app`). SMS conservé pour l'app Swift et le seed. Projet hébergé : mêmes réglages dans le dashboard (Authentication → Providers / URL Configuration / Email Templates).
 
 ### Workflow `Backend` (`.github/workflows/backend.yml`)
 

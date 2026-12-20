@@ -106,7 +106,7 @@ skip_nonce_check = true
 # Pour Apple sur le web, ajouter le Services ID après une virgule.
 [auth.external.apple]
 enabled = true
-client_id = "dev.eugenebessan.refripe"
+client_id = "ci.refripe.app,dev.eugenebessan.refripe"
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
 
 [edge_runtime]

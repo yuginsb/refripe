@@ -26,7 +26,7 @@ Déploiement du backend, authentification (SMS, Sign in with Apple) et paiement 
 ## Sur un iPhone / TestFlight
 
 1. Dans `project.yml`, renseigne `DEVELOPMENT_TEAM` (ton Team ID Apple), puis `xcodegen generate`.
-2. Sur developer.apple.com, active pour l'App ID `dev.eugenebessan.refripe` les capacités **Sign in with Apple** et **Sensitive Content Analysis**.
+2. Sur developer.apple.com, active pour l'App ID `ci.refripe.app` les capacités **Sign in with Apple** et **Sensitive Content Analysis**.
 3. Xcode → Product → Archive → Distribute App → TestFlight.
 
 ## Structure

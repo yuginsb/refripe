@@ -90,7 +90,13 @@ jobs:
           keep=[u for u in (cur.get("uri_allow_list") or "").split(",") if u.strip()]
           for u in ["https://refripe.ci/**","https://www.refripe.ci/**","https://refripe.expo.app/**","refripe://**"]:
               if u not in keep: keep.append(u)
-          print(json.dumps({"site_url":"https://refripe.ci","uri_allow_list":",".join(keep)}))')
+          out={"site_url":"https://refripe.ci","uri_allow_list":",".join(keep)}
+          # Sign in with Apple : l'identifiant de l'app (ci.refripe.app) doit être un « Client ID » accepté.
+          if cur.get("external_apple_enabled"):
+              ids=[i for i in (cur.get("external_apple_client_id") or "").split(",") if i.strip()]
+              if "ci.refripe.app" not in ids: ids.insert(0,"ci.refripe.app")
+              out["external_apple_client_id"]=",".join(ids)
+          print(json.dumps(out))')
           code=$(curl -s -o /dev/null -w '%{http_code}' -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" "$API" -d "$body")
           if [ "$code" = 200 ]; then echo "Adresse du site (connexion) : https://refripe.ci"; else echo "::warning::Réglage de l'adresse de connexion refusé (HTTP $code) : à faire dans le dashboard Supabase (Authentication > URL Configuration)."; fi
 

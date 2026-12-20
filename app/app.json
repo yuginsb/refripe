@@ -8,7 +8,7 @@
     "scheme": "refripe",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "dev.eugenebessan.refripe",
+      "bundleIdentifier": "ci.refripe.app",
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "config": {
@@ -25,7 +25,7 @@
       }
     },
     "android": {
-      "package": "dev.eugenebessan.refripe",
+      "package": "ci.refripe.app",
       "adaptiveIcon": {
         "backgroundColor": "#FBFAF7",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
