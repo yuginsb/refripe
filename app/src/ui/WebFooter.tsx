@@ -43,8 +43,11 @@ const LEGAL: { label: string; href: Href }[] = [
   { label: 'Notre plateforme', href: '/comment-ca-marche' },
 ];
 
-/** `inset`: the parent's side padding, cancelled so the footer spans the full width. */
-export function WebFooter({ inset }: { inset?: number }) {
+/**
+ * `inset`: the parent's side padding, cancelled so the footer spans the full width.
+ * `after`: the parent's bottom padding, cancelled so the footer ends the page (no band under it).
+ */
+export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?: number }) {
   const { c } = useTheme();
   const router = useRouter();
   const { wide, gutter } = useWebLayout();
@@ -54,7 +57,7 @@ export function WebFooter({ inset }: { inset?: number }) {
   const open = (url: string) => { if (url) void Linking.openURL(url); };
   const socials = SOCIAL_LINKS.filter((x) => x.url);
   return (
-    <View testID="web.footer" accessibilityRole={'contentinfo' as never} style={[styles.foot, inset ? { marginHorizontal: -inset, width: 'auto' } : null, { borderTopColor: c.line, backgroundColor: c.paperDim, paddingHorizontal: wide ? gutter : 16 }]}>
+    <View testID="web.footer" accessibilityRole={'contentinfo' as never} style={[styles.foot, inset ? { marginHorizontal: -inset, width: 'auto' } : null, after ? { marginBottom: -after } : null, { borderTopColor: c.line, backgroundColor: c.paperDim, paddingHorizontal: wide ? gutter : 16 }]}>
       <View style={[styles.top, !wide && { flexDirection: 'column', gap: 28 }]}>
         <View style={{ gap: 8, maxWidth: 300 }}>
           <Wordmark size={24} />
@@ -127,7 +130,8 @@ export function WebFooter({ inset }: { inset?: number }) {
 }
 
 const styles = StyleSheet.create({
-  // paddingBottom: room under the links for the « Une question ? » button, fixed bottom right.
+  // paddingBottom: room under the links for the « Une question ? » button (fixed bottom right), which
+  // then sits inside the footer, at the end of the page.
   foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 96, marginTop: 24, width: '100%' },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
   stores: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },

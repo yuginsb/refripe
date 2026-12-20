@@ -159,7 +159,7 @@ export default function Accueil() {
           refreshing={feed.refreshing}
           onRefresh={feed.refresh}
           onEndReached={feed.loadMore}
-          footer={<WebFooter inset={wide ? gutter - 10 : space.gutter - 6} />}
+          footer={<WebFooter inset={wide ? gutter - 10 : space.gutter - 6} after={0} />}
           loadingMore={feed.loadingMore}
         />
       )}
