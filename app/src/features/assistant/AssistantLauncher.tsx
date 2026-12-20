@@ -29,7 +29,9 @@ export function AssistantLauncher() {
   useEffect(() => onOpenAssistant(() => (wide ? setOpen(true) : router.push('/assistant'))), [wide, router]);
 
   // Quand le pied de page est à l'écran, la bulle flottante s'efface : son bouton y est déjà.
-  const [footerVisible, setFooterVisible] = useState(false);
+  // null = pas encore regardé (au chargement) : la bulle attend la première vérification, sinon elle
+  // apparaît un instant à côté du bouton du pied de page.
+  const [footerVisible, setFooterVisible] = useState<boolean | null>(null);
   // (Le site garde en mémoire les pages déjà visitées, cachées : on ne compte qu'un pied de page affiché.)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -40,10 +42,11 @@ export function AssistantLauncher() {
       });
       setFooterVisible((v) => (v === seen ? v : seen));
     };
-    const t = setInterval(check, 400);
+    const first = requestAnimationFrame(check);
+    const t = setInterval(check, 150);
     window.addEventListener('scroll', check, true);
     window.addEventListener('resize', check);
-    return () => { clearInterval(t); window.removeEventListener('scroll', check, true); window.removeEventListener('resize', check); };
+    return () => { cancelAnimationFrame(first); clearInterval(t); window.removeEventListener('scroll', check, true); window.removeEventListener('resize', check); };
   }, [pathname]);
 
   useEffect(() => {
@@ -75,7 +78,7 @@ export function AssistantLauncher() {
           <AssistantChat onNavigate={() => setOpen(false)} />
         </View>
       ) : null}
-      {footerVisible && !open ? null : (
+      {footerVisible !== false && !open ? null : (
       <Pressable accessibilityRole="button" accessibilityLabel={open ? "Fermer l'assistant" : 'Une question ? Ouvrir l’assistant'}
         onPress={() => (wide ? setOpen((o) => !o) : router.push('/assistant'))} testID="assistant.open"
         style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
