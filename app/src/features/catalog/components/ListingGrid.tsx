@@ -41,9 +41,11 @@ export function ListingGrid({
       ListHeaderComponent={header ?? undefined}
       ListEmptyComponent={empty ?? undefined}
       ListFooterComponent={loadingMore ? <Loading /> : footer ? <>{footer}</> : <View style={{ height: space.xxl }} />}
+      // Short list: the footer still reaches the bottom of the window.
+      ListFooterComponentStyle={footer ? { flexGrow: 1, justifyContent: 'flex-end' } : undefined}
       // Large screens: an incomplete last row sits in the middle, not against the left edge.
       columnWrapperStyle={[styles.row, wide && { justifyContent: 'center' }]}
-      contentContainerStyle={[styles.content, wide && { maxWidth: '100%', paddingHorizontal: gutter - 10 }]}
+      contentContainerStyle={[styles.content, { flexGrow: 1 }, wide && { maxWidth: '100%', paddingHorizontal: gutter - 10 }]}
       keyboardShouldPersistTaps="handled"
       onEndReached={onEndReached}
       onEndReachedThreshold={0.6}

@@ -140,7 +140,8 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
 
 const styles = StyleSheet.create({
   ask: { height: 46, borderRadius: 23, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start' },
-  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 28, marginTop: 24, width: '100%' },
+  // marginTop auto: on a short page the footer still sits at the bottom of the window (no band under it).
+  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 28, marginTop: 'auto', width: '100%' },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
   stores: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   store: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: radius.control, paddingHorizontal: 14, paddingVertical: 8, minWidth: 150 },

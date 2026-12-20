@@ -30,7 +30,7 @@ export function Screen({
     <SafeAreaView edges={edges} style={[styles.root, { backgroundColor: c.paper }]}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[{ paddingBottom: space.xxl }, ...inner]}
+          contentContainerStyle={[{ paddingBottom: space.xxl, flexGrow: 1 }, ...inner]}
           keyboardShouldPersistTaps="handled"
           refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined}>
           {children}

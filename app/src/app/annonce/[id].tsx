@@ -138,7 +138,7 @@ function Annonce() {
         <meta property="og:title" content={`${l.title}, ${fcfa(l.price)}`} />
         {l.photos[0] && 'url' in l.photos[0] ? <meta property="og:image" content={l.photos[0].url} /> : null}
       </Head>
-      <ScrollView contentContainerStyle={{ paddingBottom: space.xxl }} style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: space.xxl, flexGrow: 1 }} style={{ flex: 1 }}>
         {/* Back arrow above the photo, not on it (same arrow as the other pages). */}
         <View style={[styles.backRow, { paddingTop: wide ? 8 : insets.top + 4, paddingHorizontal: wide ? gutter : space.gutter }]}>
           <Pressable testID="product.back" accessibilityRole="button" accessibilityLabel="Retour" hitSlop={8} onPress={back} style={styles.backBtn}>

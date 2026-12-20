@@ -30,18 +30,20 @@ export function AssistantLauncher() {
 
   // Quand le pied de page est à l'écran, la bulle flottante s'efface : son bouton y est déjà.
   const [footerVisible, setFooterVisible] = useState(false);
+  // (Le site garde en mémoire les pages déjà visitées, cachées : on ne compte qu'un pied de page affiché.)
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return undefined;
-    let io: IntersectionObserver | null = null;
-    const find = () => {
-      const el = document.querySelector('[data-testid="web.footer"]');
-      if (!el) return false;
-      io = new IntersectionObserver(([e]) => setFooterVisible(e.isIntersecting), { threshold: 0.15 });
-      io.observe(el);
-      return true;
+    if (typeof window === 'undefined') return undefined;
+    const check = () => {
+      const seen = Array.from(document.querySelectorAll('[data-testid="web.footer"]')).some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.top < window.innerHeight - 40 && r.bottom > 0;
+      });
+      setFooterVisible((v) => (v === seen ? v : seen));
     };
-    const t = find() ? null : setInterval(() => { if (find() && t) clearInterval(t); }, 800);
-    return () => { if (t) clearInterval(t); io?.disconnect(); setFooterVisible(false); };
+    const t = setInterval(check, 400);
+    window.addEventListener('scroll', check, true);
+    window.addEventListener('resize', check);
+    return () => { clearInterval(t); window.removeEventListener('scroll', check, true); window.removeEventListener('resize', check); };
   }, [pathname]);
 
   useEffect(() => {
