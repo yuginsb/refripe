@@ -1,0 +1,59 @@
+name: Backup
+
+# Plan gratuit Supabase : aucune sauvegarde automatique. Chaque nuit, copie de la base (structure,
+# données, comptes), chiffrée (gpg AES256) avec le secret BACKUP_PASSPHRASE, gardée 14 jours comme
+# artefact GitHub. Le dépôt est public : sans ce chiffrement, n'importe qui pourrait la télécharger.
+# Sans BACKUP_PASSPHRASE, rien n'est sauvegardé (avertissement seulement).
+# Restaurer : gpg -d refripe-AAAA-MM-JJ.sql.gz.gpg | gunzip > refripe.sql (puis psql sur une base neuve).
+# Les photos (Storage) ne sont pas incluses.
+on:
+  schedule:
+    - cron: '43 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      SUPABASE_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Check secret
+        id: s
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Secret BACKUP_PASSPHRASE absent : pas de sauvegarde."; echo "ok=false" >> "$GITHUB_OUTPUT"
+          else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.s.outputs.ok == 'true'
+      - uses: supabase/setup-cli@v3.2.0
+        if: steps.s.outputs.ok == 'true'
+        with:
+          version: 2.122.1
+      - name: Dump and encrypt
+        if: steps.s.outputs.ok == 'true'
+        run: |
+          set -o pipefail
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" >/dev/null
+          supabase db dump --linked -f /tmp/schema.sql >/dev/null
+          supabase db dump --linked --data-only -f /tmp/data.sql >/dev/null
+          supabase db dump --linked --data-only --schema auth -f /tmp/auth.sql >/dev/null
+          f="refripe-$(date -u +%F).sql.gz.gpg"
+          cat /tmp/schema.sql /tmp/auth.sql /tmp/data.sql | gzip -9 \
+            | gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "/tmp/$f"
+          rm -f /tmp/schema.sql /tmp/data.sql /tmp/auth.sql
+          echo "FILE=$f" >> "$GITHUB_ENV"
+          echo "Sauvegarde chiffrée : $f ($(du -h /tmp/$f | cut -f1))"
+      - uses: actions/upload-artifact@v4
+        if: steps.s.outputs.ok == 'true'
+        with:
+          name: ${{ env.FILE }}
+          path: /tmp/${{ env.FILE }}
+          retention-days: 14

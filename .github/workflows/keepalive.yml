@@ -1,0 +1,24 @@
+name: Keepalive
+
+# Plan gratuit Supabase : un projet sans activité pendant 7 jours est mis en pause.
+# Une simple lecture publique tous les 2 jours (avec la clé publique de l'app) le garde actif.
+on:
+  schedule:
+    - cron: '17 6 */2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/rest/v1/rpc/app_config" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}')
+          echo "Base ReFripe : HTTP $code"
+          [ "$code" = 200 ] || { echo "::error::La base ne répond pas (HTTP $code) : projet en pause ? Le relancer depuis le dashboard Supabase."; exit 1; }
