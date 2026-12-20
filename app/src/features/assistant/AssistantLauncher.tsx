@@ -1,8 +1,5 @@
-// Site : la bulle « Une question ? » en bas à droite.
-// Grand écran : elle ouvre l'assistant dans un panneau, sur toutes les pages sauf celles qui ont déjà
-// une zone de saisie en bas (discussion, paiement) et l'espace équipe.
-// Téléphone : seulement sur les pages d'information (ailleurs elle cacherait les boutons des annonces) ;
-// elle ouvre /assistant, aussi accessible par Profil > Aide et le pied de page.
+// Site : la bulle « Une question ? » en bas à droite, à la même place sur toutes les pages (sauf la page
+// de l'assistant). Grand écran : elle ouvre l'assistant dans un panneau ; téléphone : la page /assistant.
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -13,8 +10,8 @@ import { Icon, Text, useWideWeb } from '@/ui';
 
 import { AssistantChat } from './AssistantChat';
 
-const HIDDEN_WIDE = /^\/(conversation|paiement|admin|assistant|connexion|offre|litige)(\/|$)/;
-const SHOWN_NARROW = /^\/(aide|comment-ca-marche|a-propos)$/;
+// Partout, à la même place, sauf sur la page de l'assistant lui-même.
+const HIDDEN = /^\/assistant(\/|$)/;
 
 export function AssistantLauncher() {
   const { c, dark } = useTheme();
@@ -24,6 +21,30 @@ export function AssistantLauncher() {
   const [openWanted, setOpen] = useState(false);
   const open = openWanted && wide;
 
+  // Une barre de boutons collée en bas (Acheter, Payer, saisie d'un message…) : la bulle se pose
+  // juste au-dessus, pour ne jamais la cacher. Sinon, sa place habituelle.
+  const base = wide ? 40 : 28;
+  const [lift, setLift] = useState(0);
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const check = () => {
+      let top = Infinity;
+      // Barre de boutons d'une page, ou barre d'onglets du téléphone (Accueil, Favoris, Vendre…).
+      const bars: Element[] = Array.from(document.querySelectorAll('[data-testid="screen.bottom"]'));
+      document.querySelectorAll('[data-testid^="tab."]').forEach((t) => { if (t.parentElement) bars.push(t.parentElement); });
+      bars.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.bottom >= window.innerHeight - 2) top = Math.min(top, r.top);
+      });
+      const next = top === Infinity ? 0 : Math.max(0, Math.round(window.innerHeight - top + 12));
+      setLift((v) => (v === next ? v : next));
+    };
+    const first = requestAnimationFrame(check);
+    const t = setInterval(check, 300);
+    window.addEventListener('resize', check);
+    return () => { cancelAnimationFrame(first); clearInterval(t); window.removeEventListener('resize', check); };
+  }, [pathname]);
+
   useEffect(() => {
     if (!open || typeof window === 'undefined') return undefined;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
@@ -31,11 +52,11 @@ export function AssistantLauncher() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  if (wide ? HIDDEN_WIDE.test(pathname) : !SHOWN_NARROW.test(pathname)) return null;
+  if (HIDDEN.test(pathname)) return null;
 
   const shadow = { boxShadow: dark ? '0 10px 30px rgba(0,0,0,0.55)' : '0 10px 30px rgba(28,43,36,0.18)' } as object;
   return (
-    <View pointerEvents="box-none" style={[styles.layer, { bottom: wide ? 24 : 20, right: wide ? 24 : 14 }]}>
+    <View pointerEvents="box-none" style={[styles.layer, { bottom: Math.max(base, lift), right: wide ? 24 : 14 }]}>
       {open ? (
         <View style={[styles.panel, shadow, { backgroundColor: c.card, borderColor: c.line }]} accessibilityRole="dialog" accessibilityLabel="Assistant ReFripe">
           <View style={[styles.head, { borderBottomColor: c.line }]}>

@@ -40,7 +40,7 @@ export function Screen({
         <View style={[styles.root, ...inner]}>{children}</View>
       )}
       {bottom && !inlineBottom ? (
-        <View style={[styles.bottom, { backgroundColor: c.paper, borderTopColor: c.line }]}>
+        <View testID="screen.bottom" style={[styles.bottom, { backgroundColor: c.paper, borderTopColor: c.line }]}>
           <View style={styles.max}>{bottom}</View>
         </View>
       ) : null}

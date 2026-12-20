@@ -322,7 +322,7 @@ export function ConversationScreen() {
         ) : null}
       </ScrollView>
 
-      <View style={[styles.bottom, { borderTopColor: c.line, backgroundColor: c.paper, paddingBottom: 10 + insets.bottom }]}>
+      <View testID="screen.bottom" style={[styles.bottom, { borderTopColor: c.line, backgroundColor: c.paper, paddingBottom: 10 + insets.bottom }]}>
         <View style={styles.max}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quick} keyboardShouldPersistTaps="handled">
             {offerOpen ? (

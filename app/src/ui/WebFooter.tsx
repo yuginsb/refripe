@@ -113,8 +113,9 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
         ) : null}
       </View>
 
-      {/* Centrés : la bulle « Une question ? », fixée en bas à droite, ne cache plus ces liens. */}
-      <View style={[styles.bottom, { borderTopColor: c.line }]}>
+      {/* © à gauche, liens centrés : la bulle « Une question ? » (en bas à droite) ne les cache pas. */}
+      <View style={[styles.bottom, { borderTopColor: c.line }, !wide && { flexDirection: 'column', alignItems: 'center' }]}>
+        <View style={wide ? styles.side : null}><Text variant="footnote" tone="dim">© {new Date().getFullYear()} ReFripe</Text></View>
         <View style={styles.legal}>
           {LEGAL.map((l) => (
             <Pressable key={l.label} accessibilityRole="link" onPress={() => (String(l.href).startsWith('mailto:') ? open(String(l.href)) : router.push(l.href))}>
@@ -124,7 +125,7 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
             </Pressable>
           ))}
         </View>
-        <Text variant="footnote" tone="dim">© {new Date().getFullYear()} ReFripe</Text>
+        {wide ? <View style={styles.side} /> : null}
       </View>
     </View>
   );
@@ -138,6 +139,7 @@ const styles = StyleSheet.create({
   store: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: radius.control, paddingHorizontal: 14, paddingVertical: 8, minWidth: 150 },
   social: { width: 40, height: 40, borderRadius: radius.control, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   second: { marginTop: 28, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
-  bottom: { marginTop: 28, paddingTop: 18, paddingBottom: 56, borderTopWidth: StyleSheet.hairlineWidth, gap: 10, alignItems: 'center' },
+  bottom: { marginTop: 28, paddingTop: 18, paddingBottom: 72, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 16, alignItems: 'center' },
+  side: { flex: 1, minWidth: 110 },
   legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 8, justifyContent: 'center' },
 });
