@@ -186,10 +186,18 @@ jobs:
       - name: Write build settings (not committed)
         env:
           PLAY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           if [ -n "$PLAY_JSON" ]; then printf '%s' "$PLAY_JSON" > google-play-service-account.json; fi
+          # Notifications push Android (Firebase) : fichier de configuration Firebase de l'appli ci.refripe.app.
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+            node -e 'const fs=require("fs"),c=JSON.parse(fs.readFileSync("app.json"));c.expo.android.googleServicesFile="./google-services.json";fs.writeFileSync("app.json",JSON.stringify(c,null,2))'
+          else
+            echo "::warning::GOOGLE_SERVICES_JSON absent : pas de notifications push sur Android dans ce build."
+          fi
           node -e '
             const fs = require("fs"); const e = JSON.parse(fs.readFileSync("eas.json", "utf8"));
             Object.assign(e.build.beta.env, {
@@ -214,4 +222,4 @@ jobs:
 
       - name: Clean up keys
         if: always()
-        run: rm -f google-play-service-account.json
+        run: rm -f google-play-service-account.json google-services.json
