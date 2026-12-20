@@ -53,7 +53,7 @@ jobs:
           fi
           echo "All required secrets are set."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # CLI 2.x (ligne v2.stable) : `db push` vise le projet lié. La CLI 3.x vise la base
       # locale par défaut (--remote requis) : ne pas monter de version sans adapter ce fichier.
