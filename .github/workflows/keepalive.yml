@@ -1,7 +1,7 @@
 name: Keepalive
 
 # Plan gratuit Supabase : un projet sans activité pendant 7 jours est mis en pause.
-# Une simple lecture publique tous les 2 jours (avec la clé publique de l'app) le garde actif.
+# Un appel tous les 2 jours à la fonction send-emails (qui lit la base : file des e-mails) le garde actif.
 on:
   schedule:
     - cron: '17 6 */2 * *'
@@ -17,8 +17,7 @@ jobs:
     steps:
       - env:
           REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' "https://$REF.supabase.co/rest/v1/listings?select=id&limit=1" -H "apikey: $KEY")
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "https://$REF.supabase.co/functions/v1/send-emails" -H "Content-Type: application/json" -d '{}')
           echo "Base ReFripe : HTTP $code"
           [ "$code" = 200 ] || { echo "::error::La base ne répond pas (HTTP $code) : projet en pause ? Le relancer depuis le dashboard Supabase."; exit 1; }
