@@ -22,7 +22,12 @@
         "light": "./assets/images/icon.png",
         "dark": "./assets/images/icon-dark.png",
         "tinted": "./assets/images/icon-tinted.png"
-      }
+      },
+      "associatedDomains": [
+        "applinks:refripe.ci",
+        "applinks:www.refripe.ci",
+        "webcredentials:refripe.ci"
+      ]
     },
     "android": {
       "package": "ci.refripe.app",
@@ -32,7 +37,99 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "refripe.ci",
+              "pathPrefix": "/annonce/"
+            },
+            {
+              "scheme": "https",
+              "host": "refripe.ci",
+              "pathPrefix": "/membre/"
+            },
+            {
+              "scheme": "https",
+              "host": "refripe.ci",
+              "pathPrefix": "/commande/"
+            },
+            {
+              "scheme": "https",
+              "host": "refripe.ci",
+              "pathPrefix": "/conversation/"
+            },
+            {
+              "scheme": "https",
+              "host": "refripe.ci",
+              "pathPrefix": "/offre/"
+            },
+            {
+              "scheme": "https",
+              "host": "refripe.ci",
+              "pathPrefix": "/litige/"
+            },
+            {
+              "scheme": "https",
+              "host": "refripe.ci",
+              "pathPrefix": "/parrainage"
+            },
+            {
+              "scheme": "https",
+              "host": "refripe.ci",
+              "pathPrefix": "/notifications"
+            },
+            {
+              "scheme": "https",
+              "host": "www.refripe.ci",
+              "pathPrefix": "/annonce/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.refripe.ci",
+              "pathPrefix": "/membre/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.refripe.ci",
+              "pathPrefix": "/commande/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.refripe.ci",
+              "pathPrefix": "/conversation/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.refripe.ci",
+              "pathPrefix": "/offre/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.refripe.ci",
+              "pathPrefix": "/litige/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.refripe.ci",
+              "pathPrefix": "/parrainage"
+            },
+            {
+              "scheme": "https",
+              "host": "www.refripe.ci",
+              "pathPrefix": "/notifications"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "web": {
       "output": "static",

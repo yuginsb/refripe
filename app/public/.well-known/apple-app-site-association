@@ -1,0 +1,23 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["2UPPK3H3F8.ci.refripe.app"],
+        "components": [
+          { "/": "/admin/*", "exclude": true, "comment": "Admin : reste sur le site" },
+          { "/": "/auth/*", "exclude": true, "comment": "Retours de connexion (Google, e-mail) : restent dans le navigateur" },
+          { "/": "/retour-paiement*", "exclude": true, "comment": "Retour de paiement : la page rouvre elle-même l'appli" },
+          { "/": "/annonce/*" },
+          { "/": "/membre/*" },
+          { "/": "/commande/*" },
+          { "/": "/conversation/*" },
+          { "/": "/offre/*" },
+          { "/": "/litige/*" },
+          { "/": "/parrainage" },
+          { "/": "/notifications" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": { "apps": ["2UPPK3H3F8.ci.refripe.app"] }
+}

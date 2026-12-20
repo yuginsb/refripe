@@ -20,3 +20,12 @@ while IFS= read -r f; do
 done < <(find "$D" -name '\[*\].html' -not -path '*/_expo/*')
 [ -f "$D/+not-found.html" ] && cp "$D/+not-found.html" "$D/404.html"
 cat "$D/_redirects"
+# Liens qui ouvrent l'appli : le fichier d'association Apple (sans extension) doit être servi en JSON.
+if [ -f "$D/.well-known/apple-app-site-association" ]; then
+  cat >> "$D/_headers" <<'H'
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+/.well-known/assetlinks.json
+  Content-Type: application/json
+H
+fi
