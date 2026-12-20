@@ -133,6 +133,12 @@ export function supabaseMessages(): MessagesRepo {
       const { error } = await supabase().from('notifications').delete().eq('id', id);
       throwIf(error);
     },
+    async registerPushToken(token, platform) {
+      await rpc('register_push_token', { p_token: token, p_platform: platform });
+    },
+    async unregisterPushToken(token) {
+      await rpc('unregister_push_token', { p_token: token });
+    },
     async clearNotifications() {
       const me = await uid();
       const { error } = await supabase().from('notifications').delete().eq('user_id', me);

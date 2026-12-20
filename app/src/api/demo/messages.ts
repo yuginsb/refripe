@@ -185,6 +185,8 @@ export function demoMessages(db: DemoDB): MessagesRepo {
       const me = requireMe(db);
       db.notifications[me] = (db.notifications[me] ?? []).filter((n) => n.id !== id);
     },
+    async registerPushToken() { /* demo: no push */ },
+    async unregisterPushToken() { /* demo: no push */ },
     async clearNotifications() {
       const me = requireMe(db);
       db.notifications[me] = [];

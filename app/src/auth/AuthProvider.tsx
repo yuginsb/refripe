@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { forgetPushToken } from '@/features/notifications/push';
 import { repo } from '@/api';
 import type { AppConfig, Profile } from '@/api/types';
 
@@ -54,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: Session = {
     status, userId, profile, config: config ?? FALLBACK_CONFIG,
     refreshProfile: () => load(userId),
-    signOut: async () => { await auth.signOut(); await load(null); },
+    signOut: async () => { await forgetPushToken(); await auth.signOut(); await load(null); },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

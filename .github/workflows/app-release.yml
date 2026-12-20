@@ -61,10 +61,17 @@ jobs:
 
       - run: npm ci
 
+      - name: Link the Expo project
+        # Notifications push : l'appli a besoin de l'identifiant du projet Expo pour obtenir son jeton.
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "$EXPO_TOKEN" ]; then npx eas-cli@latest init --non-interactive --force; else echo "::warning::EXPO_TOKEN absent : pas de notifications push dans ce build."; fi
+
       - name: Build number
         id: num
         run: |
-          # Above the Swift app's uploads (101+) on the same bundle id.
+          # New bundle id ci.refripe.app: numbering continues above the old app's uploads anyway.
           BUILD=$((GITHUB_RUN_NUMBER + 1000))
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           node -e 'const f="app.json",fs=require("fs"),c=JSON.parse(fs.readFileSync(f));c.expo.ios.buildNumber=process.argv[1];fs.writeFileSync(f,JSON.stringify(c,null,2))' "$BUILD"

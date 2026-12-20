@@ -121,6 +121,9 @@ export interface MessagesRepo {
   markNotificationsRead(): Promise<void>;
   deleteNotification(id: UUID): Promise<void>;
   clearNotifications(): Promise<void>;
+  /** Push notifications (phone app): remember this device's Expo token for the member, or forget it. */
+  registerPushToken(token: string, platform: 'ios' | 'android'): Promise<void>;
+  unregisterPushToken(token: string): Promise<void>;
 }
 
 export interface SellingRepo {

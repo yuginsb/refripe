@@ -163,6 +163,13 @@
             "image": "./assets/images/splash-icon-dark.png"
           }
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2F4A35",
+          "defaultChannel": "default"
+        }
       ]
     ],
     "experiments": {

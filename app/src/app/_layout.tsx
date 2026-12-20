@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, useSession } from '@/auth/AuthProvider';
+import { usePushRegistration, usePushTapRouting } from '@/features/notifications/push';
 import { AssistantLauncher } from '@/features/assistant/AssistantLauncher';
 import { GUEST_BROWSING, takeReturnPath } from '@/auth/guest';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -40,8 +41,11 @@ export default function RootLayout() {
 
 function RootStack() {
   const { c, dark } = useTheme();
-  const { status } = useSession();
+  const { status, userId } = useSession();
   const wide = useWideWeb();
+  // Push (appli) : enregistrer l'appareil du membre connecté, ouvrir l'écran d'une notification touchée.
+  usePushRegistration(status === 'ready' ? userId : null);
+  usePushTapRouting(status === 'ready');
   useEffect(() => { if (status !== 'loading') SplashScreen.hideAsync().catch(() => {}); }, [status]);
   // After a sign-in started from a page (guest on the web), go back to that page.
   const router = useRouter();
