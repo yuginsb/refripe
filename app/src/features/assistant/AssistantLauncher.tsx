@@ -12,7 +12,6 @@ import { fonts } from '@/theme/tokens';
 import { Icon, Text, useWideWeb } from '@/ui';
 
 import { AssistantChat } from './AssistantChat';
-import { onOpenAssistant } from './assistantBus';
 
 const HIDDEN_WIDE = /^\/(conversation|paiement|admin|assistant|connexion|offre|litige)(\/|$)/;
 const SHOWN_NARROW = /^\/(aide|comment-ca-marche|a-propos)$/;
@@ -24,30 +23,6 @@ export function AssistantLauncher() {
   const pathname = usePathname() || '/';
   const [openWanted, setOpen] = useState(false);
   const open = openWanted && wide;
-
-  // Le pied de page a son propre bouton « Une question ? » : il ouvre ce panneau (ou /assistant).
-  useEffect(() => onOpenAssistant(() => (wide ? setOpen(true) : router.push('/assistant'))), [wide, router]);
-
-  // Quand le pied de page est à l'écran, la bulle flottante s'efface : son bouton y est déjà.
-  // null = pas encore regardé (au chargement) : la bulle attend la première vérification, sinon elle
-  // apparaît un instant à côté du bouton du pied de page.
-  const [footerVisible, setFooterVisible] = useState<boolean | null>(null);
-  // (Le site garde en mémoire les pages déjà visitées, cachées : on ne compte qu'un pied de page affiché.)
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const check = () => {
-      const seen = Array.from(document.querySelectorAll('[data-testid="web.footer"]')).some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && r.top < window.innerHeight - 40 && r.bottom > 0;
-      });
-      setFooterVisible((v) => (v === seen ? v : seen));
-    };
-    const first = requestAnimationFrame(check);
-    const t = setInterval(check, 150);
-    window.addEventListener('scroll', check, true);
-    window.addEventListener('resize', check);
-    return () => { cancelAnimationFrame(first); clearInterval(t); window.removeEventListener('scroll', check, true); window.removeEventListener('resize', check); };
-  }, [pathname]);
 
   useEffect(() => {
     if (!open || typeof window === 'undefined') return undefined;
@@ -78,7 +53,6 @@ export function AssistantLauncher() {
           <AssistantChat onNavigate={() => setOpen(false)} />
         </View>
       ) : null}
-      {footerVisible !== false && !open ? null : (
       <Pressable accessibilityRole="button" accessibilityLabel={open ? "Fermer l'assistant" : 'Une question ? Ouvrir l’assistant'}
         onPress={() => (wide ? setOpen((o) => !o) : router.push('/assistant'))} testID="assistant.open"
         style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
@@ -88,7 +62,6 @@ export function AssistantLauncher() {
         <Icon name={open ? 'close' : 'chatbubbles-outline'} size={22} color={c.onAccent} />
         {wide && !open ? <Text variant="callout" style={{ color: c.onAccent, fontFamily: fonts.medium }}>Une question ?</Text> : null}
       </Pressable>
-      )}
     </View>
   );
 }

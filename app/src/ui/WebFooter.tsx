@@ -2,7 +2,6 @@
 import { useRouter, type Href } from 'expo-router';
 import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { openAssistant } from '@/features/assistant/assistantBus';
 import { APP_LINKS, SOCIAL_LINKS } from '@/content/links';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
@@ -97,14 +96,6 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
           </View>
         </View>
 
-        {/* « Une question ? » : ouvre l'assistant (la bulle flottante s'efface quand le pied de page est visible). */}
-        <View style={[{ justifyContent: 'flex-end' }, wide && { marginLeft: 'auto', alignItems: 'flex-end' }]}>
-          <Pressable testID="footer.assistant" accessibilityRole="button" accessibilityLabel="Une question ? Ouvrir l’assistant" onPress={openAssistant}
-            style={({ hovered, pressed }: { pressed: boolean; hovered?: boolean }) => [styles.ask, { backgroundColor: c.accent, opacity: pressed ? 0.85 : 1, transform: [{ scale: hovered ? 1.03 : 1 }] }]}>
-            <Icon name="chatbubbles-outline" size={20} color={c.onAccent} />
-            <Text variant="callout" style={{ color: c.onAccent, fontFamily: fonts.medium }}>Une question ?</Text>
-          </Pressable>
-        </View>
         {/* Only the networks that have a page (links.ts); nothing until there is one. */}
         {socials.length ? (
         <View style={{ gap: 12 }}>
@@ -122,8 +113,8 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
         ) : null}
       </View>
 
-      <View style={[styles.bottom, { borderTopColor: c.line }, !wide && { flexDirection: 'column', alignItems: 'flex-start' }]}>
-        <Text variant="footnote" tone="dim">© {new Date().getFullYear()} ReFripe</Text>
+      {/* Centrés : la bulle « Une question ? », fixée en bas à droite, ne cache plus ces liens. */}
+      <View style={[styles.bottom, { borderTopColor: c.line }]}>
         <View style={styles.legal}>
           {LEGAL.map((l) => (
             <Pressable key={l.label} accessibilityRole="link" onPress={() => (String(l.href).startsWith('mailto:') ? open(String(l.href)) : router.push(l.href))}>
@@ -133,13 +124,13 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
             </Pressable>
           ))}
         </View>
+        <Text variant="footnote" tone="dim">© {new Date().getFullYear()} ReFripe</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  ask: { height: 46, borderRadius: 23, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start' },
   // marginTop auto: on a short page the footer still sits at the bottom of the window (no band under it).
   foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 28, marginTop: 'auto', width: '100%' },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
@@ -147,6 +138,6 @@ const styles = StyleSheet.create({
   store: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: radius.control, paddingHorizontal: 14, paddingVertical: 8, minWidth: 150 },
   social: { width: 40, height: 40, borderRadius: radius.control, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   second: { marginTop: 28, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
-  bottom: { marginTop: 28, paddingTop: 18, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'space-between', alignItems: 'center' },
-  legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 8, flexShrink: 1 },
+  bottom: { marginTop: 28, paddingTop: 18, paddingBottom: 56, borderTopWidth: StyleSheet.hairlineWidth, gap: 10, alignItems: 'center' },
+  legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 8, justifyContent: 'center' },
 });
