@@ -59,9 +59,26 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
   return (
     <View testID="web.footer" accessibilityRole={'contentinfo' as never} style={[styles.foot, inset ? { marginHorizontal: -inset, width: 'auto' } : null, after ? { marginBottom: -after } : null, { borderTopColor: c.line, backgroundColor: c.paperDim, paddingHorizontal: wide ? gutter : 16 }]}>
       <View style={[styles.top, !wide && { flexDirection: 'column', gap: 28 }]}>
-        <View style={{ gap: 8, maxWidth: 300 }}>
+        <View style={{ gap: 8, maxWidth: 330 }}>
           <Wordmark size={24} />
           <Text variant="callout" tone="dim">La fripe en ligne, entre particuliers, à Abidjan. Paiement protégé jusqu&apos;à la réception.</Text>
+          {/* Téléchargement des applis : en haut, sous la présentation. */}
+          <View style={{ gap: 12, marginTop: 16 }}>
+            <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Télécharge l&apos;app</Text>
+            <View style={styles.stores}>
+              {APP_LINKS.map((a) => (
+                <Pressable key={a.key} testID={`footer.app.${a.key}`} disabled={!a.url} onPress={() => open(a.url)} accessibilityRole="link"
+                  accessibilityLabel={a.url ? `${a.line1} ${a.store}` : `${a.store}, bientôt disponible`}
+                  style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.store, { borderColor: c.lineStrong, backgroundColor: hovered && a.url ? c.paper : 'transparent', opacity: a.url ? 1 : 0.75 }]}>
+                  <Icon name={a.icon} size={22} color={c.text} />
+                  <View>
+                    <Text variant="caption" tone="dim">{a.url ? a.line1 : 'Bientôt sur'}</Text>
+                    <Text variant="callout" style={{ fontFamily: fonts.medium, lineHeight: 18 }}>{a.store}</Text>
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          </View>
         </View>
 
         {COLUMNS.map((col) => (
@@ -78,24 +95,8 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
         ))}
       </View>
 
+      {socials.length ? (
       <View style={[styles.second, { borderTopColor: c.line }, !wide && { flexDirection: 'column', gap: 24 }]}>
-        <View style={{ gap: 12 }}>
-          <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Télécharge l&apos;app</Text>
-          <View style={styles.stores}>
-            {APP_LINKS.map((a) => (
-              <Pressable key={a.key} testID={`footer.app.${a.key}`} disabled={!a.url} onPress={() => open(a.url)} accessibilityRole="link"
-                accessibilityLabel={a.url ? `${a.line1} ${a.store}` : `${a.store}, bientôt disponible`}
-                style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.store, { borderColor: c.lineStrong, backgroundColor: hovered && a.url ? c.paper : 'transparent', opacity: a.url ? 1 : 0.75 }]}>
-                <Icon name={a.icon} size={22} color={c.text} />
-                <View>
-                  <Text variant="caption" tone="dim">{a.url ? a.line1 : 'Bientôt sur'}</Text>
-                  <Text variant="callout" style={{ fontFamily: fonts.medium, lineHeight: 18 }}>{a.store}</Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-
         {/* Only the networks that have a page (links.ts); nothing until there is one. */}
         {socials.length ? (
         <View style={{ gap: 12 }}>
@@ -112,9 +113,11 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
         </View>
         ) : null}
       </View>
+      ) : null}
 
-      {/* © à gauche, liens centrés : la bulle « Une question ? » (en bas à droite) ne les cache pas. */}
-      <View style={[styles.bottom, { borderTopColor: c.line }, !wide && { flexDirection: 'column', alignItems: 'center' }]}>
+      {/* © à gauche, liens centrés, et assez de place dessous : la bulle « Une question ? » (en bas à droite)
+          ne cache ni ces liens ni la dernière colonne. */}
+      <View style={[styles.bottom, { borderTopColor: c.line }, !wide && { flexDirection: 'column', alignItems: 'center', paddingBottom: 76 }]}>
         <View style={wide ? styles.side : null}><Text variant="footnote" tone="dim">© {new Date().getFullYear()} ReFripe</Text></View>
         <View style={styles.legal}>
           {LEGAL.map((l) => (
@@ -133,13 +136,13 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
 
 const styles = StyleSheet.create({
   // marginTop auto: on a short page the footer still sits at the bottom of the window (no band under it).
-  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 28, marginTop: 'auto', width: '100%' },
+  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 20, marginTop: 'auto', width: '100%' },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
   stores: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   store: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: radius.control, paddingHorizontal: 14, paddingVertical: 8, minWidth: 150 },
   social: { width: 40, height: 40, borderRadius: radius.control, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   second: { marginTop: 28, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
-  bottom: { marginTop: 28, paddingTop: 18, paddingBottom: 72, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 16, alignItems: 'center' },
+  bottom: { marginTop: 28, paddingTop: 18, paddingBottom: 40, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: 16, alignItems: 'center' },
   side: { flex: 1, minWidth: 110 },
   legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 8, justifyContent: 'center' },
 });
