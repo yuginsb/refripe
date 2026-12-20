@@ -2,6 +2,7 @@
 import { useRouter, type Href } from 'expo-router';
 import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { openAssistant } from '@/features/assistant/assistantBus';
 import { APP_LINKS, SOCIAL_LINKS } from '@/content/links';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius, space } from '@/theme/tokens';
@@ -96,6 +97,15 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
           </View>
         </View>
 
+        {/* « Une question ? » : ouvre l'assistant (la bulle flottante s'efface quand le pied de page est visible). */}
+        <View style={[{ gap: 12 }, wide && { marginLeft: 'auto', alignItems: 'flex-end' }]}>
+          <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Besoin d&apos;aide ?</Text>
+          <Pressable testID="footer.assistant" accessibilityRole="button" accessibilityLabel="Une question ? Ouvrir l’assistant" onPress={openAssistant}
+            style={({ hovered, pressed }: { pressed: boolean; hovered?: boolean }) => [styles.ask, { backgroundColor: c.accent, opacity: pressed ? 0.85 : 1, transform: [{ scale: hovered ? 1.03 : 1 }] }]}>
+            <Icon name="chatbubbles-outline" size={20} color={c.onAccent} />
+            <Text variant="callout" style={{ color: c.onAccent, fontFamily: fonts.medium }}>Une question ?</Text>
+          </Pressable>
+        </View>
         {/* Only the networks that have a page (links.ts); nothing until there is one. */}
         {socials.length ? (
         <View style={{ gap: 12 }}>
@@ -130,9 +140,8 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
 }
 
 const styles = StyleSheet.create({
-  // paddingBottom: room under the links for the « Une question ? » button (fixed bottom right), which
-  // then sits inside the footer, at the end of the page.
-  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 96, marginTop: 24, width: '100%' },
+  ask: { height: 46, borderRadius: 23, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start' },
+  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 36, paddingBottom: 28, marginTop: 24, width: '100%' },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 32, flexWrap: 'wrap' },
   stores: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   store: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: radius.control, paddingHorizontal: 14, paddingVertical: 8, minWidth: 150 },

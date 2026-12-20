@@ -12,6 +12,7 @@ import { fonts } from '@/theme/tokens';
 import { Icon, Text, useWideWeb } from '@/ui';
 
 import { AssistantChat } from './AssistantChat';
+import { onOpenAssistant } from './assistantBus';
 
 const HIDDEN_WIDE = /^\/(conversation|paiement|admin|assistant|connexion|offre|litige)(\/|$)/;
 const SHOWN_NARROW = /^\/(aide|comment-ca-marche|a-propos)$/;
@@ -23,6 +24,25 @@ export function AssistantLauncher() {
   const pathname = usePathname() || '/';
   const [openWanted, setOpen] = useState(false);
   const open = openWanted && wide;
+
+  // Le pied de page a son propre bouton « Une question ? » : il ouvre ce panneau (ou /assistant).
+  useEffect(() => onOpenAssistant(() => (wide ? setOpen(true) : router.push('/assistant'))), [wide, router]);
+
+  // Quand le pied de page est à l'écran, la bulle flottante s'efface : son bouton y est déjà.
+  const [footerVisible, setFooterVisible] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return undefined;
+    let io: IntersectionObserver | null = null;
+    const find = () => {
+      const el = document.querySelector('[data-testid="web.footer"]');
+      if (!el) return false;
+      io = new IntersectionObserver(([e]) => setFooterVisible(e.isIntersecting), { threshold: 0.15 });
+      io.observe(el);
+      return true;
+    };
+    const t = find() ? null : setInterval(() => { if (find() && t) clearInterval(t); }, 800);
+    return () => { if (t) clearInterval(t); io?.disconnect(); setFooterVisible(false); };
+  }, [pathname]);
 
   useEffect(() => {
     if (!open || typeof window === 'undefined') return undefined;
@@ -53,6 +73,7 @@ export function AssistantLauncher() {
           <AssistantChat onNavigate={() => setOpen(false)} />
         </View>
       ) : null}
+      {footerVisible && !open ? null : (
       <Pressable accessibilityRole="button" accessibilityLabel={open ? "Fermer l'assistant" : 'Une question ? Ouvrir l’assistant'}
         onPress={() => (wide ? setOpen((o) => !o) : router.push('/assistant'))} testID="assistant.open"
         style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
@@ -62,6 +83,7 @@ export function AssistantLauncher() {
         <Icon name={open ? 'close' : 'chatbubbles-outline'} size={22} color={c.onAccent} />
         {wide && !open ? <Text variant="callout" style={{ color: c.onAccent, fontFamily: fonts.medium }}>Une question ?</Text> : null}
       </Pressable>
+      )}
     </View>
   );
 }
