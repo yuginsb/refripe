@@ -154,7 +154,8 @@ export default function Accueil() {
           listRef={listRef}
           testID="home.grid"
           listings={feed.items}
-          header={feed.items.length ? header : null}
+          // No items yet (or none matching): the banner stays; the « Toutes les annonces » head goes.
+          header={feed.items.length ? header : WEB && browsing ? <View style={{ paddingHorizontal: wide ? 10 : 6 }}><WebHero onAction={onHero} /></View> : null}
           empty={<ZeroResults filters={filters} onClearAll={clearAll} />}
           refreshing={feed.refreshing}
           onRefresh={feed.refresh}
