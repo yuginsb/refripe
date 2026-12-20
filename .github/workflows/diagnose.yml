@@ -128,7 +128,15 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
     steps:
+      - name: Clé Brevo (type seulement)
+        run: |
+          k="$(printf '%s' "$BREVO_API_KEY" | tr -d '[:space:]')"
+          case "$k" in xkeysib-*) echo "Clé Brevo : clé API (xkeysib-)";; xsmtpsib-*) echo "Clé Brevo : clé SMTP (xsmtpsib-), pas une clé API";; "") echo "Clé Brevo : absente";; *) echo "Clé Brevo : format inattendu";; esac
+          [ "$k" != "$BREVO_API_KEY" ] && echo "Attention : espaces ou retour à la ligne autour de la clé" || true
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "api-key: $k" -H "Accept: application/json" https://api.brevo.com/v3/account)
+          echo "Brevo /account -> HTTP $code"
       - run: |
           curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/config/auth" | python3 -c '
           import json,sys
