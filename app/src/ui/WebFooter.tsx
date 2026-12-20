@@ -52,6 +52,7 @@ export function WebFooter({ inset }: { inset?: number }) {
   // Default: inside a <Screen wide> (padding = gutter on large screens, space.gutter on phones).
   inset = inset ?? (wide ? gutter : space.gutter);
   const open = (url: string) => { if (url) void Linking.openURL(url); };
+  const socials = SOCIAL_LINKS.filter((x) => x.url);
   return (
     <View testID="web.footer" accessibilityRole={'contentinfo' as never} style={[styles.foot, inset ? { marginHorizontal: -inset, width: 'auto' } : null, { borderTopColor: c.line, backgroundColor: c.paperDim, paddingHorizontal: wide ? gutter : 16 }]}>
       <View style={[styles.top, !wide && { flexDirection: 'column', gap: 28 }]}>
@@ -92,18 +93,21 @@ export function WebFooter({ inset }: { inset?: number }) {
           </View>
         </View>
 
+        {/* Only the networks that have a page (links.ts); nothing until there is one. */}
+        {socials.length ? (
         <View style={{ gap: 12 }}>
           <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Suis-nous</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            {SOCIAL_LINKS.map((s) => (
+            {socials.map((s) => (
               <Pressable key={s.key} testID={`footer.social.${s.key}`} disabled={!s.url} onPress={() => open(s.url)} accessibilityRole="link"
-                accessibilityLabel={s.url ? `ReFripe sur ${s.label}` : `${s.label}, bientôt`}
+                accessibilityLabel={`ReFripe sur ${s.label}`}
                 style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.social, { borderColor: c.lineStrong, backgroundColor: hovered && s.url ? c.paper : 'transparent', opacity: s.url ? 1 : 0.75 }]}>
                 <Icon name={s.icon} size={20} color={c.text} />
               </Pressable>
             ))}
           </View>
         </View>
+        ) : null}
       </View>
 
       <View style={[styles.bottom, { borderTopColor: c.line }, !wide && { flexDirection: 'column', alignItems: 'flex-start' }]}>
