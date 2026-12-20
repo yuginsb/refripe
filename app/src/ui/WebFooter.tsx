@@ -98,8 +98,7 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
         </View>
 
         {/* « Une question ? » : ouvre l'assistant (la bulle flottante s'efface quand le pied de page est visible). */}
-        <View style={[{ gap: 12 }, wide && { marginLeft: 'auto', alignItems: 'flex-end' }]}>
-          <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Besoin d&apos;aide ?</Text>
+        <View style={[{ justifyContent: 'flex-end' }, wide && { marginLeft: 'auto', alignItems: 'flex-end' }]}>
           <Pressable testID="footer.assistant" accessibilityRole="button" accessibilityLabel="Une question ? Ouvrir l’assistant" onPress={openAssistant}
             style={({ hovered, pressed }: { pressed: boolean; hovered?: boolean }) => [styles.ask, { backgroundColor: c.accent, opacity: pressed ? 0.85 : 1, transform: [{ scale: hovered ? 1.03 : 1 }] }]}>
             <Icon name="chatbubbles-outline" size={20} color={c.onAccent} />

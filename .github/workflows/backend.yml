@@ -90,7 +90,8 @@ jobs:
           keep=[u for u in (cur.get("uri_allow_list") or "").split(",") if u.strip()]
           for u in ["https://refripe.ci/**","https://www.refripe.ci/**","https://refripe.expo.app/**","refripe://**"]:
               if u not in keep: keep.append(u)
-          out={"site_url":"https://refripe.ci","uri_allow_list":",".join(keep)}
+          # Code de connexion par e-mail : 6 chiffres, comme l'écran de l'app.
+          out={"site_url":"https://refripe.ci","uri_allow_list":",".join(keep),"mailer_otp_length":6}
           # Sign in with Apple : l'identifiant de l'app (ci.refripe.app) doit être un « Client ID » accepté.
           if cur.get("external_apple_enabled"):
               ids=[i for i in (cur.get("external_apple_client_id") or "").split(",") if i.strip()]
