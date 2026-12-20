@@ -173,7 +173,9 @@ function supabaseAdapter(): AuthAdapter {
       }
     },
     async appleAvailable() {
-      if (Platform.OS !== 'ios') return true;
+      // Apple : seulement l'écran natif de l'iPhone. Sur le site et Android, il faudrait un « Services ID »
+      // et un secret Apple à renouveler tous les 6 mois (non configurés) : bouton masqué.
+      if (Platform.OS !== 'ios') return false;
       return AppleAuthentication.isAvailableAsync();
     },
     async signOut() { await sb().auth.signOut(); },
