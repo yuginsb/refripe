@@ -124,7 +124,7 @@ jobs:
             select string_agg(format('%I.%I', table_schema, table_name), ', ') into t
             from information_schema.tables
             where table_schema in ('public', 'private') and table_type = 'BASE TABLE'
-              and (table_schema, table_name) not in (('public', 'app_settings'), ('private', 'search_synonyms'));
+              and (table_schema, table_name) not in (('public', 'app_settings'), ('private', 'search_synonyms'), ('private', 'runtime'));
             execute 'truncate ' || t || ' restart identity cascade';
             delete from auth.users;
           end $$;

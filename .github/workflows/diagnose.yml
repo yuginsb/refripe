@@ -149,3 +149,4 @@ jobs:
           print("Expéditeur renseigné :", bool(d.get("smtp_admin_email")))
           print("Limite d envoi par heure :", d.get("rate_limit_email_sent"))
           print("Connexion par e-mail active :", d.get("external_email_enabled"))'
+          curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF" | python3 -c 'import json,sys; print("Région du projet :", json.load(sys.stdin).get("region"))'
