@@ -19,6 +19,6 @@ jobs:
           URL: ${{ secrets.SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/rest/v1/rpc/app_config" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}')
+          code=$(curl -s -o /dev/null -w '%{http_code}' "${URL%/}/rest/v1/listings?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
           echo "Base ReFripe : HTTP $code"
           [ "$code" = 200 ] || { echo "::error::La base ne répond pas (HTTP $code) : projet en pause ? Le relancer depuis le dashboard Supabase."; exit 1; }
