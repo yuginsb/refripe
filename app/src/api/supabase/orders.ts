@@ -2,6 +2,7 @@
 // Reads orders (+ order_events, + disputes joined client-side);
 // writes through create_order / advance_order / confirm_received / mark_handed_over / open_dispute / submit_review and the
 // payment-init Edge Function.
+import { Platform } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { RepoError, type OrdersRepo } from '../repository';
 import type { Order, OrderStatus, PaymentMethod, Photo, Review } from '../types';
@@ -92,7 +93,7 @@ export function supabaseOrders(): OrdersRepo {
       return fetchOrder(id);
     },
     async startPayment(orderId) {
-      const { data, error } = await supabase().functions.invoke('payment-init', { body: { order_id: orderId } });
+      const { data, error } = await supabase().functions.invoke('payment-init', { body: { order_id: orderId, client: Platform.OS === 'web' ? 'web' : 'app' } });
       if (error) await functionError(error);
       const r = (data ?? {}) as Row;
       const order = await fetchOrder(orderId);

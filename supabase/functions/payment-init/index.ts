@@ -56,9 +56,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!authorization) return errorResponse("Connecte-toi pour continuer.", 401, "not_authenticated");
 
   let orderId: string;
+  let fromApp = false; // appli iPhone/Android : retour par /retour-paiement, qui rouvre l'appli
   try {
     const body = await req.json();
     orderId = String(body?.order_id ?? "");
+    fromApp = body?.client === "app";
   } catch {
     return errorResponse("Corps JSON invalide", 400);
   }
@@ -158,8 +160,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
           description: `ReFripe — ${order.listing_title}`.slice(0, 120),
           successUrl: `${appScheme}://orders/${order.id}?payment=success`,
           errorUrl: `${appScheme}://orders/${order.id}?payment=error`,
-          webSuccessUrl: `${webUrl}/commande/${order.ref}?payment=success`,
-          webErrorUrl: `${webUrl}/commande/${order.ref}?payment=error`,
+          // Site : retour sur la commande. Appli : page de retour qui rouvre l'appli (refripe://) et
+          // ferme la fenêtre de paiement (la page du prestataire n'accepte qu'une adresse https).
+          webSuccessUrl: fromApp ? `${webUrl}/retour-paiement?ref=${order.ref}&payment=success&app=1` : `${webUrl}/commande/${order.ref}?payment=success`,
+          webErrorUrl: fromApp ? `${webUrl}/retour-paiement?ref=${order.ref}&payment=error&app=1` : `${webUrl}/commande/${order.ref}?payment=error`,
           orderRef: order.ref,
           customerEmail: userData.user.email ?? undefined,
           customerName: buyerName,

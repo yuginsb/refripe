@@ -100,7 +100,9 @@ export function PaymentScreen() {
     // Site : on part sur la page du prestataire dans le même onglet (pas de fenêtre bloquée sur téléphone) ;
     // il nous renvoie sur la commande (…/commande/<ref>?payment=success|error).
     if (s.checkoutUrl && Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(s.checkoutUrl);
-    else if (s.checkoutUrl) await WebBrowser.openBrowserAsync(s.checkoutUrl).catch(() => Linking.openURL(s.checkoutUrl!));
+    // Appli : fenêtre de paiement sécurisée, fermée toute seule quand la page de retour rouvre l'appli
+    // (refripe://…) ; l'écran attend ensuite la confirmation (vérification toutes les 3 s).
+    else if (s.checkoutUrl) await WebBrowser.openAuthSessionAsync(s.checkoutUrl, 'refripe://').catch(() => Linking.openURL(s.checkoutUrl!));
     else if (s.ussdCode) await Linking.openURL(`tel:${encodeURIComponent(s.ussdCode)}`).catch(() => {});
   }, []);
 
