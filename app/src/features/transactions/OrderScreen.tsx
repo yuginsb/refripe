@@ -20,6 +20,7 @@ import { agree, cap, theRole } from '@/lib/people';
 import { Banner, Card, Line, StepTracker, useNow } from './components';
 import { dateTime, ESCROW_STATUSES, orderTotal, percent } from './logic';
 import { orderRef, shortRef } from '@/lib/ref';
+import { canPrintReceipt, printReceipt } from './receipt';
 
 const LIVE: Order['status'][] = ['PAYMENT_PENDING', 'PAID', 'AWAITING_SHIPMENT', 'SHIPPED'];
 const DELIVERY_ICON = { main_propre: 'people-outline', relais: 'storefront-outline', yango: 'bicycle-outline' } as const;
@@ -217,6 +218,10 @@ export function OrderScreen() {
             </>
           )}
           <Line label="Référence" value={orderRef(order.id)} />
+          {canPrintReceipt(order) ? (
+            <Button title={buyer ? 'Reçu de paiement' : 'Relevé de vente'} icon="document-text-outline" kind="ghost"
+              onPress={() => printReceipt(order, buyer)} testID="order.receipt" />
+          ) : null}
         </Card>
 
         <Button title={buyer ? `Écrire à ${other?.username ?? theRole('seller', other?.sex)}` : `Écrire à ${order.buyerName}`} icon="chatbubble-outline" kind="ghost" onPress={write} />

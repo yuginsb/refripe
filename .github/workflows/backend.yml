@@ -27,6 +27,7 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       # Analyse des photos (facultatifs : sans eux, les photos restent « à analyser »).
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
       PHOTO_SCAN_SECRET: ${{ secrets.PHOTO_SCAN_SECRET }}
       # Paiement Jèko (facultatifs : sans eux, le mode réel passe par Wave / Orange Money en direct).
       JEKO_API_KEY: ${{ secrets.JEKO_API_KEY }}
@@ -67,9 +68,9 @@ jobs:
         run: supabase db push --linked --include-all --password "$SUPABASE_DB_PASSWORD" --yes
 
       # verify_jwt de chaque fonction : lu dans supabase/config.toml
-      # (payment-webhook et scan-photos = false, payment-init, delete-account et assistant = true).
+      # (payment-webhook, scan-photos et send-emails = false, payment-init, delete-account et assistant = true).
       - name: Deploy Edge Functions
-        run: supabase functions deploy payment-init payment-webhook delete-account scan-photos assistant --project-ref "$SUPABASE_PROJECT_REF" --use-api
+        run: supabase functions deploy payment-init payment-webhook delete-account scan-photos assistant send-emails --project-ref "$SUPABASE_PROJECT_REF" --use-api
 
       - name: Set function secrets
         run: |
@@ -92,6 +93,27 @@ jobs:
           print(json.dumps({"site_url":"https://refripe.ci","uri_allow_list":",".join(keep)}))')
           code=$(curl -s -o /dev/null -w '%{http_code}' -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" "$API" -d "$body")
           if [ "$code" = 200 ]; then echo "Adresse du site (connexion) : https://refripe.ci"; else echo "::warning::Réglage de l'adresse de connexion refusé (HTTP $code) : à faire dans le dashboard Supabase (Authentication > URL Configuration)."; fi
+
+      - name: E-mails (Brevo)
+        run: |
+          # Reçus et alertes : clé Brevo pour send-emails, et adresse des fonctions pour la base (pg_net).
+          if [ -n "$BREVO_API_KEY" ]; then
+            supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" BREVO_API_KEY="$BREVO_API_KEY" MAIL_FROM=nepasrepondre@refripe.ci MAIL_REPLY_TO=support@refripe.ci >/dev/null
+            echo "Brevo configuré : les e-mails partent."
+          else
+            echo "::notice::BREVO_API_KEY absente : reçus et alertes restent en file jusqu'à son ajout."
+          fi
+          body=$(python3 - <<'PY'
+          import json, os
+          url = "https://%s.supabase.co/functions/v1" % os.environ["SUPABASE_PROJECT_REF"]
+          q = ("insert into private.runtime (key, value) values ('functions_url', '%s') "
+               "on conflict (key) do update set value = excluded.value; select private.kick_email_sender();") % url
+          print(json.dumps({"query": q}))
+          PY
+          )
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query" -d "$body")
+          echo "Adresse des fonctions enregistrée pour les e-mails : HTTP $code"
 
       - name: Set SasPay secrets
         run: |

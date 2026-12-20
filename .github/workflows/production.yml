@@ -6,6 +6,7 @@ name: Production
 #   vider      : efface toutes les données (comptes, annonces, commandes, messages, photos…). Les réglages
 #                (app_settings, synonymes de recherche) et la structure restent. Exige confirmation = VIDER REFRIPE.
 #   commandes  : les 10 dernières commandes (référence, statut, paiement, état de l'annonce), sans données personnelles.
+#   email-test : envoie un e-mail de test à l'adresse des alertes (admin_alert_email) et affiche la file d'envoi.
 #   staff      : donne un rôle d'équipe (admin, moderateur, support) au membre dont le pseudo est donné.
 on:
   workflow_dispatch:
@@ -13,7 +14,7 @@ on:
       action:
         description: inventaire, vider ou staff
         type: choice
-        options: [inventaire, commandes, vider, staff]
+        options: [inventaire, commandes, email-test, vider, staff]
         default: inventaire
       confirmation:
         description: "Pour vider : écrire VIDER REFRIPE"
@@ -94,6 +95,21 @@ jobs:
                  l.status as annonce, (l.reserved_until is not null) as reservee
             from public.orders o join public.listings l on l.id = o.listing_id
            order by o.created_at desc limit 10;
+          EOF
+
+      - name: E-mail de test
+        if: inputs.action == 'email-test'
+        run: |
+          python3 /tmp/sql.py <<'EOF'
+          select private.enqueue_email('admin_alert', private.admin_alert_email(), jsonb_build_object('alert', 'test', 'path', '/admin'), null);
+          select private.kick_email_sender();
+          select 'test déposé' as statut;
+          EOF
+          sleep 25
+          python3 /tmp/sql.py <<'EOF'
+          select kind as type, (sent_at is not null) as envoye, attempts as essais, coalesce(left(last_error, 160), '') as erreur,
+                 to_char(created_at at time zone 'Europe/Paris', 'DD/MM HH24:MI') as depose
+            from private.email_outbox order by created_at desc limit 5;
           EOF
 
       - name: Vider la base

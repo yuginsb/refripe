@@ -129,6 +129,10 @@ verify_jwt = true
 [functions.scan-photos]
 verify_jwt = false
 
+# Envoi des e-mails en file (reçus, alertes) : appelée par la base (pg_net), sans données ; voir la fonction.
+[functions.send-emails]
+verify_jwt = false
+
 # Assistant : JWT vérifié dans la fonction (membres connectés).
 [functions.assistant]
 verify_jwt = true
