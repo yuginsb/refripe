@@ -1,7 +1,9 @@
-// Site : bouton officiel « Continuer avec Google » (Google Identity Services). Google affiche alors
+// Site : connexion Google par Google Identity Services. Google affiche alors
 // refripe.ci sur son écran de choix du compte (et non l'adresse Supabase). Le jeton d'identité reçu est
 // passé à Supabase (signInWithIdToken) avec un nonce : Google signe son empreinte SHA-256, Supabase la vérifie.
-// Si le script Google ne se charge pas (réseau, bloqueur), `fallback` (l'ancien bouton par redirection) s'affiche.
+// À l'écran : notre bouton (`fallback`, même style que les autres) ; le bouton de Google, invisible, est posé
+// exactement dessus et reçoit le clic. Si le script Google ne se charge pas (réseau, bloqueur), notre bouton
+// redevient cliquable et passe par l'ancienne redirection.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 
@@ -51,6 +53,7 @@ export function GoogleWebButton({ dark, onCredential, fallback, disabled }: {
   const host = useRef<HTMLElement | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [width, setWidth] = useState(0);
+  const [height, setHeight] = useState(0);
   // Le dernier rappel, sans réinitialiser Google à chaque rendu.
   const cb = useRef(onCredential);
   useEffect(() => { cb.current = onCredential; }, [onCredential]);
@@ -107,10 +110,16 @@ export function GoogleWebButton({ dark, onCredential, fallback, disabled }: {
   }, [state]);
 
   if (Platform.OS !== 'web' || !GOOGLE_WEB_CLIENT_ID || state === 'failed') return <>{fallback}</>;
+  const gw = Math.min(400, Math.max(200, Math.floor(width)));
+  const GH = 44; // hauteur du bouton « large » de Google
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ minHeight: 44, alignItems: 'center', opacity: disabled ? 0.5 : 1 }}
-      pointerEvents={disabled ? 'none' : 'auto'} testID="login.google.gsi">
-      <View ref={host as never} style={{ alignItems: 'center' }} />
+    <View testID="login.google.gsi" style={{ position: 'relative', opacity: disabled ? 0.5 : 1 }} pointerEvents={disabled ? 'none' : 'auto'}
+      onLayout={(e) => { setWidth(e.nativeEvent.layout.width); setHeight(e.nativeEvent.layout.height); }}>
+      {/* Notre bouton, pour le style ; le clic va au bouton Google posé dessus. */}
+      <View pointerEvents="none">{fallback}</View>
+      <View ref={host as never} accessibilityLabel="Continuer avec Google"
+        style={{ position: 'absolute', top: 0, left: 0, width: gw, height: GH, overflow: 'hidden', opacity: 0.01,
+          transformOrigin: 'left top', transform: [{ scaleX: width ? width / gw : 1 }, { scaleY: height ? height / GH : 1 }] }} />
     </View>
   );
 }
