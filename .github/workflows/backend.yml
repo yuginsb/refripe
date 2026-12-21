@@ -92,10 +92,12 @@ jobs:
               if u not in keep: keep.append(u)
           # Code de connexion par e-mail : 6 chiffres, comme sur l écran de connexion.
           out={"site_url":"https://refripe.ci","uri_allow_list":",".join(keep),"mailer_otp_length":6}
-          # Sign in with Apple : ci.refripe.app doit être un « Client ID » accepté.
+          # Sign in with Apple : le site passe par le Services ID ci.refripe.web, qui doit être le PREMIER
+          # de la liste (Supabase l envoie à Apple) ; l appli iPhone (ci.refripe.app) doit aussi être acceptée.
           if cur.get("external_apple_enabled"):
-              ids=[i for i in (cur.get("external_apple_client_id") or "").split(",") if i.strip()]
-              if "ci.refripe.app" not in ids: ids.insert(0,"ci.refripe.app")
+              ids=[i.strip() for i in (cur.get("external_apple_client_id") or "").split(",") if i.strip()]
+              if "ci.refripe.app" not in ids: ids.append("ci.refripe.app")
+              if "ci.refripe.web" in ids: ids=["ci.refripe.web"]+[i for i in ids if i!="ci.refripe.web"]
               out["external_apple_client_id"]=",".join(ids)
           # Google sur le site : le bouton officiel Google donne un jeton pour le client « Web » de refripe.ci,
           # que Supabase doit accepter (le premier identifiant de la liste reste celui de la redirection).

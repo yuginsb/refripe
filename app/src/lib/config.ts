@@ -22,3 +22,9 @@ export const APP_SCHEME = 'refripe';
  */
 export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
   ?? '982344418389-50gpfufjsjsjtgtq4a6k5dhp2gi0afce.apps.googleusercontent.com';
+
+/**
+ * « Continuer avec Apple » sur le site : passe par le Services ID ci.refripe.web et le secret Apple posé
+ * dans Supabase (à renouveler tous les 6 mois). À true une fois ce réglage fait ; l'iPhone n'en dépend pas.
+ */
+export const APPLE_WEB_SIGN_IN = false;
