@@ -25,6 +25,6 @@ export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
 
 /**
  * « Continuer avec Apple » sur le site : passe par le Services ID ci.refripe.web et le secret Apple posé
- * dans Supabase (à renouveler tous les 6 mois). À true une fois ce réglage fait ; l'iPhone n'en dépend pas.
+ * dans Supabase (posé le 21/12/2026, valable 180 jours : à renouveler avant le 19/06/2027). L'iPhone n'en dépend pas.
  */
-export const APPLE_WEB_SIGN_IN = false;
+export const APPLE_WEB_SIGN_IN = true;
