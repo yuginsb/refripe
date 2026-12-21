@@ -16,3 +16,9 @@ export const DEMO = process.env.EXPO_PUBLIC_DEMO === '1' || !SUPABASE_URL || !SU
 /** Public web address (Supabase redirect URLs, share links). */
 export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://refripe.ci';
 export const APP_SCHEME = 'refripe';
+/**
+ * Google sign-in on the site (Google Identity Services): the OAuth « Web application » client ID (public).
+ * Google then shows refripe.ci on its account picker instead of the Supabase address.
+ */
+export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
+  ?? '982344418389-50gpfufjsjsjtgtq4a6k5dhp2gi0afce.apps.googleusercontent.com';

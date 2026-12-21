@@ -37,6 +37,8 @@ export interface AuthAdapter {
   requestPasswordReset(email: string): Promise<void>;
   resetPassword(email: string, code: string, newPassword: string): Promise<void>;
   signInWithGoogle(): Promise<void>;
+  /** Site: Google's official button hands an ID token (+ the raw nonce whose hash it carries). */
+  signInWithGoogleIdToken(token: string, rawNonce: string): Promise<void>;
   /** Native sheet on iOS; Apple web sign-in elsewhere. */
   signInWithApple(): Promise<void>;
   appleAvailable(): Promise<boolean>;
@@ -155,6 +157,10 @@ function supabaseAdapter(): AuthAdapter {
       if (e3) throw authError(e3, 'Connexion impossible.');
     },
     async signInWithGoogle() { await oauth('google'); },
+    async signInWithGoogleIdToken(token, rawNonce) {
+      const { error } = await sb().auth.signInWithIdToken({ provider: 'google', token, nonce: rawNonce });
+      if (error) throw authError(error, 'Connexion Google impossible.');
+    },
     async signInWithApple() {
       if (Platform.OS !== 'ios') { await oauth('apple'); return; }
       const rawNonce = Crypto.randomUUID();
@@ -236,6 +242,7 @@ function demoAdapter(): AuthAdapter {
       set(a.id);
     },
     async signInWithGoogle() { set(ids.awa); },
+    async signInWithGoogleIdToken() { set(ids.awa); },
     async signInWithApple() { set(ids.awa); },
     async appleAvailable() { return true; },
     async signOut() { set(null); },

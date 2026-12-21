@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { auth, MIN_PASSWORD, type CodeKind } from '@/auth/adapter';
+import { GoogleWebButton } from '@/features/auth/GoogleWebButton';
 import { GUEST_BROWSING } from '@/auth/guest';
 import { DEMO } from '@/lib/config';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -17,7 +18,7 @@ const RESEND_SECONDS = 60;
  * Also Google, Apple, and "Mot de passe oublié" (code + new password).
  */
 export default function Connexion() {
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const wide = useWideWeb();
   const router = useRouter();
   const params = useLocalSearchParams<{ mode?: string }>();
@@ -160,8 +161,18 @@ export default function Connexion() {
               <View style={[styles.rule, { backgroundColor: c.line }]} />
             </View>
             <View style={{ gap: space.sm }}>
-              <OAuthButton testID="login.google" label="Continuer avec Google" logo="logo-google" busy={busy === 'google'}
-                onPress={() => run('google', () => auth.signInWithGoogle())} />
+              {Platform.OS === 'web' && !DEMO ? (
+                // Site : bouton officiel Google (affiche refripe.ci) ; l'ancien bouton reste en secours.
+                <GoogleWebButton dark={dark} disabled={busy === 'google'}
+                  onCredential={(token, nonce) => run('google', () => auth.signInWithGoogleIdToken(token, nonce))}
+                  fallback={(
+                    <OAuthButton testID="login.google" label="Continuer avec Google" logo="logo-google" busy={busy === 'google'}
+                      onPress={() => run('google', () => auth.signInWithGoogle())} />
+                  )} />
+              ) : (
+                <OAuthButton testID="login.google" label="Continuer avec Google" logo="logo-google" busy={busy === 'google'}
+                  onPress={() => run('google', () => auth.signInWithGoogle())} />
+              )}
               {apple ? (
                 <OAuthButton testID="login.apple" label="Continuer avec Apple" logo="logo-apple" busy={busy === 'apple'}
                   onPress={() => run('apple', () => auth.signInWithApple())} />
