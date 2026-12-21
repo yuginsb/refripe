@@ -18,7 +18,8 @@ import { Platform } from 'react-native';
 import { getDemoDb } from '@/api';
 import { DEMO_OTP, ids, uuid } from '@/api/demo/store';
 import { RepoError } from '@/api/repository';
-import { DEMO, SUPABASE_ANON_KEY, SUPABASE_URL, APPLE_WEB_SIGN_IN } from '@/lib/config';
+import { DEMO, SUPABASE_ANON_KEY, SUPABASE_URL, APPLE_WEB_SIGN_IN, APPLE_WEB_POPUP } from '@/lib/config';
+import { appleWebReady, appleWebSignIn, preloadAppleWeb } from '@/features/auth/appleWeb';
 import { supabase } from '@/lib/supabase';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -162,6 +163,15 @@ function supabaseAdapter(): AuthAdapter {
       if (error) throw authError(error, 'Connexion Google impossible.');
     },
     async signInWithApple() {
+      if (Platform.OS === 'web' && APPLE_WEB_POPUP && appleWebReady()) {
+        // Fenêtre Apple (affiche refripe.ci) ; en cas d'échec technique, l'ancienne redirection.
+        let res: { token: string; rawNonce: string } | null;
+        try { res = await appleWebSignIn(); } catch { await oauth('apple'); return; }
+        if (!res) return; // fenêtre fermée
+        const { error } = await sb().auth.signInWithIdToken({ provider: 'apple', token: res.token, nonce: res.rawNonce });
+        if (error) throw authError(error, 'Connexion Apple impossible.');
+        return;
+      }
       if (Platform.OS !== 'ios') { await oauth('apple'); return; }
       const rawNonce = Crypto.randomUUID();
       const hashed = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
@@ -181,7 +191,10 @@ function supabaseAdapter(): AuthAdapter {
     async appleAvailable() {
       // iPhone : l'écran natif d'Apple. Site : seulement quand le Services ID et le secret Apple sont posés
       // dans Supabase (APPLE_WEB_SIGN_IN). Android : non.
-      if (Platform.OS === 'web') return APPLE_WEB_SIGN_IN;
+      if (Platform.OS === 'web') {
+        if (APPLE_WEB_SIGN_IN && APPLE_WEB_POPUP) preloadAppleWeb();
+        return APPLE_WEB_SIGN_IN;
+      }
       if (Platform.OS !== 'ios') return false;
       return AppleAuthentication.isAvailableAsync();
     },

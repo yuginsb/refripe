@@ -28,3 +28,6 @@ export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
  * dans Supabase (posé le 21/12/2026, valable 180 jours : à renouveler avant le 19/06/2027). L'iPhone n'en dépend pas.
  */
 export const APPLE_WEB_SIGN_IN = true;
+/** Site : fenêtre Apple (affiche refripe.ci) au lieu de la redirection Supabase. À true une fois refripe.ci
+ * et https://refripe.ci/connexion déclarés sur le Services ID ci.refripe.web chez Apple. */
+export const APPLE_WEB_POPUP = false;
