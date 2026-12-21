@@ -30,4 +30,4 @@ export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
 export const APPLE_WEB_SIGN_IN = true;
 /** Site : fenêtre Apple (affiche refripe.ci) au lieu de la redirection Supabase. À true une fois refripe.ci
  * et https://refripe.ci/connexion déclarés sur le Services ID ci.refripe.web chez Apple. */
-export const APPLE_WEB_POPUP = false;
+export const APPLE_WEB_POPUP = true;
