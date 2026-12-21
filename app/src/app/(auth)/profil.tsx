@@ -92,7 +92,7 @@ export default function CompleteProfile() {
           </View>
         </View>
 
-        <Field testID="signup.phone" label="Téléphone (Mobile Money)" value={phone} onChangeText={setPhone}
+        <Field testID="signup.phone" label="Téléphone" value={phone} onChangeText={setPhone}
           keyboardType="phone-pad" autoComplete="tel" maxLength={14} placeholder="07 00 00 00 00"
           hint="Pour recevoir l’argent de tes ventes. Jamais affiché publiquement."
           error={phoneDigits.length >= 10 && !phoneOk ? 'Numéro à 10 chiffres commençant par 0' : null} />
