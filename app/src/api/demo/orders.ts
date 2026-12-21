@@ -182,6 +182,16 @@ export function demoOrders(db: DemoDB): OrdersRepo {
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .map(visible);
     },
+    async conversationOrders(listingId, otherUserId) {
+      await delay(80);
+      const me = requireMe(db);
+      tick();
+      return db.orders
+        .filter((o) => o.listingId === listingId
+          && ((o.buyerId === me && o.sellerId === otherUserId) || (o.sellerId === me && o.buyerId === otherUserId)))
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .map(visible);
+    },
     async order(id) {
       await delay(80);
       return visible(mine(id, requireMe(db)));
@@ -208,7 +218,7 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       delete s.shipDue[o.id];
       if (o.status === 'AWAITING_SHIPMENT' || o.status === 'SHIPPED') apply(o, 'DELIVERED', undefined, true);
       apply(o, 'COMPLETED');
-      notify(db, o.sellerId, { kind: 'order_update', title: 'Fonds libérés', body: `${fcfa(o.sellerNet)} pour ${o.listingTitle} sont libérés sur ton compte.`, listingId: o.listingId, orderId: o.id });
+      notify(db, o.sellerId, { kind: 'order_update', title: 'Vente terminée', body: `${fcfa(o.sellerNet)} pour ${o.listingTitle} vont être versés sur ton numéro Mobile Money. Tu seras prévenu à l’envoi.`, listingId: o.listingId, orderId: o.id });
       return visible(o);
     },
     async markHandedOver(orderId) {

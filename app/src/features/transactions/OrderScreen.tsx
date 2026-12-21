@@ -62,6 +62,17 @@ export function OrderScreen() {
     repo.startPayment(order.id).catch(() => {}).finally(() => { void load(); });
   }, [pendingReturn, order, load]);
 
+  // Retour réussi du paiement : un message une fois que le serveur a confirmé (tout de suite, ou après
+  // la vérification ci-dessus).
+  const paidNow = !!returned && returned !== 'error' && !!order && order.buyerId === me && order.status !== 'PAYMENT_PENDING'
+    && order.status !== 'CANCELLED';
+  const toasted = useRef(false);
+  useEffect(() => {
+    if (!paidNow || toasted.current) return;
+    toasted.current = true;
+    toast('Paiement confirmé');
+  }, [paidNow, toast]);
+
   // Status moves on its own (payment, shipping): refresh while it's in flight.
   const live = !!order && LIVE.includes(order.status);
   useEffect(() => {
@@ -119,6 +130,17 @@ export function OrderScreen() {
   return (
     <Screen edges={['bottom']}>
       <View style={{ gap: space.lg, paddingTop: space.md }}>
+        {paidNow ? (
+          <Card>
+            <View testID="order.paid" style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+              <Icon name="checkmark-circle" size={26} color={c.money} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="headline">Paiement confirmé</Text>
+                <Text variant="callout" tone="dim">{`Tes ${fcfa(orderTotal(order))} sont protégés jusqu’à la réception. Ton reçu t’a été envoyé par e-mail.`}</Text>
+              </View>
+            </View>
+          </Card>
+        ) : null}
         {banner}
 
         <View style={styles.head}>
