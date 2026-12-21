@@ -1,3 +1,4 @@
+import { normalizePhone } from '@/features/transactions/logic';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -17,6 +18,10 @@ export default function CompleteProfile() {
   const { c } = useTheme();
   const { refreshProfile, signOut } = useSession();
   const [firstName, setFirstName] = useState('');
+  // Numéro Mobile Money (Côte d'Ivoire, 10 chiffres) : pour recevoir l'argent des ventes et les remboursements.
+  const [phone, setPhone] = useState('');
+  const phoneDigits = phone.replace(/\D/g, '');
+  const phoneOk = /^0\d{9}$/.test(phoneDigits);
   const [lastName, setLastName] = useState('');
   const [place, setPlace] = useState<Place>({ country: 'CI', city: 'Abidjan', district: '' });
   const country: CountryCode = place.country;
@@ -56,13 +61,15 @@ export default function CompleteProfile() {
   }, [username]);
 
 
-  const ok = firstName.trim().length > 0 && lastName.trim().length > 0 && !!sex && check === 'free' && placeOk(place) && adult;
+  const ok = firstName.trim().length > 0 && lastName.trim().length > 0 && !!sex && check === 'free' && placeOk(place) && adult && phoneOk;
 
   const submit = async () => {
     setBusy(true); setError(null);
     try {
       await repo.completeSignup({ firstName: firstName.trim(), username: username.trim(), country, city: place.city.trim(), district: place.district.trim(), isAdultConfirmed: adult, sex });
       await repo.saveDetails({ lastName: lastName.trim(), birthDate: null }).catch(() => {});
+      const e164 = normalizePhone(phoneDigits, 'Abidjan');
+      if (e164) await repo.setPaymentPhone(e164);
       await refreshProfile();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Réessaie.');
@@ -84,6 +91,11 @@ export default function CompleteProfile() {
               hint="Jamais affiché publiquement" />
           </View>
         </View>
+
+        <Field testID="signup.phone" label="Téléphone (Mobile Money)" value={phone} onChangeText={setPhone}
+          keyboardType="phone-pad" autoComplete="tel" maxLength={14} placeholder="07 00 00 00 00"
+          hint="Pour recevoir l’argent de tes ventes. Jamais affiché publiquement."
+          error={phoneDigits.length >= 10 && !phoneOk ? 'Numéro à 10 chiffres commençant par 0' : null} />
 
         <View style={{ gap: 8 }}>
           <Text variant="subheadline" tone="dim">Genre</Text>
