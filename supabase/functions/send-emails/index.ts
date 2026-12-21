@@ -104,6 +104,7 @@ function render(r: Row): Mail | null {
         dispute: [`Litige ouvert sur ${p.order_ref}`, "Un acheteur signale un problème. Le versement est suspendu en attendant ta décision."],
         report: ["Nouveau signalement", "Un membre a signalé une annonce ou un profil."],
         test: ["E-mail de test ReFripe", "Si tu lis ce message, les reçus et les alertes de l'équipe fonctionnent."],
+        review: ["Annonce à vérifier", "Une annonce attend ta validation avant d'être visible sur ReFripe."],
         photo: ["Photo à vérifier", "L'analyse automatique a signalé une photo : l'annonce attend ta vérification."],
       };
       const [title, intro] = t[a] ?? ["Action à faire sur ReFripe", ""];
