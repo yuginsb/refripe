@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { RepoError, type OrdersRepo } from '../repository';
 import type { Order, OrderStatus, PaymentMethod, Photo, Review } from '../types';
+import { isUuid } from '@/lib/ref';
 import { BUCKETS, rpc, throwIf, toPhoto, uid, uploadImage } from './shared';
 
 type Row = Record<string, unknown>;
@@ -115,6 +116,17 @@ export function supabaseOrders(): OrdersRepo {
       return complete((data ?? []) as Row[], me);
     },
     order: fetchOrder,
+    async conversationOrders(listingId, otherUserId) {
+      if (!isUuid(otherUserId) || !isUuid(listingId)) return [];
+      const me = await uid();
+      // RLS (orders_parties, order_events_parties) : seules les commandes où je suis partie sont lisibles.
+      const { data, error } = await supabase().from('orders').select(ORDER_COLUMNS)
+        .eq('listing_id', listingId)
+        .or(`and(buyer_id.eq.${me},seller_id.eq.${otherUserId}),and(seller_id.eq.${me},buyer_id.eq.${otherUserId})`)
+        .order('created_at', { ascending: true });
+      throwIf(error);
+      return complete((data ?? []) as Row[], me);
+    },
     async advanceOrder(id, to) {
       await rpc('advance_order', { p_order_id: id, p_status: to });
       return fetchOrder(id);

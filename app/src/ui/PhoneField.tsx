@@ -35,8 +35,11 @@ export function PhoneField({ label, value, onChange, error, hint, testID, countr
 }) {
   const { c } = useTheme();
   const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const cur = PHONE_COUNTRIES.find((x) => x.code === country) ?? PHONE_COUNTRIES[0];
   const lineColor = error ? c.danger : c.lineStrong;
+  // Focus : trait vert de la marque sous le numéro, comme les autres champs.
+  const numColor = error ? c.danger : focused ? c.accent : c.lineStrong;
   return (
     <View style={{ gap: 6 }}>
       {label ? <Text variant="subheadline" tone="dim">{label}</Text> : null}
@@ -47,13 +50,15 @@ export function PhoneField({ label, value, onChange, error, hint, testID, countr
           <Text variant="body">{cur.dial}</Text>
           <Icon name="chevron-down" size={14} color={c.textDim} />
         </Pressable>
-        <View style={[styles.numBox, { borderBottomColor: lineColor }]}>
+        <View style={[styles.numBox, { borderBottomColor: numColor }]}>
           <TextInput
             testID={testID}
             value={group(value)}
             onChangeText={(t) => onChange(t.replace(/\D/g, '').slice(0, cur.digits))}
             placeholder={cur.placeholder}
             placeholderTextColor={c.textDim}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             keyboardType="phone-pad"
             autoComplete="tel-national"
             accessibilityLabel={label ?? 'Numéro de téléphone'}

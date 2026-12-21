@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { repo } from '@/api';
-import type { ChatMessage, Conversation, Listing, OfferRound, OfferThread, Profile } from '@/api/types';
+import type { ChatMessage, Conversation, Listing, OfferRound, OfferThread, Order, OrderStatus, Profile } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { confirm, notify } from '@/lib/confirm';
 import { hourMinute } from '@/lib/dates';
@@ -16,16 +16,16 @@ import { fonts, radius, space } from '@/theme/tokens';
 import { Avatar, Button, ErrorState, Icon, Loading, Photo, Text, useToast } from '@/ui';
 import { ofRole } from '@/lib/people';
 
-import { acceptedAmount, buyerOfferCount, canMakeOffer, dayLabel, lastRound, MAX_OFFERS } from '../transactions/logic';
-import { listingSlug, shortRef } from '@/lib/ref';
+import { acceptedAmount, buyerOfferCount, canMakeOffer, dayLabel, MAX_OFFERS } from '../transactions/logic';
+import { listingSlug, orderRef, shortRef } from '@/lib/ref';
+import { OPENER, orderEvents, shouldPrefillOpener } from './logic';
 
 type Item =
   | { type: 'day'; key: string; label: string }
   | { type: 'msg'; key: string; at: string; m: ChatMessage }
-  | { type: 'offer'; key: string; at: string; r: OfferRound; index: number };
+  | { type: 'offer'; key: string; at: string; r: OfferRound; index: number }
+  | { type: 'event'; key: string; at: string; order: Order; label: string; status: OrderStatus | 'CREATED' };
 
-/** Suggested first message, shown until the conversation has one. */
-const OPENER = 'Bonjour, votre article m’intéresse. Est-il encore disponible ?';
 /** « Lu » ticks: blue like the messaging apps people know. */
 const READ_BLUE = '#34B7F1';
 
@@ -41,6 +41,7 @@ export function ConversationScreen() {
   const [listing, setListing] = useState<Listing | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [thread, setThread] = useState<OfferThread | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [error, setError] = useState<unknown>(null);
   const [loaded, setLoaded] = useState(false);
   const [text, setText] = useState('');
@@ -49,18 +50,23 @@ export function ConversationScreen() {
   const [peerReadAt, setPeerReadAt] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
+  // Le message d'ouverture n'est prérempli qu'une fois : effacé par la personne, il ne revient pas.
+  const openerDone = useRef(false);
+  const [focused, setFocused] = useState(false);
   const insets = useSafeAreaInsets();
 
   const iAmSeller = !!listing && listing.sellerId === me;
 
-  const loadThread = useCallback(async (l: Listing | null, otherId: string) => {
-    if (!l) return setThread(null);
-    if (l.sellerId === me) {
+  const loadThread = useCallback(async (l: Listing | null, otherId: string): Promise<OfferThread | null> => {
+    let t: OfferThread | null = null;
+    if (l && l.sellerId === me) {
       const all = await repo.offerThreads('seller');
-      setThread(all.find((t) => t.listingId === l.id && t.buyerId === otherId) ?? null);
-    } else if (l.sellerId === otherId) {
-      setThread(await repo.offerThread(l.id));
-    } else setThread(null);
+      t = all.find((x) => x.listingId === l.id && x.buyerId === otherId) ?? null;
+    } else if (l && l.sellerId === otherId) {
+      t = await repo.offerThread(l.id);
+    }
+    setThread(t);
+    return t;
   }, [me]);
 
   const load = useCallback(async () => {
@@ -75,12 +81,24 @@ export function ConversationScreen() {
         cv.listingId ? repo.listing(cv.listingId).catch(() => null) : Promise.resolve(null),
       ]);
       setOther(p); setMessages(msgs); setListing(l);
-      await loadThread(l, cv.otherUserId);
+      const [t, ords] = await Promise.all([
+        loadThread(l, cv.otherUserId),
+        l ? repo.conversationOrders(l.id, cv.otherUserId).catch(() => [] as Order[]) : Promise.resolve([] as Order[]),
+      ]);
+      setOrders(ords);
+      const open = shouldPrefillOpener({ me, otherUserId: cv.otherUserId, listing: l, messageCount: msgs.length, thread: t, orders: ords });
+      if (open && !openerDone.current) {
+        openerDone.current = true;
+        setText((cur) => cur || OPENER);
+      } else if (!open) {
+        // Offre faite ou commande passée entre-temps : le texte prérempli non modifié disparaît.
+        setText((cur) => (cur === OPENER ? '' : cur));
+      }
       setError(null);
       repo.markRead(cv.id).catch(() => {});
       repo.peerReadAt(cv.id).then(setPeerReadAt).catch(() => {});
     } catch (e) { setError(e); } finally { setLoaded(true); }
-  }, [id, loadThread]);
+  }, [id, me, loadThread]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
@@ -114,6 +132,7 @@ export function ConversationScreen() {
     const raw: Exclude<Item, { type: 'day' }>[] = [
       ...messages.map((m) => ({ type: 'msg' as const, key: `m${m.id}`, at: m.sentAt, m })),
       ...(thread?.rounds ?? []).map((r, i) => ({ type: 'offer' as const, key: `o${i}`, at: r.at, r, index: i })),
+      ...orders.flatMap((o) => orderEvents(o).map((e, i) => ({ type: 'event' as const, key: `e${o.id}${i}`, order: o, ...e }))),
     ].sort((a, b) => a.at.localeCompare(b.at));
     const out: Item[] = [];
     let last = '';
@@ -123,7 +142,7 @@ export function ConversationScreen() {
       out.push(it);
     }
     return out;
-  }, [messages, thread]);
+  }, [messages, thread, orders]);
 
   useEffect(() => { setTimeout(() => scroll.current?.scrollToEnd({ animated: false }), 50); }, [items.length]);
 
@@ -231,6 +250,24 @@ export function ConversationScreen() {
     );
   };
 
+  const renderEvent = (it: Extract<Item, { type: 'event' }>) => {
+    const bad = it.status === 'CANCELLED' || it.status === 'DISPUTED' || it.status === 'REFUNDED';
+    const done = it.status === 'COMPLETED';
+    const icon = bad ? 'alert-circle-outline' : done ? 'checkmark-circle' : it.status === 'CREATED' ? 'bag-handle-outline' : 'checkmark';
+    const fg = bad ? c.danger : done ? c.money : c.textDim;
+    return (
+      <Pressable testID={`conversation.orderEvent.${it.status}`} accessibilityRole="link"
+        accessibilityLabel={`${it.label}, ${hourMinute(it.at)}. Voir la commande ${orderRef(it.order.id)}`}
+        onPress={() => router.push({ pathname: '/commande/[id]', params: { id: shortRef(it.order.id) } })}
+        style={({ pressed }) => [styles.event, { borderColor: c.line, backgroundColor: c.card, opacity: pressed ? 0.7 : 1 }]}>
+        <Icon name={icon} size={15} color={fg} />
+        <Text variant="footnote" style={{ flexShrink: 1, color: bad ? c.danger : c.text }}>{it.label}</Text>
+        <Text variant="caption" tone="dim">{hourMinute(it.at)}</Text>
+        <Icon name="chevron-forward" size={13} color={c.textDim} />
+      </Pressable>
+    );
+  };
+
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
       <Stack.Screen options={{
@@ -275,7 +312,7 @@ export function ConversationScreen() {
 
       <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.max, { padding: space.gutter, gap: 6 }]} keyboardShouldPersistTaps="handled">
         {items.length === 0 ? (
-          // First message: about this article (quick replies sit above the field).
+          // Premier message : à propos de cet article (l'acheteur trouve un message prérempli dans le champ).
           <View style={{ marginTop: 32, gap: 12, alignItems: 'center' }}>
             <Text variant="callout" tone="dim" center>
               {listing ? `Ton message à ${other1 || 'ce membre'} à propos de « ${listing.title} »` : `Dis bonjour à ${other1 || 'ce membre'}.`}
@@ -285,6 +322,7 @@ export function ConversationScreen() {
         {items.map((it) => {
           if (it.type === 'day') return <Text key={it.key} variant="caption" tone="dim" center style={{ marginVertical: 8 }}>{it.label}</Text>;
           if (it.type === 'offer') return <View key={it.key} style={{ marginVertical: 4 }}>{renderOffer(it.r, it.index)}</View>;
+          if (it.type === 'event') return <View key={it.key} style={{ marginVertical: 2, alignItems: 'center' }}>{renderEvent(it)}</View>;
           const mine = it.m.senderId === me;
           const phone = !mine && hasPhoneNumber(it.m.text);
           return (
@@ -324,19 +362,14 @@ export function ConversationScreen() {
 
       <View testID="screen.bottom" style={[styles.bottom, { borderTopColor: c.line, backgroundColor: c.paper, paddingBottom: 10 + insets.bottom }]}>
         <View style={styles.max}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quick} keyboardShouldPersistTaps="handled">
-            {offerOpen ? (
+          {offerOpen ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quick} keyboardShouldPersistTaps="handled">
               <Pressable testID="conversation.makeOffer" accessibilityRole="button" onPress={() => goOffer()} style={[styles.quickChip, { backgroundColor: c.accentTint }]}>
                 <Icon name="pricetag-outline" size={15} color={c.accentText} />
                 <Text variant="callout" tone="accent" style={{ fontFamily: fonts.semibold }}>Faire une offre</Text>
               </Pressable>
-            ) : null}
-            {messages.length === 0 && !outgoing ? (
-              <Pressable testID="conversation.opener" accessibilityRole="button" onPress={() => send(OPENER)} style={[styles.quickChip, { borderColor: c.lineStrong, borderWidth: 1 }]}>
-                <Text variant="callout">{OPENER}</Text>
-              </Pressable>
-            ) : null}
-          </ScrollView>
+            </ScrollView>
+          ) : null}
           {hasPhoneNumber(text) ? (
             <View testID="conversation.phoneWarning" style={[styles.phoneNotice, { backgroundColor: c.dangerTint, marginBottom: 8 }]}>
               <Icon name="alert-circle-outline" size={16} color={c.danger} />
@@ -354,6 +387,8 @@ export function ConversationScreen() {
               placeholderTextColor={c.textDim}
               multiline
               onSubmitEditing={() => send(text)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
               // Web: Entrée envoie, Maj + Entrée va à la ligne.
               onKeyPress={(e) => {
                 const ne = e.nativeEvent as { key: string; shiftKey?: boolean };
@@ -362,7 +397,8 @@ export function ConversationScreen() {
                   void send(text);
                 }
               }}
-              style={[styles.input, { backgroundColor: c.paperDim, color: c.text, fontFamily: fonts.regular }]}
+              // Contour vert de la marque au focus (plus d'anneau bleu du navigateur).
+              style={[styles.input, { backgroundColor: c.paperDim, color: c.text, fontFamily: fonts.regular, borderColor: focused ? c.accent : 'transparent' }]}
             />
             <Pressable accessibilityRole="button" accessibilityLabel="Envoyer" disabled={!text.trim() || sending} onPress={() => send(text)} testID="conversation.send"
               style={[styles.sendBtn, { backgroundColor: text.trim() ? c.accent : c.paperDim }]}>
@@ -393,6 +429,7 @@ const styles = StyleSheet.create({
   quickChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.control, flexDirection: 'row', alignItems: 'center', gap: 6 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontSize: 15 },
+  input: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, borderWidth: 1.5, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontSize: 15, outlineStyle: 'none' } as object,
+  event: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '90%', paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.control, borderWidth: StyleSheet.hairlineWidth },
   sendBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });

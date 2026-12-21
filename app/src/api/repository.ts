@@ -92,6 +92,8 @@ export interface OrdersRepo {
   startPayment(orderId: UUID): Promise<PaymentSession>;
   orders(role: OrderRole): Promise<Order[]>;
   order(id: UUID): Promise<Order>;
+  /** Commandes de cette annonce entre moi et l'autre membre (moi acheteur ou vendeur), plus anciennes d'abord. */
+  conversationOrders(listingId: UUID, otherUserId: UUID): Promise<Order[]>;
   /** Cancelling (PAYMENT_PENDING, PAID, AWAITING_SHIPMENT → CANCELLED). */
   advanceOrder(id: UUID, to: OrderStatus): Promise<Order>;
   /** Buyer: « J'ai reçu l'article » → COMPLETED (the seller is paid). */

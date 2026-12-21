@@ -1,4 +1,5 @@
 import type React from 'react';
+import { useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -15,9 +16,12 @@ type FieldProps = TextInputProps & {
   required?: boolean;
 };
 
-export function Field({ label, hint, error, suffix, style, ref, variant = 'box', width, required, ...rest }: FieldProps) {
+export function Field({ label, hint, error, suffix, style, ref, variant = 'box', width, required, onFocus, onBlur, ...rest }: FieldProps) {
   {
     const { c } = useTheme();
+    // Focus : contour (ou trait) vert de la marque, comme le champ des messages.
+    const [focused, setFocused] = useState(false);
+    const edge = error ? c.danger : focused ? c.accent : null;
     return (
       <View style={{ gap: 6, maxWidth: width, width: width ? '100%' : undefined }}>
         {label ? (
@@ -26,12 +30,14 @@ export function Field({ label, hint, error, suffix, style, ref, variant = 'box',
           </Text>
         ) : null}
         <View style={variant === 'line'
-          ? [styles.line, { borderBottomColor: error ? c.danger : c.lineStrong }]
-          : [styles.box, { backgroundColor: c.paperDim, borderColor: error ? c.danger : 'transparent' }]}>
+          ? [styles.line, { borderBottomColor: edge ?? c.lineStrong }]
+          : [styles.box, { backgroundColor: c.paperDim, borderColor: edge ?? 'transparent' }]}>
           <TextInput
             ref={ref}
             placeholderTextColor={c.textDim}
             style={[styles.input, { color: c.text, fontFamily: fonts.regular }, style]}
+            onFocus={(e) => { setFocused(true); onFocus?.(e); }}
+            onBlur={(e) => { setFocused(false); onBlur?.(e); }}
             {...rest}
           />
           {suffix ? <Text variant="callout" tone="dim">{suffix}</Text> : null}
