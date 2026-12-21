@@ -167,6 +167,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
           orderRef: order.ref,
           customerEmail: userData.user.email ?? undefined,
           customerName: buyerName,
+          // Numéro du profil (+225…) : SasPay le préremplit au lieu de le redemander.
+          customerPhone: profile?.phone || userData.user.phone || undefined,
           webhookUrl: `${functionsBase}/payment-webhook?provider=${candidate.name}`,
         });
         provider = candidate;
