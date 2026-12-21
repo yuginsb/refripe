@@ -75,7 +75,9 @@ function Annonce() {
   // Site: the address shows the listing's current title (/annonce/7d11q3pc38-robe-wax), like Vinted.
   const slug = data ? listingSlug(data.listing) : null;
   useEffect(() => {
-    if (Platform.OS === 'web' && slug && !pathname.endsWith(`/${slug}`)) router.setParams({ id: slug });
+    // Seulement tant que l'annonce est affichée : pathname suit la page ouverte ensuite (/conversation/…),
+    // et setParams y remplacerait son identifiant par le titre de l'annonce (« Conversation introuvable »).
+    if (Platform.OS === 'web' && slug && pathname.startsWith('/annonce/') && !pathname.endsWith(`/${slug}`)) router.setParams({ id: slug });
   }, [slug, pathname, router]);
   // Seller looking at their own listing: offers waiting for an answer.
   const [toAnswer, setToAnswer] = useState(0);
