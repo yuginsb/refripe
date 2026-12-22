@@ -15,7 +15,7 @@ on:
       action:
         description: inventaire, vider ou staff
         type: choice
-        options: [inventaire, annonces, commandes, email-test, vider, staff]
+        options: [inventaire, annonces, commandes, email-test, vider-annonces, vider, staff]
         default: inventaire
       confirmation:
         description: "Pour vider : écrire VIDER REFRIPE"
@@ -157,6 +157,43 @@ jobs:
           select (select count(*) from auth.users) as comptes, (select count(*) from public.listings) as annonces,
                  (select count(*) from public.orders) as commandes, (select count(*) from storage.objects) as photos,
                  (select count(*) from public.app_settings) as reglages_gardes;
+          EOF
+
+      - name: Vider les annonces (comptes gardés)
+        if: inputs.action == 'vider-annonces'
+        run: |
+          if [ "$CONFIRMATION" != "VIDER ANNONCES" ]; then echo "::error::Confirmation absente : écrire exactement VIDER ANNONCES."; exit 1; fi
+          # Annonces, commandes, paiements, conversations, offres, favoris, avis, signalements, notifications.
+          # Comptes, profils, préférences, équipe, blocages et parrainages sont gardés.
+          python3 /tmp/sql.py <<'EOF'
+          do $$
+          declare t text;
+          begin
+            select string_agg(format('%I.%I', table_schema, table_name), ', ') into t
+            from information_schema.tables
+            where table_type = 'BASE TABLE' and (table_schema, table_name) in (
+              ('public','listings'), ('public','orders'), ('public','order_events'), ('public','payments'), ('public','payment_events'),
+              ('public','settlements'), ('public','disputes'), ('public','reviews'), ('public','conversations'), ('public','messages'),
+              ('public','offer_threads'), ('public','offer_rounds'), ('public','wishlist'), ('public','listing_views'), ('public','swipes'),
+              ('public','drops'), ('public','reports'), ('public','moderation_log'), ('public','notifications'));
+            execute 'truncate ' || t || ' restart identity cascade';
+            update public.profiles set sales_count = 0, rating = 0;
+          end $$;
+          select 'annonces vidées' as statut;
+          EOF
+          KEY=$(curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/api-keys?reveal=true" \
+            | python3 -c 'import json,sys; print(next(k["api_key"] for k in json.load(sys.stdin) if k.get("name")=="service_role"))')
+          echo "::add-mask::$KEY"
+          for b in listing-photos chat-photos dispute-photos; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "https://$REF.supabase.co/storage/v1/bucket/$b/empty")
+            echo "bucket $b vidé : HTTP $code"
+          done
+          sleep 20
+          echo "--- Après nettoyage"
+          python3 /tmp/sql.py <<'EOF'
+          select (select count(*) from auth.users) as comptes_gardes, (select count(*) from public.listings) as annonces,
+                 (select count(*) from public.orders) as commandes, (select count(*) from public.conversations) as conversations,
+                 (select count(*) from storage.objects) as fichiers_restants_avatars;
           EOF
 
       - name: Rôle d'équipe
