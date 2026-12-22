@@ -59,7 +59,7 @@ export default function Connexion() {
       : emailOk;
 
   const submit = () => run('submit', async () => {
-    if (mode === 'login') codeSent(await auth.signIn(email, password));
+    if (mode === 'login') { const k = await auth.signIn(email, password); if (k !== 'done') codeSent(k); }
     else if (mode === 'signup') { if ((await auth.signUp(email, password)) === 'code') codeSent('signup'); }
     else { await auth.requestPasswordReset(email); codeSent('recovery'); }
   });

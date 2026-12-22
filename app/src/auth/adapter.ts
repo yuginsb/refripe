@@ -18,7 +18,7 @@ import { Platform } from 'react-native';
 import { getDemoDb } from '@/api';
 import { DEMO_OTP, ids, uuid } from '@/api/demo/store';
 import { RepoError } from '@/api/repository';
-import { DEMO, SUPABASE_ANON_KEY, SUPABASE_URL, APPLE_WEB_SIGN_IN, APPLE_WEB_POPUP, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '@/lib/config';
+import { DEMO, SUPABASE_ANON_KEY, SUPABASE_URL, APPLE_WEB_SIGN_IN, APPLE_WEB_POPUP, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID, REVIEW_EMAIL } from '@/lib/config';
 import { appleWebReady, appleWebSignIn, preloadAppleWeb } from '@/features/auth/appleWeb';
 import { supabase } from '@/lib/supabase';
 
@@ -31,7 +31,8 @@ export interface AuthAdapter {
   /** Creates the account and e-mails a code. Returns 'code' (verify next) or 'done' (no confirmation needed). */
   signUp(email: string, password: string): Promise<'code' | 'done'>;
   /** Checks the password, then e-mails a login code. Returns the kind of code that was sent. */
-  signIn(email: string, password: string): Promise<CodeKind>;
+  /** 'done' : session ouverte sans code (compte de vérification Apple / Google seulement). */
+  signIn(email: string, password: string): Promise<CodeKind | 'done'>;
   verifyCode(email: string, code: string, kind: CodeKind): Promise<void>;
   resendCode(email: string, kind: CodeKind): Promise<void>;
   /** E-mails a code to choose a new password. */
@@ -110,6 +111,13 @@ function supabaseAdapter(): AuthAdapter {
       return data.session ? 'done' : 'code';
     },
     async signIn(email, password) {
+      // Compte réservé aux équipes de vérification Apple / Google : elles ne reçoivent pas nos e-mails,
+      // donc pas de code ; le mot de passe (long, connu d'elles seules) suffit.
+      if (clean(email) === REVIEW_EMAIL) {
+        const { error } = await sb().auth.signInWithPassword({ email: clean(email), password });
+        if (error) throw authError(error, 'Connexion impossible.');
+        return 'done';
+      }
       const check = checker();
       const { error } = await check.auth.signInWithPassword({ email: clean(email), password });
       if (error) {

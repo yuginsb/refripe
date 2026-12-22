@@ -23,6 +23,9 @@ export const APP_SCHEME = 'refripe';
 export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
   ?? '982344418389-50gpfufjsjsjtgtq4a6k5dhp2gi0afce.apps.googleusercontent.com';
 
+/** Compte de démonstration pour la vérification des stores : connexion par mot de passe, sans code e-mail. */
+export const REVIEW_EMAIL = 'revue@refripe.ci';
+
 /** App iPhone : connexion Google intégrée (client OAuth « iOS », public). Google affiche « ReFripe ». */
 export const GOOGLE_IOS_CLIENT_ID = '982344418389-3i572ud1iqvuujmk4sd21j8jpf44ocnf.apps.googleusercontent.com';
 
