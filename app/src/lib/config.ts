@@ -23,6 +23,9 @@ export const APP_SCHEME = 'refripe';
 export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
   ?? '982344418389-50gpfufjsjsjtgtq4a6k5dhp2gi0afce.apps.googleusercontent.com';
 
+/** App iPhone : connexion Google intégrée (client OAuth « iOS », public). Google affiche « ReFripe ». */
+export const GOOGLE_IOS_CLIENT_ID = '982344418389-3i572ud1iqvuujmk4sd21j8jpf44ocnf.apps.googleusercontent.com';
+
 /**
  * « Continuer avec Apple » sur le site : passe par le Services ID ci.refripe.web et le secret Apple posé
  * dans Supabase (posé le 21/12/2026, valable 180 jours : à renouveler avant le 19/06/2027). L'iPhone n'en dépend pas.

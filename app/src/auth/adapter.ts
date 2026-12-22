@@ -18,7 +18,7 @@ import { Platform } from 'react-native';
 import { getDemoDb } from '@/api';
 import { DEMO_OTP, ids, uuid } from '@/api/demo/store';
 import { RepoError } from '@/api/repository';
-import { DEMO, SUPABASE_ANON_KEY, SUPABASE_URL, APPLE_WEB_SIGN_IN, APPLE_WEB_POPUP } from '@/lib/config';
+import { DEMO, SUPABASE_ANON_KEY, SUPABASE_URL, APPLE_WEB_SIGN_IN, APPLE_WEB_POPUP, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '@/lib/config';
 import { appleWebReady, appleWebSignIn, preloadAppleWeb } from '@/features/auth/appleWeb';
 import { supabase } from '@/lib/supabase';
 
@@ -157,7 +157,24 @@ function supabaseAdapter(): AuthAdapter {
       const { error: e3 } = await sb().auth.signInWithPassword({ email: clean(email), password: newPassword });
       if (e3) throw authError(e3, 'Connexion impossible.');
     },
-    async signInWithGoogle() { await oauth('google'); },
+    async signInWithGoogle() {
+      // iPhone : écran Google intégré (affiche ReFripe, pas l'adresse Supabase). Ailleurs : redirection.
+      if (Platform.OS !== 'ios') { await oauth('google'); return; }
+      const { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } = await import('@react-native-google-signin/google-signin');
+      GoogleSignin.configure({ iosClientId: GOOGLE_IOS_CLIENT_ID, webClientId: GOOGLE_WEB_CLIENT_ID });
+      let token: string | null = null;
+      try {
+        const res = await GoogleSignin.signIn();
+        if (!isSuccessResponse(res)) return; // fenêtre fermée
+        token = res.data.idToken;
+      } catch (e) {
+        if (isErrorWithCode(e) && (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS)) return;
+        throw new Error('Connexion Google impossible.');
+      }
+      if (!token) throw new Error('Connexion Google impossible.');
+      const { error } = await sb().auth.signInWithIdToken({ provider: 'google', token });
+      if (error) throw authError(error, 'Connexion Google impossible.');
+    },
     async signInWithGoogleIdToken(token, rawNonce) {
       const { error } = await sb().auth.signInWithIdToken({ provider: 'google', token, nonce: rawNonce });
       if (error) throw authError(error, 'Connexion Google impossible.');

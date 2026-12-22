@@ -105,7 +105,11 @@ jobs:
               gids=[i for i in (cur.get("external_google_client_id") or "").split(",") if i.strip()]
               web="982344418389-50gpfufjsjsjtgtq4a6k5dhp2gi0afce.apps.googleusercontent.com"
               if web not in gids: gids.append(web)
+              ios="982344418389-3i572ud1iqvuujmk4sd21j8jpf44ocnf.apps.googleusercontent.com"
+              if ios not in gids: gids.append(ios)
               out["external_google_client_id"]=",".join(gids)
+              # App iPhone : le SDK Google ne transmet pas de nonce, Supabase ne doit pas en exiger.
+              out["external_google_skip_nonce_check"]=True
           print(json.dumps(out))')
           code=$(curl -s -o /dev/null -w '%{http_code}' -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" "$API" -d "$body")
           if [ "$code" = 200 ]; then echo "Adresse du site (connexion) : https://refripe.ci"; else echo "::warning::Réglage de l'adresse de connexion refusé (HTTP $code) : à faire dans le dashboard Supabase (Authentication > URL Configuration)."; fi
