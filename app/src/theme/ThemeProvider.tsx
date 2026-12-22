@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { Platform, useColorScheme } from 'react-native';
 
 import { THEME, type HeroColors, type Theme } from './themes';
-import { palette, type Colors } from './tokens';
+import { type Colors } from './tokens';
 
 const WEB = Platform.OS === 'web';
 
@@ -27,7 +27,7 @@ const ThemeContext = createContext<ThemeValue | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   // The web site is dark by default (night mock-up); the apps follow the phone.
-  const [mode, setModeState] = useState<AppearanceMode>(WEB ? 'dark' : 'system');
+  const [mode, setModeState] = useState<AppearanceMode>('dark');
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((v) => {
@@ -39,7 +39,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const dark = mode === 'dark' || (mode === 'system' && system === 'dark');
     const theme = THEME;
     return {
-      c: WEB ? (dark ? theme.dark : theme.light) : dark ? palette.dark : palette.light,
+      // Site et apps : mêmes couleurs (vert sauge et crème).
+      c: dark ? theme.dark : theme.light,
       dark,
       mode,
       theme,

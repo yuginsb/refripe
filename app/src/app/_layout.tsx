@@ -23,7 +23,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 export default function RootLayout() {
   const [loaded] = useFonts({
     DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, Unbounded_900Black,
-    ...(Platform.OS === 'web' ? { Inter_400Regular, Inter_500Medium, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold } : {}),
+    Inter_400Regular, Inter_500Medium, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold,
   });
   if (!loaded) return null;
   return (

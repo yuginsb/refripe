@@ -1,11 +1,11 @@
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Listing, UUID } from '@/api/types';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fonts, radius } from '@/theme/tokens';
 import { Icon, Photo, Text } from '@/ui';
-import { DropPill, PriceDrop } from './PriceDrop';
+import { DropPill } from './PriceDrop';
 
 /** Reserved for another member, reservation still running. */
 export function reservedForOther(l: Listing, me: UUID | null, now = Date.now()): boolean {
@@ -51,37 +51,9 @@ export function ListingCard({
 }: {
   listing: Listing; favorite: boolean; onToggleFavorite: () => void; onPress: () => void; me: UUID | null;
 }) {
-  const { c } = useTheme();
   const reserved = reservedForOther(listing, me);
   const own = !!me && listing.sellerId === me;
-  if (Platform.OS === 'web') return <WebTile listing={listing} favorite={favorite} onToggleFavorite={onToggleFavorite} onPress={onPress} reserved={reserved} own={own} />;
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="link"
-      accessibilityLabel={`${listing.title}, ${fcfa(listing.price)}`}
-      style={({ pressed }) => [{ gap: 6, opacity: pressed ? 0.85 : 1 }]}>
-      <View>
-        <Photo photo={listing.photos[0]} id={listing.id} alt={listing.title} style={[styles.photo, { borderRadius: radius.lg }]} />
-        <View style={styles.badges} pointerEvents="none">
-          {listing.status === 'reserved' ? <Badge label="Réservé" tone="dim" onPhoto /> : listing.status !== 'active' ? <Badge label="Vendu" tone="danger" onPhoto /> : own ? <Badge label="Ton article" tone="dim" onPhoto /> : reserved ? <Badge label="Réservé" tone="dim" onPhoto /> : listing.oldPrice ? <Badge label="Prix en baisse" tone="money" onPhoto /> : null}
-        </View>
-        {own ? null : (
-          <View style={styles.heartPos}>
-            <HeartButton on={favorite} onPress={onToggleFavorite} />
-          </View>
-        )}
-      </View>
-      <View style={{ gap: 1, paddingHorizontal: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          <Text variant="price">{fcfa(listing.price)}</Text>
-          <PriceDrop listing={listing} />
-        </View>
-        <Text variant="footnote" tone="dim" numberOfLines={1}>{[shortSize(listing), listing.district].filter(Boolean).join(', ')}</Text>
-        <Text variant="subheadline" numberOfLines={1} style={{ color: c.text }}>{listing.title}</Text>
-      </View>
-    </Pressable>
-  );
+  return <WebTile listing={listing} favorite={favorite} onToggleFavorite={onToggleFavorite} onPress={onPress} reserved={reserved} own={own} />;
 }
 
 /** « Nouveau » pendant 48 h après la publication. */

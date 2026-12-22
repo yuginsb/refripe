@@ -2,7 +2,7 @@
 import { useRouter } from 'expo-router';
 import Head from 'expo-router/head';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
 import { useUnreadCounts } from '@/features/messages/unread';
@@ -21,7 +21,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { Button, Chip, CountPin, ErrorState, Icon, Loading, Screen, Text, WebFooter, Wordmark, useWebLayout, useWideWeb } from '@/ui';
 
-const WEB = Platform.OS === 'web';
+const WEB = true; // le bandeau d'accueil s'affiche aussi dans les apps
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 

@@ -1,4 +1,3 @@
-import { Platform } from 'react-native';
 
 // Design tokens v4 (same values as the Swift app's Core/Theme.swift): white base, orange actions,
 // blue selection, "bleu nuit" dark mode. Never hard-code a colour in a screen: use useTheme().c.
@@ -86,7 +85,7 @@ export const webNight: Colors = {
   overlay: 'rgba(10,19,40,0.88)',
 };
 
-const WEB_THUMBS = Platform.OS === 'web';
+const WEB_THUMBS = true; // site et apps : mêmes tons
 
 /** Placeholder tile behind a photo, stable per id. */
 export function thumbColor(id: string, dark: boolean): string {
@@ -107,7 +106,7 @@ export const radius = { sm: 8, md: 10, lg: 12, xl: 18, sheet: 20, pill: 999, con
  * Web (fonts of the web mock-up): Inter for text, Poppins for titles, prices and the logo,
  * light on bold (« bold » is Poppins semi-bold, « semibold » is Inter medium). Apps: DM Sans.
  */
-const WEB = Platform.OS === 'web';
+const WEB = true; // site et apps : mêmes polices (Inter, Poppins)
 export const fonts = {
   regular: WEB ? 'Inter_400Regular' : 'DMSans_400Regular',
   medium: WEB ? 'Inter_500Medium' : 'DMSans_500Medium',

@@ -3,12 +3,11 @@
 // then comes back to where the person was.
 import { usePathname, useRouter, type Href } from 'expo-router';
 import { useCallback } from 'react';
-import { Platform } from 'react-native';
 
 import { useSession } from './AuthProvider';
 
-/** The web site opens on the catalogue; the iOS / Android apps open on the sign-in screen. */
-export const GUEST_BROWSING = Platform.OS === 'web';
+/** Site et apps : on ouvre sur le catalogue, la connexion n'est demandée qu'au moment d'agir. */
+export const GUEST_BROWSING = true;
 
 let pendingReturn: string | null = null;
 
