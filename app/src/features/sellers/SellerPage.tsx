@@ -24,7 +24,7 @@ export function SellerPage() {
   const router = useRouter();
   const ask = useAskSignIn();
   const { status } = useSession();
-  const { data: cfg } = useLoad(() => repo.config(), []);
+  const { data: cfg, error } = useLoad(() => repo.config(), []);
   const free = cfg?.commissionRate === 0;
   const hours = cfg?.escrowHours ?? 72;
 
@@ -67,7 +67,7 @@ export function SellerPage() {
         <View style={[styles.lead, wide && { flexDirection: 'row', alignItems: 'center', gap: 64 }]}>
           <View style={[{ gap: space.lg }, wide && { flex: 1.25 }]}>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.bold, color: c.text, fontSize: wide ? 42 : 30, lineHeight: wide ? 52 : 39 }}>
-              Vends ta fripe à Abidjan, <Text style={{ fontFamily: fonts.bold, color: c.accentText, fontSize: wide ? 42 : 30, lineHeight: wide ? 52 : 39 }}>{free ? 'garde tout le prix.' : 'sois payé à coup sûr.'}</Text>
+              Vends ta fripe à Abidjan, <Text style={{ fontFamily: fonts.bold, color: c.accentText, fontSize: wide ? 42 : 30, lineHeight: wide ? 52 : 39 }}>{free ? 'garde tout le prix.' : cfg || error ? 'avec un paiement protégé.' : ' '}</Text>
             </Text>
             <Text style={{ fontFamily: fonts.regular, color: c.textDim, fontSize: wide ? 18 : 16, lineHeight: wide ? 28 : 25 }}>
               L’acheteur paie avant la remise. Tu reçois l’argent sur ton Mobile Money une fois l’article reçu.
