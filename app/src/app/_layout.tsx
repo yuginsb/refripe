@@ -120,6 +120,7 @@ function RootStack() {
         <Stack.Protected guard={status === 'ready' || status === 'signedOut'}>
           <Stack.Screen name="annonce/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="membre/[id]" options={{ title: '' }} />
+          <Stack.Screen name="vendeurs" options={{ title: 'Vendre sur ReFripe' }} />
           <Stack.Screen name="comment-ca-marche" options={{ title: 'Comment ça marche' }} />
           <Stack.Screen name="cgu" options={{ title: 'Conditions d’utilisation' }} />
           <Stack.Screen name="cookies" options={{ title: 'Cookies' }} />

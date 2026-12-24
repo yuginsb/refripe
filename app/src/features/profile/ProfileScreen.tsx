@@ -7,6 +7,7 @@ import type { Listing } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { WEB_URL } from '@/lib/config';
 import { memberSince } from '@/lib/dates';
+import { PRELAUNCH } from '@/lib/prelaunch';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { Avatar, Button, Group, Icon, Photo, Row, Screen, Text, useToast } from '@/ui';
@@ -19,7 +20,7 @@ export function ProfileScreen() {
   const { c } = useTheme();
   const router = useRouter();
   const toast = useToast();
-  const { profile } = useSession();
+  const { profile, config } = useSession();
   const [listings, setListings] = useState<Listing[] | null>(null);
 
   useFocusEffect(useCallback(() => {
@@ -106,7 +107,9 @@ export function ProfileScreen() {
           <Row testID="profile.purchases" icon="bag-handle-outline" title="Mes achats" onPress={() => router.push('/achats')} />
           <Row testID="profile.sales" icon="cash-outline" title="Mes ventes" onPress={() => router.push('/ventes')} />
           <Row testID="profile.stats" icon="stats-chart-outline" title="Statistiques" onPress={() => router.push('/stats')} />
-          <Row testID="profile.referral" icon="gift-outline" title="Parrainage" subtitle="Invite tes proches" onPress={() => router.push('/parrainage')} />
+          {PRELAUNCH && !config?.referral.enabled ? null : (
+            <Row testID="profile.referral" icon="gift-outline" title="Parrainage" subtitle="Invite tes proches" onPress={() => router.push('/parrainage')} />
+          )}
           <Row testID="profile.help" icon="chatbubbles-outline" title="Aide" subtitle="Assistant, questions fréquentes" onPress={() => router.push('/assistant')} last />
         </Group>
       </View>

@@ -4,6 +4,7 @@
 -- Moussa / Fatou / Ndeye = membres qui signalent.
 \set ON_ERROR_STOP 1
 begin;
+update public.app_settings set value = '0.05' where key = 'commission_rate';
 
 create function pg_temp.act(p_uid uuid)
 returns void language plpgsql as $$

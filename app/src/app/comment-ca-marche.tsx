@@ -37,7 +37,7 @@ export default function CommentCaMarche() {
     { icon: 'camera-outline', title: 'Photographie', text: 'Face, dos et un détail, à la lumière du jour. Décris les défauts s’il y en a.' },
     { icon: 'pricetag-outline', title: 'Fixe ton prix', text: 'Accepte ou non les offres, choisis la main propre, la livraison à domicile ou les deux.' },
     { icon: 'cube-outline', title: 'Remets l’article', text: 'En main propre ou au coursier qui livre à domicile. L’acheteur confirme la réception d’un simple bouton.' },
-    { icon: 'wallet-outline', title: 'Reçois ton argent', text: `Sur ton numéro Mobile Money, moins la commission ReFripe de ${rate}.` },
+    { icon: 'wallet-outline', title: 'Reçois ton argent', text: cfg?.commissionRate === 0 ? 'Sur ton numéro Mobile Money, sans commission ReFripe pour le moment.' : `Sur ton numéro Mobile Money, moins la commission ReFripe de ${rate}.` },
   ];
 
   return (
@@ -62,7 +62,7 @@ export default function CommentCaMarche() {
         </View>
 
         <View style={[styles.facts, { backgroundColor: c.paperDim }, wide && { flexDirection: 'row' }]}>
-          <Fact label="Commission sur la vente" value={rate} note="Déduite au moment du versement" />
+          <Fact label="Commission sur la vente" value={rate} note={cfg?.commissionRate === 0 ? 'Aucune pour le moment' : 'Déduite au moment du versement'} />
           <Fact label="Frais de protection" value={protection}
             note={cfg && cfg.buyerFeeMin > 0 ? `Payés par l'acheteur, ${fcfa(cfg.buyerFeeMin)} minimum` : "Payés par l'acheteur"} />
           <Fact label="Livraison à domicile" value="Selon le vendeur" note="Offerte ou payante, prix affiché avant l'achat" />

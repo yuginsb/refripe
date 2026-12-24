@@ -23,7 +23,7 @@ const pct = (x: number) => `${String(Math.round(x * 1000) / 10).replace(".", ","
 /** Remplit {commission}, {fee}, {feeMin}, {escrow} avec les réglages du moment. */
 async function knowledge(admin: Admin): Promise<string> {
   const { data } = await admin.from("app_settings").select("key, value")
-    .in("key", ["commission_rate", "buyer_fee_rate", "buyer_fee_min", "escrow_hours"]);
+    .in("key", ["commission_rate", "buyer_fee_rate", "buyer_fee_min", "escrow_hours", "referral_enabled"]);
   const v: Record<string, number> = {};
   for (const r of (data ?? []) as { key: string; value: unknown }[]) v[r.key] = Number(String(r.value).replace(/"/g, ""));
   const values: Record<string, string> = {
@@ -32,7 +32,8 @@ async function knowledge(admin: Admin): Promise<string> {
     feeMin: Number.isFinite(v.buyer_fee_min) ? `${v.buyer_fee_min} FCFA` : "un minimum",
     escrow: Number.isFinite(v.escrow_hours) ? `${v.escrow_hours} h` : "72 h",
   };
-  return KNOWLEDGE.replace(/\{(commission|fee|feeMin|escrow)\}/g, (_, k: string) => values[k]);
+  const text = KNOWLEDGE.replace(/\{(commission|fee|feeMin|escrow)\}/g, (_, k: string) => values[k]);
+  return v.referral_enabled === 0 ? `${text}\n\nEn ce moment, le parrainage est fermé : ne le propose pas.` : text;
 }
 
 function systemPrompt(ref: string): string {

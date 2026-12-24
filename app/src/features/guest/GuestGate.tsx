@@ -5,6 +5,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
+import { SellerPage } from '@/features/sellers/SellerPage';
+import { PRELAUNCH } from '@/lib/prelaunch';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { Button, Icon, type IconName, Screen, Text } from '@/ui';
@@ -45,7 +47,8 @@ export function GuestGate({ kind }: { kind: GateKind }) {
 export function withAccount(kind: GateKind, Screen: ComponentType) {
   return function Gated() {
     const { status } = useSession();
-    return status === 'ready' ? <Screen /> : <GuestGate kind={kind} />;
+    if (status === 'ready') return <Screen />;
+    return PRELAUNCH && kind === 'vendre' ? <SellerPage /> : <GuestGate kind={kind} />;
   };
 }
 

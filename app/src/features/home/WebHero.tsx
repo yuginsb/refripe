@@ -25,10 +25,11 @@ const SLIDES: Slide[] = [
 
 // Colours come from the theme (theme/themes.ts): grounds match the photos' own backgrounds.
 
-export function WebHero({ onAction }: { onAction: (a: HeroAction) => void }) {
+/** `sellFirst` : catalogue vide, la bannière s'ouvre sur la vente au lieu de « Explorer la boutique ». */
+export function WebHero({ onAction, sellFirst = false }: { onAction: (a: HeroAction) => void; sellFirst?: boolean }) {
   const { wide, width } = useWebLayout();
   const { dark, hero: T, theme, c } = useTheme();
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(sellFirst ? SLIDES.findIndex((x) => x.action === 'sell') : 0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     if (paused) return undefined;

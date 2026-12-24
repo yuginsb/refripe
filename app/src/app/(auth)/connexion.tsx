@@ -5,7 +5,9 @@ import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'rea
 import { auth, MIN_PASSWORD, type CodeKind } from '@/auth/adapter';
 import { GoogleWebButton } from '@/features/auth/GoogleWebButton';
 import { GUEST_BROWSING } from '@/auth/guest';
+import { useSession } from '@/auth/AuthProvider';
 import { DEMO } from '@/lib/config';
+import { PRELAUNCH } from '@/lib/prelaunch';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 import { AppearanceButton, Button, Field, Icon, type IconName, Screen, Text, Wordmark, useWideWeb } from '@/ui';
@@ -21,9 +23,13 @@ export default function Connexion() {
   const { c, dark } = useTheme();
   const wide = useWideWeb();
   const router = useRouter();
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; pour?: string }>();
   const [mode, setMode] = useState<Mode>(params.mode === 'signup' ? 'signup' : 'login');
   useEffect(() => { if (params.mode === 'signup' || params.mode === 'login') setMode(params.mode); }, [params.mode]);
+  const { config } = useSession();
+  // Inscription courte : Google et Apple d'abord, un seul mot de passe à saisir (l'œil permet de le relire).
+  const short = PRELAUNCH && mode === 'signup';
+  const selling = PRELAUNCH && params.pour === 'vendre';
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,7 +61,7 @@ export default function Connexion() {
   const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
   const pwOk = password.length >= MIN_PASSWORD;
   const canSubmit = mode === 'login' ? emailOk && password.length > 0
-    : mode === 'signup' ? emailOk && pwOk && password === password2
+    : mode === 'signup' ? emailOk && pwOk && (short || password === password2)
       : emailOk;
 
   const submit = () => run('submit', async () => {
@@ -76,6 +82,34 @@ export default function Connexion() {
 
   const title = codeKind ? 'Vérifie tes e-mails' : mode === 'signup' ? 'Créer un compte' : mode === 'reset' ? 'Mot de passe oublié' : null;
 
+  const orLine = (label: string) => (
+    <View style={styles.or}>
+      <View style={[styles.rule, { backgroundColor: c.line }]} />
+      <Text variant="footnote" tone="dim">{label}</Text>
+      <View style={[styles.rule, { backgroundColor: c.line }]} />
+    </View>
+  );
+  const social = (
+    <View style={{ gap: space.sm }}>
+      {Platform.OS === 'web' && !DEMO ? (
+        // Site : bouton officiel Google (affiche refripe.ci) ; l'ancien bouton reste en secours.
+        <GoogleWebButton dark={dark} disabled={busy === 'google'}
+          onCredential={(token, nonce) => run('google', () => auth.signInWithGoogleIdToken(token, nonce))}
+          fallback={(
+            <OAuthButton testID="login.google" label="Continuer avec Google" logo="logo-google" busy={busy === 'google'}
+              onPress={() => run('google', () => auth.signInWithGoogle())} />
+          )} />
+      ) : (
+        <OAuthButton testID="login.google" label="Continuer avec Google" logo="logo-google" busy={busy === 'google'}
+          onPress={() => run('google', () => auth.signInWithGoogle())} />
+      )}
+      {apple ? (
+        <OAuthButton testID="login.apple" label="Continuer avec Apple" logo="logo-apple" busy={busy === 'apple'}
+          onPress={() => run('apple', () => auth.signInWithApple())} />
+      ) : null}
+    </View>
+  );
+
   return (
     <Screen edges={['top', 'bottom']}>
       {wide && !GUEST_BROWSING ? null : (
@@ -89,7 +123,14 @@ export default function Connexion() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.hero}>
           <Wordmark size={36} />
-          <Text variant="body" tone="dim" center>La fripe près de chez toi.</Text>
+          {selling && !codeKind && mode !== 'reset' ? (
+            <>
+              <Text variant="title" center style={{ marginTop: 8 }}>{mode === 'signup' ? 'Crée ton compte pour vendre' : 'Connecte-toi pour vendre'}</Text>
+              <Text variant="body" tone="dim" center>
+                {config?.commissionRate === 0 ? 'C’est gratuit, et sans commission pour le moment.' : 'Créer un compte et publier, c’est gratuit.'}
+              </Text>
+            </>
+          ) : <Text variant="body" tone="dim" center>La fripe près de chez toi.</Text>}
         </View>
 
         {!codeKind && mode !== 'reset' ? (
@@ -104,6 +145,8 @@ export default function Connexion() {
           </View>
         ) : title ? <Text variant="title3" style={{ marginBottom: space.md }}>{title}</Text> : null}
 
+        {short && !codeKind ? <>{social}{orLine('ou avec ton e-mail')}</> : null}
+
         <View style={{ gap: space.md }}>
           {!codeKind ? (
             <>
@@ -116,7 +159,7 @@ export default function Connexion() {
                   hint={mode === 'signup' ? `${MIN_PASSWORD} caractères minimum` : undefined}
                   error={mode === 'signup' && password && !pwOk ? `${MIN_PASSWORD} caractères minimum` : null} />
               ) : null}
-              {mode === 'signup' ? (
+              {mode === 'signup' && !short ? (
                 <PasswordField testID="login.password2" label="Confirme le mot de passe" value={password2} onChange={setPassword2}
                   show={showPassword} onToggle={() => setShowPassword(!showPassword)} autoComplete="new-password"
                   error={password2 && password2 !== password ? 'Les deux mots de passe sont différents' : null} />
@@ -153,33 +196,7 @@ export default function Connexion() {
           {DEMO ? <Text variant="footnote" tone="dim" center>Démo : awa@refripe.demo / refripe123, code 123456</Text> : null}
         </View>
 
-        {!codeKind && mode !== 'reset' ? (
-          <>
-            <View style={styles.or}>
-              <View style={[styles.rule, { backgroundColor: c.line }]} />
-              <Text variant="footnote" tone="dim">ou</Text>
-              <View style={[styles.rule, { backgroundColor: c.line }]} />
-            </View>
-            <View style={{ gap: space.sm }}>
-              {Platform.OS === 'web' && !DEMO ? (
-                // Site : bouton officiel Google (affiche refripe.ci) ; l'ancien bouton reste en secours.
-                <GoogleWebButton dark={dark} disabled={busy === 'google'}
-                  onCredential={(token, nonce) => run('google', () => auth.signInWithGoogleIdToken(token, nonce))}
-                  fallback={(
-                    <OAuthButton testID="login.google" label="Continuer avec Google" logo="logo-google" busy={busy === 'google'}
-                      onPress={() => run('google', () => auth.signInWithGoogle())} />
-                  )} />
-              ) : (
-                <OAuthButton testID="login.google" label="Continuer avec Google" logo="logo-google" busy={busy === 'google'}
-                  onPress={() => run('google', () => auth.signInWithGoogle())} />
-              )}
-              {apple ? (
-                <OAuthButton testID="login.apple" label="Continuer avec Apple" logo="logo-apple" busy={busy === 'apple'}
-                  onPress={() => run('apple', () => auth.signInWithApple())} />
-              ) : null}
-            </View>
-          </>
-        ) : null}
+        {!codeKind && mode !== 'reset' && !short ? <>{orLine('ou')}{social}</> : null}
       </KeyboardAvoidingView>
     </Screen>
   );

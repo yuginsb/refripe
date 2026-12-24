@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { admin, type AdminSetting } from '@/api/admin';
+import { PRELAUNCH } from '@/lib/prelaunch';
 import { useLoad } from '@/lib/useLoad';
 import { Button, ErrorState, Field, Loading, Text, useToast } from '@/ui';
 
+import { FEE_KEYS } from './feeSettings';
+import { FeesSection } from './FeesSection';
 import { Item, StaffScreen, shortDate } from './common';
 
 /** JSON shown and typed as text: 0.05, 3, true, ["arme", "drogue"]. */
@@ -17,11 +20,18 @@ export function SettingsAdminScreen() {
       {() => {
         if (error && !data) return <ErrorState error={error} onRetry={reload} />;
         if (!data) return <Loading />;
+        const rest = PRELAUNCH ? data.filter((s) => !FEE_KEYS.has(s.key)) : data;
         return (
           <View>
+            {PRELAUNCH ? (
+              <>
+                <FeesSection settings={data} onSaved={(key, value) => setData((d) => (d ?? data).map((x) => (x.key === key ? { ...x, value, updatedAt: new Date().toISOString() } : x)))} />
+                <Text variant="title3">Autres réglages</Text>
+              </>
+            ) : null}
             <Text variant="footnote" tone="dim">Chaque changement est inscrit au journal avec l'ancienne valeur.</Text>
-            {data.map((s, i) => (
-              <SettingItem key={s.key} s={s} last={i === data.length - 1}
+            {rest.map((s, i) => (
+              <SettingItem key={s.key} s={s} last={i === rest.length - 1}
                 onSaved={(n) => setData(data.map((x) => (x.key === n.key ? n : x)))} />
             ))}
           </View>

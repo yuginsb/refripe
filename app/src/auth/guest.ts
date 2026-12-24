@@ -3,6 +3,7 @@
 // then comes back to where the person was.
 import { usePathname, useRouter, type Href } from 'expo-router';
 import { useCallback } from 'react';
+import { Platform } from 'react-native';
 
 import { useSession } from './AuthProvider';
 
@@ -10,11 +11,25 @@ import { useSession } from './AuthProvider';
 export const GUEST_BROWSING = true;
 
 let pendingReturn: string | null = null;
+// Site : la page de retour est aussi gardée dans l'onglet, pour survivre à un rechargement ou à la
+// redirection Google / Apple. Le stockage peut être bloqué : la mémoire suffit alors.
+const KEY = 'refripe.return';
+const store = () => { try { return Platform.OS === 'web' && typeof window !== 'undefined' ? window.sessionStorage : null; } catch { return null; } };
+function setReturn(path: string | null) {
+  pendingReturn = path;
+  try { if (path) store()?.setItem(KEY, path); else store()?.removeItem(KEY); } catch { /* mémoire seule */ }
+}
+/** La page de retour, sans la consommer. Seulement un chemin de ce site. */
+export function peekReturnPath(): string | null {
+  let p = pendingReturn;
+  if (!p) { try { p = store()?.getItem(KEY) ?? null; } catch { p = null; } }
+  return p && /^\/(?![/\\])/.test(p) ? p : null;
+}
 
 /** Where to go back after sign-in (read once). */
 export function takeReturnPath(): string | null {
-  const p = pendingReturn;
-  pendingReturn = null;
+  const p = peekReturnPath();
+  setReturn(null);
   return p;
 }
 
@@ -23,8 +38,10 @@ export function useAskSignIn() {
   const router = useRouter();
   const pathname = usePathname();
   return useCallback((mode: 'login' | 'signup' = 'login', returnTo?: string) => {
-    pendingReturn = returnTo ?? (pathname && pathname !== '/connexion' ? pathname : null);
-    router.push({ pathname: '/connexion', params: { mode } } as unknown as Href);
+    const back = returnTo ?? (pathname && pathname !== '/connexion' ? pathname : null);
+    setReturn(back);
+    // « pour=vendre » : l'écran d'inscription parle alors de vente.
+    router.push({ pathname: '/connexion', params: { mode, pour: back === '/vendre' ? 'vendre' : undefined } } as unknown as Href);
   }, [router, pathname]);
 }
 

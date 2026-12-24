@@ -20,6 +20,17 @@ export default function Root({ children }: PropsWithChildren) {
         <ScrollViewStyleReset />
         {/* Thin, even rendering (Mac/dark mode draws light-on-dark text heavier without it). */}
         <style dangerouslySetInnerHTML={{ __html: 'html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}' }} />
+        {/* Aperçu du lien (WhatsApp, Facebook…) : lu dans le HTML, sans exécuter la page. L'aperçu propre à
+            /vendeurs est posé par scripts/cloudflare-pages-prep.sh. */}
+        <meta property="og:site_name" content="ReFripe" />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="fr_FR" />
+        <meta property="og:title" content="ReFripe, la fripe en ligne à Abidjan" />
+        <meta property="og:description" content="Achète et vends des vêtements de seconde main entre particuliers, avec un paiement protégé." />
+        <meta property="og:image" content="https://refripe.ci/partage.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
         {headNodes}
         {/* « Re » icon; ThemeProvider swaps it between the light and dark versions with the site's mode. */}
         <link rel="icon" type="image/png" sizes="192x192" href="/favicon-dark.png" />

@@ -84,6 +84,7 @@ export function ReferralScreen() {
     <Screen edges={['bottom']}>
       <Stack.Screen options={{ title: 'Parrainage' }} />
       <View style={{ gap: space.xl, paddingTop: space.md }}>
+        {info.enabled ? (
         <View style={{ gap: 6 }}>
           <Text variant="title3">Invite tes proches</Text>
           <Text variant="body" tone="dim">
@@ -91,6 +92,7 @@ export function ReferralScreen() {
             si tu vends, ou un achat sans frais sinon.
           </Text>
         </View>
+        ) : null}
 
         {info.enabled ? (
           <View style={{ gap: space.md }}>
@@ -130,7 +132,7 @@ export function ReferralScreen() {
 
         {info.referredBy ? (
           <Text variant="callout" tone="dim" testID="referral.referredBy">Parrainé avec le code {info.referredBy}</Text>
-        ) : info.canApplyCode ? (
+        ) : info.enabled && info.canApplyCode ? (
           <View style={{ gap: space.sm }}>
             <Text variant="headline">On t’a donné un code ?</Text>
             <Field
@@ -154,10 +156,10 @@ export function ReferralScreen() {
           </View>
         ) : null}
 
-        <Text variant="footnote" tone="dim">
+        {info.enabled ? <Text variant="footnote" tone="dim">
           Le parrain est récompensé quand le premier achat du filleul (dès {fcfa(info.minOrder)}) est reçu. Les avantages durent
           {' '}{info.perkDays} jours et ne s’appliquent pas aux ventes entre parrain et filleul.
-        </Text>
+        </Text> : null}
       </View>
     </Screen>
   );
