@@ -5,7 +5,10 @@ do $$
 declare
   o record; o2 record; st record; staff_id uuid; v jsonb; n int;
 begin
-  assert (select value::text from public.app_settings where key = 'commission_rate') in ('0.05', '"0.05"'), 'commission à 5 %';
+  -- Pré-lancement (migration 20261224000001) : commission à 0, parrainage fermé, frais acheteur inchangés.
+  assert (public.app_config() ->> 'commission_rate')::numeric = 0, 'commission à 0';
+  assert (public.app_config() -> 'referral' ->> 'enabled') = 'false', 'parrainage fermé';
+  assert (public.app_config() ->> 'buyer_fee_rate')::numeric = 0.03 and (public.app_config() ->> 'buyer_fee_min')::int = 150, 'frais acheteur inchangés';
 
   -- S1 : commande payée chez un vrai prestataire, terminée → versement au vendeur.
   select * into o from public.orders where status not in ('COMPLETED', 'REFUNDED') order by created_at limit 1;

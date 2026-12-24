@@ -86,13 +86,13 @@ export const ANSWERS: Answer[] = [
   // Vendre
   {
     id: 'vendre', q: 'Comment vendre un article ?',
-    a: "Appuie sur **Vendre** : des photos prises à la lumière du jour, le type d'article, la taille, l'état, les défauts éventuels et ton prix. Ton annonce est en ligne tout de suite.",
+    a: "Appuie sur **Vendre** : des photos prises à la lumière du jour, le type d'article, la taille, l'état, les défauts éventuels et ton prix. L'équipe relit tes premières annonces avant de les afficher ; les suivantes sont en ligne tout de suite.",
     keys: ['vendre', 'publier', 'mettre en vente', 'annonce', 'deposer', 'poster', 'creer une annonce', 'vente'],
     link: { label: 'Vendre un article', href: '/(tabs)/vendre' },
   },
   {
     id: 'commission', q: 'Combien ça coûte de vendre ?',
-    a: "Publier est gratuit. ReFripe prend une commission de {commission} sur le prix de vente, déduite au moment où tu es payé. Elle est affichée avant que tu publies.",
+    a: "Publier est gratuit. La commission de ReFripe sur le prix de vente est de {commission} en ce moment. Elle est toujours affichée avant que tu publies.",
     keys: ['commission', 'gratuit', 'combien ca coute', 'frais vendeur', 'pourcentage', 'cout de vente', 'payant'],
   },
   {

@@ -135,7 +135,7 @@ export function TopNav() {
 
         <View style={styles.right}>
           <View style={{ marginRight: 8 }}>
-            <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => { if (!signedIn) { ask('signup', '/vendre'); return; } requestNewSale(); goTab('/vendre'); }} />
+            <Button testID="nav.vendre" title="Vendre" icon="add" small onPress={() => { if (!signedIn) { router.push('/vendeurs'); return; } requestNewSale(); goTab('/vendre'); }} />
           </View>
           {signedIn ? ICONS.map(iconBtn) : iconBtn(ICONS[2])}
           {compact ? null : <AppearanceButton compact testID="nav.appearance" />}

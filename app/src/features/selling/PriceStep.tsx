@@ -50,7 +50,7 @@ export function PriceStep({
             <Text variant="body" testID="sell.net">
               Tu reçois <Text variant="price" tone="money">{fcfa(net)}</Text>
             </Text>
-            <Text variant="footnote" tone="dim">Commission ReFripe {percent(config.commissionRate)} : {fcfa(commission)}</Text>
+            <Text variant="footnote" tone="dim">{config.commissionRate > 0 ? `Commission ReFripe ${percent(config.commissionRate)} : ${fcfa(commission)}` : 'Aucune commission : tu gardes tout le prix'}</Text>
           </View>
         ) : null}
       </View>

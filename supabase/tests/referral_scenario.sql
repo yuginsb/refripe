@@ -10,6 +10,9 @@ begin;
 
 -- Modération (12/2026) : publication sans vérification préalable dans ce scénario.
 update public.app_settings set value = '0' where key = 'mod_review_first_listings';
+-- Ce scénario vérifie le parrainage ouvert et la commission de 5 % (tous deux à 0 pendant le pré-lancement).
+update public.app_settings set value = '0.05' where key = 'commission_rate';
+update public.app_settings set value = '1' where key = 'referral_enabled';
 
 create function pg_temp.act(p_uid uuid)
 returns void language plpgsql as $$

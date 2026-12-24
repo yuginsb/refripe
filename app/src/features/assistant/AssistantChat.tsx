@@ -62,6 +62,10 @@ export function AssistantChat({ onNavigate }: { onNavigate?: () => void }) {
     push({ from: 'me', text });
     const r = picked ? { kind: 'answer' as const, answer: picked, related: [] } : reply(text);
     if (r.kind === 'answer') {
+      if (r.answer.id === 'parrainage' && config && !config.referral.enabled) {
+        push({ from: 'bot', text: 'Le parrainage est fermé pour le moment.' });
+        return;
+      }
       push({ from: 'bot', text: fillFees(r.answer.a, fees), link: r.answer.link, chips: r.related.length ? r.related : undefined });
       return;
     }

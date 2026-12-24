@@ -22,6 +22,13 @@ function state(db: DemoDB): DemoAdminState {
       log: [],
       settings: {
         commission_rate: { value: db.config.commissionRate, description: 'Commission vendeuse', updatedAt: at },
+        buyer_fee_rate: { value: db.config.buyerFeeRate, description: 'Frais de protection', updatedAt: at },
+        buyer_fee_min: { value: db.config.buyerFeeMin, description: 'Frais de protection minimum', updatedAt: at },
+        referral_enabled: { value: db.config.referral.enabled ? 1 : 0, description: 'Parrainage ouvert (1) ou fermé (0)', updatedAt: at },
+        referral_seller_sales: { value: db.config.referral.sellerSales, description: 'Ventes sans commission par filleul', updatedAt: at },
+        referral_perk_days: { value: db.config.referral.perkDays, description: 'Durée d’un avantage (jours)', updatedAt: at },
+        referral_min_order: { value: db.config.referral.minOrder, description: 'Premier achat minimum', updatedAt: at },
+        referral_max_rewards_per_month: { value: db.config.referral.monthlyCap, description: 'Filleuls récompensés sur 30 jours', updatedAt: at },
         mod_review_first_listings: { value: 3, description: 'Premières annonces vérifiées avant publication', updatedAt: at },
         mod_report_hide_threshold: { value: 3, description: 'Signalements qui masquent une annonce', updatedAt: at },
         mod_banned_words: { value: ['arme', 'drogue', 'contrefacon'], description: 'Mots qui mettent une annonce en vérification', updatedAt: at },

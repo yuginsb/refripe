@@ -3,6 +3,11 @@
 Version 1, décembre 2026. Migration : `supabase/migrations/20261212000004_fees_and_referral.sql`.
 Tous les chiffres ci-dessous sont des réglages de `public.app_settings`, modifiables sans nouvelle version de l'app.
 
+> **Pré-lancement (24 décembre 2026)** : commission vendeur à **0 %** et parrainage **fermé**
+> (`20261224000001_prelaunch_fees.sql`). Les frais de protection de l'acheteur (3 %, 150 FCFA minimum) restent, pour
+> couvrir les frais SasPay. Les valeurs ci-dessous sont celles d'origine. Pour changer la commission, les frais,
+> l'ouverture ou les modalités du parrainage : site > Réglages > Espace équipe > Réglages (rôle admin).
+
 ## 1. Principe
 
 Le parrainage ne verse jamais d'argent. Il **retire des frais** :

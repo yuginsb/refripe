@@ -21,7 +21,7 @@ const COLUMNS: { title: string; links: { label: string; href: Href }[] }[] = [
   { title: 'Découvrir', links: [
     { label: 'Comment ça marche ?', href: '/comment-ca-marche' },
     { label: 'Applications mobiles', href: '/a-propos#applications-mobiles' as Href },
-    { label: 'Vendre un article', href: '/vendre' },
+    { label: 'Vendre sur ReFripe', href: '/vendeurs' },
   ] },
   { title: 'Aide', links: [
     { label: 'Centre d’aide', href: '/aide' },

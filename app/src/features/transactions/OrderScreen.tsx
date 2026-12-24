@@ -124,7 +124,7 @@ export function OrderScreen() {
       ? `Paiement protégé, versé à ${sellerName} dans ${countdown(order.escrowReleaseAt, now).replace(/ /g, '\u00a0')}`
       : `Paiement protégé jusqu'à la réception`} />;
   } else if (!buyer && order.status !== 'CANCELLED' && order.status !== 'PAYMENT_PENDING' && order.status !== 'REFUNDED') {
-    banner = <Banner testID="order.banner" icon="cash-outline" text={`${order.status === 'COMPLETED' ? 'Tu as reçu' : 'Tu reçois'} ${fcfa(order.sellerNet)} (commission ${percent(order.commissionRate)})`} />;
+    banner = <Banner testID="order.banner" icon="cash-outline" text={`${order.status === 'COMPLETED' ? 'Tu as reçu' : 'Tu reçois'} ${fcfa(order.sellerNet)}${order.commissionRate > 0 ? ` (commission ${percent(order.commissionRate)})` : ', sans commission'}`} />;
   }
 
   return (

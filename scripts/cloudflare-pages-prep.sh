@@ -20,6 +20,13 @@ while IFS= read -r f; do
 done < <(find "$D" -name '\[*\].html' -not -path '*/_expo/*')
 [ -f "$D/+not-found.html" ] && cp "$D/+not-found.html" "$D/404.html"
 cat "$D/_redirects"
+# Aperçu WhatsApp / Facebook de la page vendeurs (refripe.ci/vendeurs) : titre et texte à elle.
+if [ -f "$D/vendeurs.html" ]; then
+  sed -i -E \
+    -e 's#(property="og:title" content=")[^"]*#\1Vends ta fripe à Abidjan avec ReFripe#' \
+    -e 's#(property="og:description" content=")[^"]*#\1L’acheteur paie avant la remise. Tu reçois ton argent par Mobile Money une fois l’article reçu.#' \
+    "$D/vendeurs.html"
+fi
 # Liens qui ouvrent l'appli : le fichier d'association Apple (sans extension) doit être servi en JSON.
 if [ -f "$D/.well-known/apple-app-site-association" ]; then
   cat >> "$D/_headers" <<'H'

@@ -6,6 +6,8 @@ import { repo } from '@/api';
 import type { CountryCode, Sex } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
 import { LocationFields, placeOk, type Place } from '@/features/profile/LocationFields';
+import { peekReturnPath } from '@/auth/guest';
+import { PRELAUNCH } from '@/lib/prelaunch';
 import { USERNAME_RE } from '@/lib/usernames';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -27,6 +29,9 @@ export default function CompleteProfile() {
   const country: CountryCode = place.country;
   const [adult, setAdult] = useState(false);
   const [username, setUsername] = useState('');
+  // Inscription courte : le pseudo est proposé, son champ ne s'ouvre que si on veut le changer (ou s'il est refusé).
+  const [editUsername, setEditUsername] = useState(!PRELAUNCH);
+  const [selling] = useState(() => PRELAUNCH && peekReturnPath() === '/vendre');
   const [touchedUsername, setTouchedUsername] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [check, setCheck] = useState<Check>('idle');
@@ -42,7 +47,8 @@ export default function CompleteProfile() {
       repo.suggestUsernames(firstName, lastName, country).then((list) => {
         setSuggestions(list);
         if (!touchedUsername && list[0]) setUsername(list[0]);
-      }).catch(() => {});
+        if (!list.length) setEditUsername(true);
+      }).catch(() => setEditUsername(true));
     }, 350);
     return () => clearTimeout(t);
   }, [firstName, lastName, country, touchedUsername]);
@@ -61,13 +67,14 @@ export default function CompleteProfile() {
   }, [username]);
 
 
-  const ok = firstName.trim().length > 0 && lastName.trim().length > 0 && !!sex && check === 'free' && placeOk(place) && adult && phoneOk;
+  // Nom et genre : demandés plus tard, dans « Modifier le profil ».
+  const ok = firstName.trim().length > 0 && (PRELAUNCH || (lastName.trim().length > 0 && !!sex)) && check === 'free' && placeOk(place) && adult && phoneOk;
 
   const submit = async () => {
     setBusy(true); setError(null);
     try {
       await repo.completeSignup({ firstName: firstName.trim(), username: username.trim(), country, city: place.city.trim(), district: place.district.trim(), isAdultConfirmed: adult, sex });
-      await repo.saveDetails({ lastName: lastName.trim(), birthDate: null }).catch(() => {});
+      if (lastName.trim()) await repo.saveDetails({ lastName: lastName.trim(), birthDate: null }).catch(() => {});
       const e164 = normalizePhone(phoneDigits, 'Abidjan');
       if (e164) await repo.setPaymentPhone(e164);
       await refreshProfile();
@@ -77,19 +84,21 @@ export default function CompleteProfile() {
   };
 
   const usernameHint = { idle: 'Visible par tous', checking: 'Vérification…', free: 'Disponible', taken: '', invalid: '' }[check];
+  const usernameOpen = editUsername || check === 'taken' || check === 'invalid';
   const usernameError = check === 'taken' ? 'Déjà pris, choisis-en un autre' : check === 'invalid' ? '3 caractères min. : lettres, chiffres, _ ou .' : null;
 
   return (
     <Screen edges={['bottom']} bottom={<Button testID="signup.submit" title="Créer mon compte" disabled={!ok} loading={busy} onPress={submit} />}>
       <View style={{ gap: space.lg, paddingTop: space.lg }}>
+        {selling ? <Text variant="body" tone="dim">Dernière étape avant ta première annonce.</Text> : null}
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <View style={{ flex: 1 }}>
             <Field testID="signup.firstName" label="Prénom" value={firstName} onChangeText={setFirstName} autoComplete="given-name" maxLength={40} />
           </View>
-          <View style={{ flex: 1 }}>
+          {PRELAUNCH ? null : <View style={{ flex: 1 }}>
             <Field testID="signup.lastName" label="Nom" value={lastName} onChangeText={setLastName} autoComplete="family-name" maxLength={40}
               hint="Jamais affiché publiquement" />
-          </View>
+          </View>}
         </View>
 
         <Field testID="signup.phone" label="Téléphone" value={phone} onChangeText={setPhone}
@@ -97,16 +106,23 @@ export default function CompleteProfile() {
           hint="Pour recevoir l’argent de tes ventes. Jamais affiché publiquement."
           error={phoneDigits.length >= 10 && !phoneOk ? 'Numéro à 10 chiffres commençant par 0' : null} />
 
-        <View style={{ gap: 8 }}>
+        {PRELAUNCH ? null : <View style={{ gap: 8 }}>
           <Text variant="subheadline" tone="dim">Genre</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Chip testID="signup.sex.f" label="Femme" selected={sex === 'f'} onPress={() => setSex('f')} />
             <Chip testID="signup.sex.m" label="Homme" selected={sex === 'm'} onPress={() => setSex('m')} />
           </View>
           <Text variant="footnote" tone="dim">Pour écrire « vendeuse » ou « vendeur » sur tes annonces.</Text>
-        </View>
+        </View>}
 
-        <View style={{ gap: 8 }}>
+        {!usernameOpen ? (
+          username ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text testID="signup.usernameLine" variant="body" tone="dim" style={{ flexShrink: 1 }}>Ton pseudo : <Text variant="headline">{username}</Text></Text>
+              <Button testID="signup.usernameEdit" title="Changer" kind="ghost" small onPress={() => setEditUsername(true)} />
+            </View>
+          ) : null
+        ) : <View style={{ gap: 8 }}>
           <Field testID="signup.username" label="Pseudo" value={username} autoCapitalize="none" autoCorrect={false} maxLength={30}
             onChangeText={(t) => { setTouchedUsername(true); setUsername(t.replace(/\s/g, '')); }}
             hint={usernameHint} error={usernameError} />
@@ -118,7 +134,7 @@ export default function CompleteProfile() {
               ))}
             </View>
           ) : null}
-        </View>
+        </View>}
 
         <LocationFields testID="signup" value={place} onChange={setPlace} />
 

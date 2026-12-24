@@ -17,6 +17,7 @@ import { GenderTabs, QuickFilters, SearchBox } from '@/features/catalog/componen
 import { ZeroResults } from '@/features/catalog/components/ZeroResults';
 import { activeFilterCount, filterStore, useFilters } from '@/features/catalog/filters';
 import { useFeed } from '@/features/catalog/useFeed';
+import { PRELAUNCH } from '@/lib/prelaunch';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { Button, Chip, CountPin, ErrorState, Icon, Loading, Screen, Text, WebFooter, Wordmark, useWebLayout, useWideWeb } from '@/ui';
@@ -65,7 +66,7 @@ export default function Accueil() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const toGrid = () => setTimeout(() => listRef.current?.scrollToIndex({ index: 0, viewOffset: 24, animated: true }), 50);
   const onHero = (a: HeroAction) => {
-    if (a === 'sell') { if (signedIn) router.push('/vendre'); else askSignIn('signup', '/vendre'); return; }
+    if (a === 'sell') { if (signedIn) router.push('/vendre'); else if (PRELAUNCH) router.push('/vendeurs'); else askSignIn('signup', '/vendre'); return; }
     if (a === 'how') { router.push('/comment-ca-marche'); return; }
     if (a === 'new') filterStore.patch({ sort: 'recent' });
     toGrid();
@@ -155,8 +156,8 @@ export default function Accueil() {
           testID="home.grid"
           listings={feed.items}
           // No items yet (or none matching): the banner stays; the « Toutes les annonces » head goes.
-          header={feed.items.length ? header : WEB && browsing ? <View style={{ paddingHorizontal: wide ? 10 : 6 }}><WebHero onAction={onHero} /></View> : null}
-          empty={<ZeroResults filters={filters} onClearAll={clearAll} />}
+          header={feed.items.length ? header : WEB && browsing ? <View style={{ paddingHorizontal: wide ? 10 : 6 }}><WebHero onAction={onHero} sellFirst={PRELAUNCH} /></View> : null}
+          empty={PRELAUNCH && browsing ? <FirstSellers onSell={() => onHero('sell')} /> : <ZeroResults filters={filters} onClearAll={clearAll} />}
           refreshing={feed.refreshing}
           onRefresh={feed.refresh}
           onEndReached={feed.loadMore}
@@ -165,6 +166,17 @@ export default function Accueil() {
         />
       )}
     </Screen>
+  );
+}
+
+/** Catalogue encore vide : on le dit, et on invite à vendre. */
+function FirstSellers({ onSell }: { onSell: () => void }) {
+  return (
+    <View testID="home.firstSellers" style={{ paddingVertical: 48, paddingHorizontal: 16, alignItems: 'center', gap: 12 }}>
+      <Text variant="title" center>Les premières pièces arrivent bientôt</Text>
+      <Text variant="body" tone="dim" center style={{ maxWidth: 460 }}>ReFripe ouvre à Abidjan et cherche ses premiers vendeurs. Tu as des vêtements à vendre ? Commence maintenant.</Text>
+      <Button testID="home.firstSellers.cta" title="Vendre sur ReFripe" onPress={onSell} />
+    </View>
   );
 }
 
