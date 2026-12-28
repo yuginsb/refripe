@@ -79,6 +79,31 @@ jobs:
           supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" PAYMENT_MODE=live APP_URL_SCHEME=refripe
           supabase secrets unset --project-ref "$SUPABASE_PROJECT_REF" SANDBOX_WEBHOOK_SECRET </dev/null >/dev/null 2>&1 || true
 
+      - name: Modèles des e-mails de connexion (vouvoiement)
+        run: |
+          # Objets et contenus lus dans supabase/config.toml et supabase/templates, envoyés à Supabase.
+          python3 - <<'EOF'
+          import json, os, re, urllib.request
+          kinds = {"confirmation": "confirmation", "magic_link": "magic_link", "recovery": "recovery",
+                   "invite": "invite", "email_change": "email_change", "reauthentication": "reauthentication"}
+          toml = open("supabase/config.toml", encoding="utf-8").read()
+          body = {}
+          for k, api in kinds.items():
+              m = re.search(r"\[auth\.email\.template\." + k + r"\]\s*subject\s*=\s*\"([^\"]*)\"", toml)
+              path = f"supabase/templates/{k}.html"
+              if not m or not os.path.exists(path): continue
+              body[f"mailer_subjects_{api}"] = m.group(1)
+              body[f"mailer_templates_{api}_content"] = open(path, encoding="utf-8").read()
+          req = urllib.request.Request(f"https://api.supabase.com/v1/projects/{os.environ['SUPABASE_PROJECT_REF']}/config/auth",
+              data=json.dumps(body).encode(), method="PATCH",
+              headers={"Authorization": f"Bearer {os.environ['SUPABASE_ACCESS_TOKEN']}", "Content-Type": "application/json", "User-Agent": "refripe-backend"})
+          try:
+              urllib.request.urlopen(req, timeout=60)
+              print("Modèles envoyés :", ", ".join(sorted(k.replace("mailer_subjects_", "") for k in body if k.startswith("mailer_subjects_"))))
+          except urllib.error.HTTPError as e:
+              print("::warning::Modèles e-mail non envoyés :", e.code, e.read().decode()[:300])
+          EOF
+
       - name: Set auth site address (refripe.ci)
         run: |
           # Adresse du site pour la connexion (liens et retours Google / Apple) : https://refripe.ci.

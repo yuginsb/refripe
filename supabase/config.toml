@@ -70,6 +70,18 @@ content_path = "./supabase/templates/magic_link.html"
 subject = "Votre code pour changer de mot de passe"
 content_path = "./supabase/templates/recovery.html"
 
+[auth.email.template.invite]
+subject = "Vous êtes invité sur ReFripe"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.email_change]
+subject = "Confirmez votre nouvelle adresse e-mail"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.reauthentication]
+subject = "Votre code de vérification ReFripe"
+content_path = "./supabase/templates/reauthentication.html"
+
 # Connexion par SMS (app Swift v1–v3, gelée). Conservée pour les comptes existants et le seed.
 [auth.sms]
 enable_signup = true
