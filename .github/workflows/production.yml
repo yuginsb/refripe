@@ -100,6 +100,30 @@ jobs:
            where p.id is null order by u.created_at desc limit 15;
           EOF
 
+      - name: Journal des inscriptions (appels complete_signup des dernières 24 h)
+        if: inputs.action == 'inscriptions'
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request, urllib.parse, datetime
+          now = datetime.datetime.utcnow()
+          sql = ("select timestamp, r.method, r.path, s.status_code from edge_logs "
+                 "cross join unnest(metadata) as m cross join unnest(m.request) as r cross join unnest(m.response) as s "
+                 "where r.path like '%/rpc/complete_signup%' or r.path like '%/rpc/set_payment_phone%' or r.path like '%/rpc/save_details%' "
+                 "or (r.path like '%/profiles%' and s.status_code >= 400) order by timestamp desc limit 60")
+          q = urllib.parse.urlencode({"sql": sql, "iso_timestamp_start": (now - datetime.timedelta(hours=24)).isoformat() + "Z",
+                                      "iso_timestamp_end": now.isoformat() + "Z"})
+          req = urllib.request.Request(f"https://api.supabase.com/v1/projects/{os.environ['REF']}/analytics/endpoints/logs.all?{q}",
+                                       headers={"Authorization": f"Bearer {os.environ['SUPABASE_ACCESS_TOKEN']}", "User-Agent": "refripe-production"})
+          try:
+              rows = json.load(urllib.request.urlopen(req, timeout=60)).get("result") or []
+          except urllib.error.HTTPError as e:
+              print("Erreur :", e.code, e.read().decode()[:300]); rows = []
+          for r in rows:
+              t = datetime.datetime.utcfromtimestamp(int(r["timestamp"]) / 1e6) + datetime.timedelta(hours=1)
+              print(t.strftime("%d/%m %H:%M:%S"), r.get("method"), r.get("path"), r.get("status_code"))
+          print(len(rows), "appels")
+          EOF
+
       - name: Dernières annonces
         if: inputs.action == 'annonces'
         run: |
