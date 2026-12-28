@@ -108,7 +108,7 @@ jobs:
           now = datetime.datetime.utcnow()
           sql = ("select timestamp, r.method, r.path, s.status_code from edge_logs "
                  "cross join unnest(metadata) as m cross join unnest(m.request) as r cross join unnest(m.response) as s "
-                 "where r.path like '%/rpc/complete_signup%' or r.path like '%/rpc/set_payment_phone%' or r.path like '%/rpc/save_details%' "
+                 "where r.path like '%/rpc/%' or r.path like '%/rpc/set_payment_phone%' or r.path like '%/rpc/save_details%' "
                  "or (r.path like '%/profiles%' and s.status_code >= 400) order by timestamp desc limit 60")
           q = urllib.parse.urlencode({"sql": sql, "iso_timestamp_start": (now - datetime.timedelta(hours=24)).isoformat() + "Z",
                                       "iso_timestamp_end": now.isoformat() + "Z"})
