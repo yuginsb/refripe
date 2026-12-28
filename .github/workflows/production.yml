@@ -106,21 +106,28 @@ jobs:
           python3 - <<'EOF'
           import json, os, urllib.request, urllib.parse, datetime
           now = datetime.datetime.utcnow()
-          sql = ("select timestamp, r.method, r.path, s.status_code from edge_logs "
-                 "cross join unnest(metadata) as m cross join unnest(m.request) as r cross join unnest(m.response) as s "
-                 "where r.path like '%/rpc/%' or r.path like '%/rpc/set_payment_phone%' or r.path like '%/rpc/save_details%' "
-                 "or (r.path like '%/profiles%' and s.status_code >= 400) order by timestamp desc limit 60")
+          sql = ("select timestamp, event_message from edge_logs "
+                 "where regexp_contains(event_message, 'complete_signup|set_payment_phone|save_details|/rest/v1/profiles|/auth/v1/token') "
+                 "order by timestamp desc limit 120")
           q = urllib.parse.urlencode({"sql": sql, "iso_timestamp_start": (now - datetime.timedelta(hours=24)).isoformat() + "Z",
                                       "iso_timestamp_end": now.isoformat() + "Z"})
           req = urllib.request.Request(f"https://api.supabase.com/v1/projects/{os.environ['REF']}/analytics/endpoints/logs?{q}",
                                        headers={"Authorization": f"Bearer {os.environ['SUPABASE_ACCESS_TOKEN']}", "User-Agent": "refripe-production"})
           try:
-              rows = json.load(urllib.request.urlopen(req, timeout=60)).get("result") or []
+              res = json.load(urllib.request.urlopen(req, timeout=60))
+              if res.get("error"): print("Erreur requête :", str(res.get("error"))[:200])
+              rows = res.get("result") or []
           except urllib.error.HTTPError as e:
               print("Erreur :", e.code, e.read().decode()[:300]); rows = []
           for r in rows:
               t = datetime.datetime.utcfromtimestamp(int(r["timestamp"]) / 1e6) + datetime.timedelta(hours=1)
-              print(t.strftime("%d/%m %H:%M:%S"), r.get("method"), r.get("path"), r.get("status_code"))
+              # Seuls la méthode, le code HTTP et le chemin (sans paramètres) sont affichés : ni IP, ni identifiant, ni navigateur.
+              import re
+              msg = r.get("event_message") or ""
+              meth = re.search(r"\b(GET|POST|PATCH|PUT|DELETE|OPTIONS|HEAD)\b", msg)
+              code = re.search(r"\|\s*([1-5]\d\d)\s*\|", msg)
+              path = re.search(r"https?://[^/\s]+(/[^?\s|]*)", msg)
+              print(t.strftime("%d/%m %H:%M:%S"), meth.group(1) if meth else "-", code.group(1) if code else "-", path.group(1) if path else "-")
           print(len(rows), "appels")
           EOF
 
