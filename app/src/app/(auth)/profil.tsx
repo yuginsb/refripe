@@ -22,7 +22,8 @@ export default function CompleteProfile() {
   const [firstName, setFirstName] = useState('');
   // Numéro Mobile Money (Côte d'Ivoire, 10 chiffres) : pour recevoir l'argent des ventes et les remboursements.
   const [phone, setPhone] = useState('');
-  const phoneDigits = phone.replace(/\D/g, '');
+  // « +225 07… », « 00225 07… » et « 07 01… » sont acceptés : on garde les 10 chiffres locaux.
+  const phoneDigits = phone.replace(/\D/g, '').replace(/^(00)?225(?=0\d{9}$)/, '');
   const phoneOk = /^0\d{9}$/.test(phoneDigits);
   const [lastName, setLastName] = useState('');
   const [place, setPlace] = useState<Place>({ country: 'CI', city: 'Abidjan', district: '' });
@@ -38,6 +39,7 @@ export default function CompleteProfile() {
   const [sex, setSex] = useState<Sex | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tried, setTried] = useState(false);
   const seq = useRef(0);
 
   // Suggestions from first + last name (debounced); the first one pre-fills the handle until the person types their own.
@@ -70,7 +72,17 @@ export default function CompleteProfile() {
   // Nom et genre : demandés plus tard, dans « Modifier le profil ».
   const ok = firstName.trim().length > 0 && (PRELAUNCH || (lastName.trim().length > 0 && !!sex)) && check === 'free' && placeOk(place) && adult && phoneOk;
 
+  // Ce qui manque, dit en clair : le bouton reste actif, un appui sans tout remplir explique quoi compléter.
+  const missing = [
+    !firstName.trim() && 'ton prénom',
+    !phoneOk && 'ton numéro (10 chiffres)',
+    check !== 'free' && 'un pseudo disponible',
+    !placeOk(place) && 'ta ville',
+    !adult && 'la case 18 ans',
+  ].filter(Boolean) as string[];
+
   const submit = async () => {
+    if (!ok) { setTried(true); return; }
     setBusy(true); setError(null);
     try {
       await repo.completeSignup({ firstName: firstName.trim(), username: username.trim(), country, city: place.city.trim(), district: place.district.trim(), isAdultConfirmed: adult, sex });
@@ -88,8 +100,12 @@ export default function CompleteProfile() {
   const usernameError = check === 'taken' ? 'Déjà pris, choisis-en un autre' : check === 'invalid' ? '3 caractères min. : lettres, chiffres, _ ou .' : null;
 
   return (
-    <Screen edges={['bottom']} bottom={<Button testID="signup.submit" title="Créer mon compte" disabled={!ok} loading={busy} onPress={submit} />}>
+    <Screen edges={['bottom']} bottom={<Button testID="signup.submit" title="Créer mon compte" loading={busy} onPress={submit} />}>
       <View style={{ gap: space.lg, paddingTop: space.lg }}>
+        {/* En haut, loin du bouton « Créer mon compte » : sur téléphone, clavier ouvert, il se trouvait juste au-dessus. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
+          <Button testID="signup.signOut" title="Pas toi ? Me déconnecter" kind="ghost" small onPress={signOut} />
+        </View>
         {selling ? <Text variant="body" tone="dim">Dernière étape avant ta première annonce.</Text> : null}
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <View style={{ flex: 1 }}>
@@ -102,9 +118,9 @@ export default function CompleteProfile() {
         </View>
 
         <Field testID="signup.phone" label="Téléphone" value={phone} onChangeText={setPhone}
-          keyboardType="phone-pad" autoComplete="tel" maxLength={14} placeholder="07 00 00 00 00"
+          keyboardType="phone-pad" autoComplete="tel" maxLength={20} placeholder="07 00 00 00 00"
           hint="Pour recevoir l’argent de tes ventes. Jamais affiché publiquement."
-          error={phoneDigits.length >= 10 && !phoneOk ? 'Numéro à 10 chiffres commençant par 0' : null} />
+          error={(phoneDigits.length >= 10 || tried) && !phoneOk ? 'Numéro à 10 chiffres commençant par 0' : null} />
 
         {PRELAUNCH ? null : <View style={{ gap: 8 }}>
           <Text variant="subheadline" tone="dim">Genre</Text>
@@ -143,8 +159,8 @@ export default function CompleteProfile() {
           <Icon name={adult ? 'checkbox' : 'square-outline'} color={adult ? c.brandBlue : c.textDim} />
           <Text variant="body">J'ai 18 ans ou plus</Text>
         </Pressable>
+        {tried && missing.length ? <Text testID="signup.missing" variant="footnote" tone="danger">{`Il manque : ${missing.join(', ')}.`}</Text> : null}
         {error ? <Text variant="footnote" tone="danger">{error}</Text> : null}
-        <Button title="Me déconnecter" kind="ghost" small onPress={signOut} />
       </View>
     </Screen>
   );
