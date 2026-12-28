@@ -49,9 +49,9 @@ function layout(title: string, intro: string, body: { html: string; text: string
 <tr><td style="font-size:15px;color:#5b6159;padding-bottom:14px;line-height:1.5">${esc(intro)}</td></tr>
 <tr><td>${body.html}</td></tr>
 ${cta ? `<tr><td style="padding-top:22px"><a href="${esc(link)}" style="display:inline-block;background:#2f4a35;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-size:15px">${esc(cta.label)}</a></td></tr>` : ""}
-<tr><td style="font-size:12px;color:#8a8f88;padding-top:26px;line-height:1.5">${esc(foot)}${foot ? "<br>" : ""}Une question ? Réponds à cet e-mail ou écris à ${esc(REPLY_TO)}.<br>ReFripe, refripe.ci</td></tr>
+<tr><td style="font-size:12px;color:#8a8f88;padding-top:26px;line-height:1.5">${esc(foot)}${foot ? "<br>" : ""}Une question ? Répondez à cet e-mail ou écrivez à ${esc(REPLY_TO)}.<br>ReFripe, refripe.ci</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `${title}\n\n${intro}\n\n${body.text}${cta ? `\n\n${cta.label} : ${link}` : ""}\n\n${foot ? foot + "\n" : ""}Une question ? Réponds à cet e-mail ou écris à ${REPLY_TO}.\nReFripe, refripe.ci`;
+  const text = `${title}\n\n${intro}\n\n${body.text}${cta ? `\n\n${cta.label} : ${link}` : ""}\n\n${foot ? foot + "\n" : ""}Une question ? Répondez à cet e-mail ou écrivez à ${REPLY_TO}.\nReFripe, refripe.ci`;
   return { subject: title, html, text };
 }
 
@@ -67,9 +67,9 @@ function render(r: Row): Mail | null {
         ["Total payé", fcfa(p.total), true], ["Payé avec", pay], ["Date", date(p.paid_at)],
       ];
       return layout(`Reçu de paiement ${p.order_ref}`,
-        `Merci ${p.buyer ?? ""} ! Ton paiement est bien reçu. ReFripe le garde et ne paie le vendeur qu'après ta confirmation de réception.`,
+        `Merci ${p.buyer ?? ""} ! Votre paiement est bien reçu. ReFripe le garde et ne paie le vendeur qu'après votre confirmation de réception.`,
         lines(rows), { label: "Suivre ma commande", path: p.order_path },
-        "Ce reçu confirme ton paiement sur ReFripe. Il ne vaut pas facture.");
+        "Ce reçu confirme votre paiement sur ReFripe. Il ne vaut pas facture.");
     }
     case "receipt_payout": {
       const rows: [string, string, boolean?][] = [
@@ -81,9 +81,9 @@ function render(r: Row): Mail | null {
         ...(p.transfer_reference ? [["Référence du transfert", String(p.transfer_reference)] as [string, string]] : []),
         ["Date", date(p.sent_at)],
       ];
-      return layout(`Ton argent est envoyé : ${fcfa(p.amount)}`,
-        `Bonne nouvelle ${p.seller ?? ""} : la vente de « ${p.title} » est terminée et ton argent vient d'être envoyé.`,
-        lines(rows), { label: "Voir la vente", path: p.order_path }, "Ce relevé récapitule ta vente sur ReFripe. Il ne vaut pas facture.");
+      return layout(`Votre argent est envoyé : ${fcfa(p.amount)}`,
+        `Bonne nouvelle ${p.seller ?? ""} : la vente de « ${p.title} » est terminée et votre argent vient d'être envoyé.`,
+        lines(rows), { label: "Voir la vente", path: p.order_path }, "Ce relevé récapitule votre vente sur ReFripe. Il ne vaut pas facture.");
     }
     case "receipt_refund": {
       const rows: [string, string, boolean?][] = [
@@ -93,7 +93,7 @@ function render(r: Row): Mail | null {
         ["Date", date(p.sent_at)],
       ];
       return layout(`Remboursement envoyé : ${fcfa(p.amount)}`,
-        `Ton remboursement pour « ${p.title} » vient d'être envoyé sur ton numéro Mobile Money.`,
+        `Votre remboursement pour « ${p.title} » vient d'être envoyé sur votre numéro Mobile Money.`,
         lines(rows), { label: "Voir la commande", path: p.order_path });
     }
     case "signup_reminder":

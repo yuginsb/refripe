@@ -172,7 +172,7 @@ begin
     'commission 5 % : ' || o.commission_amount;
   perform pg_temp.expect_error(format($q$select public.confirm_payment(%L, 5000, 'sandbox', 'x')$q$, o.id), 'amount_mismatch');
   assert public.confirm_payment(o.id, 5150, 'sandbox', 'x') = 'AWAITING_SHIPMENT', 'montant payé = 5000 + 150';
-  assert exists (select 1 from public.notifications where user_id = pg_temp.id('ana') and body like 'Tes ' || private.fcfa(5150) || '%'),
+  assert exists (select 1 from public.notifications where user_id = pg_temp.id('ana') and body like 'Vos ' || private.fcfa(5150) || '%'),
     'notification acheteur avec le total frais compris';
   -- Le minimum s'applique aux petits prix.
   o := pg_temp.order_as('ana', v_small);
@@ -224,7 +224,7 @@ begin
 
   -- Ana a déjà acheté : trop tard.
   perform pg_temp.act(pg_temp.id('ana'));
-  perform pg_temp.expect_error(format($q$select public.apply_referral_code(%L)$q$, v_pia), 'avant ton premier achat');
+  perform pg_temp.expect_error(format($q$select public.apply_referral_code(%L)$q$, v_pia), 'avant votre premier achat');
   -- Moe a le même numéro qu'une filleule : refusé.
   perform pg_temp.su();
   update public.profiles set phone = '+2250722222222' where id = pg_temp.id('moe');

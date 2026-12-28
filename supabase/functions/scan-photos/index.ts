@@ -114,9 +114,9 @@ async function handle(req: Request): Promise<Response> {
   let userId: string | null = null;
   if (!scheduled) {
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-    if (!token) return errorResponse("Connecte-toi pour continuer.", 401, "not_authenticated");
+    if (!token) return errorResponse("Connectez-vous pour continuer.", 401, "not_authenticated");
     const { data, error } = await admin.auth.getUser(token);
-    if (error || !data.user) return errorResponse("Connecte-toi pour continuer.", 401, "not_authenticated");
+    if (error || !data.user) return errorResponse("Connectez-vous pour continuer.", 401, "not_authenticated");
     userId = data.user.id;
   }
 

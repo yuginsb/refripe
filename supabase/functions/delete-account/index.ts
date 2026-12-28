@@ -40,11 +40,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (pre) return pre;
   if (req.method !== "POST") return errorResponse("Méthode non autorisée", 405);
   const authorization = req.headers.get("Authorization");
-  if (!authorization) return errorResponse("Connecte-toi pour continuer.", 401, "not_authenticated");
+  if (!authorization) return errorResponse("Connectez-vous pour continuer.", 401, "not_authenticated");
 
   const user = userClient(authorization);
   const { data: userData, error: userError } = await user.auth.getUser();
-  if (userError || !userData?.user) return errorResponse("Session expirée, reconnecte-toi.", 401, "not_authenticated");
+  if (userError || !userData?.user) return errorResponse("Session expirée, reconnectez-vous.", 401, "not_authenticated");
   const userId = userData.user.id;
 
   // Règles métier en SQL (message FR lisible en cas de refus).
@@ -62,6 +62,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
   } catch (e) {
     // Le profil est déjà anonymisé : on journalise pour reprise manuelle.
     console.error("delete-account", userId, e);
-    return errorResponse("Ton compte a été anonymisé ; la suppression finale sera terminée sous 24 h.", 502, "delete_partial");
+    return errorResponse("Votre compte a été anonymisé ; la suppression finale sera terminée sous 24 h.", 502, "delete_partial");
   }
 });

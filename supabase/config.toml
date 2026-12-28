@@ -59,22 +59,22 @@ otp_length = 6
 otp_expiry = 600
 
 [auth.email.template.confirmation]
-subject = "Ton code ReFripe"
+subject = "Votre code ReFripe"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.magic_link]
-subject = "Ton code ReFripe"
+subject = "Votre code ReFripe"
 content_path = "./supabase/templates/magic_link.html"
 
 [auth.email.template.recovery]
-subject = "Ton code pour changer de mot de passe"
+subject = "Votre code pour changer de mot de passe"
 content_path = "./supabase/templates/recovery.html"
 
 # Connexion par SMS (app Swift v1–v3, gelée). Conservée pour les comptes existants et le seed.
 [auth.sms]
 enable_signup = true
 enable_confirmations = true
-template = "Ton code ReFripe : {{ .Code }}"
+template = "Votre code ReFripe : {{ .Code }}"
 max_frequency = "60s"
 
 # Connexion locale sans SMS pour les comptes du seed (code 123456). Numéros fictifs,

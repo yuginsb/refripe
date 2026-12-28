@@ -53,7 +53,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== "POST") return errorResponse("Méthode non autorisée", 405);
 
   const authorization = req.headers.get("Authorization");
-  if (!authorization) return errorResponse("Connecte-toi pour continuer.", 401, "not_authenticated");
+  if (!authorization) return errorResponse("Connectez-vous pour continuer.", 401, "not_authenticated");
 
   let orderId: string;
   let fromApp = false; // appli iPhone/Android : retour par /retour-paiement, qui rouvre l'appli
@@ -68,7 +68,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   try {
     const { data: userData, error: userError } = await userClient(authorization).auth.getUser();
-    if (userError || !userData?.user) return errorResponse("Session expirée, reconnecte-toi.", 401, "not_authenticated");
+    if (userError || !userData?.user) return errorResponse("Session expirée, reconnectez-vous.", 401, "not_authenticated");
     const userId = userData.user.id;
 
     const admin = adminClient();
@@ -216,9 +216,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   } catch (e) {
     if (e instanceof PaymentUnavailableError) {
       console.error("payment-init: aucun prestataire", e.message);
-      return errorResponse("Le paiement en ligne n’est pas disponible pour l’instant. Réessaie plus tard.", 503, "payment_unavailable");
+      return errorResponse("Le paiement en ligne n’est pas disponible pour l’instant. Réessayez plus tard.", 503, "payment_unavailable");
     }
     console.error("payment-init", e);
-    return errorResponse("Le paiement n’a pas pu être initialisé. Réessaie dans un instant.", 502, "payment_init_failed");
+    return errorResponse("Le paiement n’a pas pu être initialisé. Réessayez dans un instant.", 502, "payment_init_failed");
   }
 });

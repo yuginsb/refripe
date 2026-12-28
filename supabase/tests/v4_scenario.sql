@@ -351,7 +351,7 @@ begin
   select reserved_until into v_until from public.listings where id = 'd0000000-0000-4000-8000-000000000001';
   assert v_until = now() + interval '3 hours', 'réservation 3 h : ' || v_until::text;
   assert exists (select 1 from public.notifications where user_id = pg_temp.id('bea') and kind = 'offer_accepted'
-                  and body like '%Article réservé pour toi 3 h.'), 'texte réservation 3 h';
+                  and body like '%Article réservé pour vous 3 h.'), 'texte réservation 3 h';
 
   -- Commande sans téléphone (Bea n'en a pas)
   perform pg_temp.act(pg_temp.id('bea'));
@@ -400,7 +400,7 @@ begin
   perform public.confirm_payment(pg_temp.id('o1'), 4500 + 1200, 'sandbox', 't1');
   perform public.confirm_payment(pg_temp.id('o2'), 4505, 'sandbox', 't2');
   assert exists (select 1 from public.notifications where user_id = pg_temp.id('sali') and kind = 'new_sale'
-                  and body like '%Tu recevras 4' || U&'\202F' || '050 FCFA (frais ReFripe déduits)%'), 'notification vendeuse nette';
+                  and body like '%Vous recevrez 4' || U&'\202F' || '050 FCFA (frais ReFripe déduits)%'), 'notification vendeuse nette';
 
   perform pg_temp.act(pg_temp.id('sali'));
   perform public.advance_order(pg_temp.id('o1'), 'SHIPPED');
