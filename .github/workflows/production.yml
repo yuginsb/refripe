@@ -112,7 +112,7 @@ jobs:
                  "or (r.path like '%/profiles%' and s.status_code >= 400) order by timestamp desc limit 60")
           q = urllib.parse.urlencode({"sql": sql, "iso_timestamp_start": (now - datetime.timedelta(hours=24)).isoformat() + "Z",
                                       "iso_timestamp_end": now.isoformat() + "Z"})
-          req = urllib.request.Request(f"https://api.supabase.com/v1/projects/{os.environ['REF']}/analytics/endpoints/logs.all?{q}",
+          req = urllib.request.Request(f"https://api.supabase.com/v1/projects/{os.environ['REF']}/analytics/endpoints/logs?{q}",
                                        headers={"Authorization": f"Bearer {os.environ['SUPABASE_ACCESS_TOKEN']}", "User-Agent": "refripe-production"})
           try:
               rows = json.load(urllib.request.urlopen(req, timeout=60)).get("result") or []
