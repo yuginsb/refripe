@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import type { Listing, UUID } from '@/api/types';
 import { fcfa } from '@/lib/money';
@@ -91,6 +91,12 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
       }]}>
       <View>
         <Photo photo={listing.photos[0]} id={listing.id} alt={listing.title} style={styles.tilePhoto} />
+        {/* Article réservé : un voile, comme un brouillard, sur la photo (flou en plus sur le site). */}
+        {listing.status === 'reserved' || reserved ? (
+          <View pointerEvents="none" testID={`card.fog.${listing.id}`} style={[styles.fog, {
+            backgroundColor: dark ? 'rgba(22,21,20,0.55)' : 'rgba(244,243,238,0.6)',
+          }, Platform.OS === 'web' ? ({ backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' } as object) : null]} />
+        ) : null}
         {badge ? (
           <View pointerEvents="none" style={[styles.corner, {
             backgroundColor: badge.tone === 'dim' ? c.overlay : orange.bg,
@@ -130,6 +136,7 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
 const styles = StyleSheet.create({
   tile: { borderRadius: 16, borderWidth: 1, padding: 10 },
   tilePhoto: { width: '100%', aspectRatio: 1, borderRadius: 12 },
+  fog: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 12 },
   corner: { position: 'absolute', left: 8, top: 8, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 7 },
   drop: { position: 'absolute', left: 8, bottom: 8 },
   tileHeart: { position: 'absolute', right: 8, top: 8, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
