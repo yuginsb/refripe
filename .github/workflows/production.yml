@@ -15,7 +15,7 @@ on:
       action:
         description: inventaire, vider ou staff
         type: choice
-        options: [inventaire, annonces, commandes, email-test, vider-annonces, vider, staff]
+        options: [inventaire, inscriptions, annonces, commandes, email-test, vider-annonces, vider, staff]
         default: inventaire
       confirmation:
         description: "Pour vider : écrire VIDER REFRIPE"
@@ -84,6 +84,20 @@ jobs:
           echo "--- Taille de la base"
           python3 /tmp/sql.py <<'EOF'
           select pg_size_pretty(pg_database_size(current_database())) as base;
+          EOF
+
+      - name: Inscriptions (sans données personnelles)
+        if: inputs.action == 'inscriptions'
+        run: |
+          python3 /tmp/sql.py <<'EOF'
+          select count(*) as comptes, count(p.id) as profils_completes, count(*) - count(p.id) as bloques_avant_profil
+            from auth.users u left join public.profiles p on p.id = u.id;
+          select coalesce(p.city, '-') as ville, count(*) as membres from public.profiles p group by 1 order by 2 desc;
+          select to_char(u.created_at at time zone 'Europe/Paris', 'DD/MM HH24:MI') as compte_cree,
+                 to_char(u.last_sign_in_at at time zone 'Europe/Paris', 'DD/MM HH24:MI') as derniere_connexion,
+                 (u.email_confirmed_at is not null) as email_confirme, coalesce(u.raw_app_meta_data->>'provider', '-') as methode
+            from auth.users u left join public.profiles p on p.id = u.id
+           where p.id is null order by u.created_at desc limit 15;
           EOF
 
       - name: Dernières annonces
