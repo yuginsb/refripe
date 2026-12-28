@@ -108,8 +108,8 @@ jobs:
           now = datetime.datetime.utcnow()
           sql = ("select timestamp, log_attributes['request.method'] as m, log_attributes['response.status_code'] as c, "
                  "log_attributes['request.path'] as p from logs where source = 'edge_logs' "
-                 "and match(log_attributes['request.path'], 'complete_signup|set_payment_phone|save_details|/rest/v1/profiles|/auth/v1/token|/auth/v1/user') "
-                 "order by timestamp desc limit 150")
+                 "and log_attributes['request.method'] != 'OPTIONS' and match(log_attributes['request.path'], 'complete_signup|set_payment_phone|save_details|username_available|/auth/v1/token|/auth/v1/user') "
+                 "order by timestamp desc limit 300")
           q = urllib.parse.urlencode({"sql": sql, "iso_timestamp_start": (now - datetime.timedelta(hours=24)).isoformat() + "Z",
                                       "iso_timestamp_end": now.isoformat() + "Z"})
           req = urllib.request.Request(f"https://api.supabase.com/v1/projects/{os.environ['REF']}/analytics/endpoints/logs?{q}",
