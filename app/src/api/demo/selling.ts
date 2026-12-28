@@ -33,7 +33,7 @@ export function demoSelling(db: DemoDB): SellingRepo {
       await delay(400);
       const me = requireMe(db);
       const profile = db.profiles[me];
-      if (!profile) throw new RepoError('Complète ton profil avant de publier.', 'profile_required');
+      if (!profile) throw new RepoError('Complétez votre profil avant de publier.', 'profile_required');
       const v = validateDraft(draft, db.config);
       const listing: Listing = {
         id: uuid(), sellerId: me, title: v.title, description: v.description, price: v.price, oldPrice: null,
@@ -51,7 +51,7 @@ export function demoSelling(db: DemoDB): SellingRepo {
     async updatePrice(listingId, price) {
       await delay();
       const l = mine(db, listingId);
-      if (l.status !== 'active') throw new RepoError('Seules tes annonces en vente peuvent changer de prix.', 'not_active');
+      if (l.status !== 'active') throw new RepoError('Seules vos annonces en vente peuvent changer de prix.', 'not_active');
       if (!Number.isInteger(price) || price < 100) throw new RepoError('Prix minimum : 100 FCFA.', 'price');
       // Same as private.listings_before_update(): a drop keeps the highest former price, a rise above it clears it.
       if (price < l.price) l.oldPrice = Math.max(l.price, l.oldPrice ?? 0);
@@ -72,7 +72,7 @@ export function demoSelling(db: DemoDB): SellingRepo {
       await delay();
       const l = mine(db, listingId);
       if (l.status === 'reserved' || db.orders.some((o) => o.listingId === listingId && !['COMPLETED', 'CANCELLED', 'REFUNDED'].includes(o.status))) {
-        throw new RepoError('Une commande est en cours sur cet article, termine-la avant de supprimer l’annonce.', 'invalid_state');
+        throw new RepoError('Une commande est en cours sur cet article, terminez-la avant de supprimer l’annonce.', 'invalid_state');
       }
       l.status = 'removed';
     },

@@ -1,4 +1,4 @@
-// "Ton avis" modal: 5 stars + comment → submitReview (once per order).
+// "Votre avis" modal: 5 stars + comment → submitReview (once per order).
 import { useRouter } from 'expo-router';
 import { useRouteParams } from '@/lib/routeRef';
 import { useEffect, useState } from 'react';
@@ -32,7 +32,7 @@ export function ReviewScreen() {
     setBusy(true);
     try {
       await repo.submitReview(orderId, rating, comment);
-      toast('Merci pour ton avis');
+      toast('Merci pour votre avis');
       router.back();
     } catch (e) { notify('Oups', e instanceof Error ? e.message : undefined); } finally { setBusy(false); }
   };
@@ -41,7 +41,7 @@ export function ReviewScreen() {
     <Screen edges={['bottom']} bottom={<Button title="Publier" onPress={publish} loading={busy} disabled={rating === 0} testID="review.publish" />}>
       <View style={{ alignItems: 'center', gap: 10, paddingVertical: space.xl }}>
         <Avatar profile={seller} size={64} />
-        <Text variant="title3" center>{seller ? `Ton avis sur ${seller.username}` : ' '}</Text>
+        <Text variant="title3" center>{seller ? `Votre avis sur ${seller.username}` : ' '}</Text>
         {order ? <Text variant="callout" tone="dim" center numberOfLines={1}>{order.listingTitle}</Text> : null}
       </View>
       <StarRating value={rating} onChange={setRating} size={40} />

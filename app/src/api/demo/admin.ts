@@ -63,7 +63,7 @@ export function demoAdmin(db: DemoDB): AdminRepo {
     .filter((x) => (x.doneAt !== null) === done);
 
   const me = () => {
-    if (!db.me) throw new RepoError('Connecte-toi pour continuer.', 'auth');
+    if (!db.me) throw new RepoError('Connectez-vous pour continuer.', 'auth');
     return db.me;
   };
   const role = () => (db.me ? ROLES[db.me] ?? null : null);
@@ -312,7 +312,7 @@ export function demoAdmin(db: DemoDB): AdminRepo {
       const x = state(db).sanctions.find((y) => y.id === sanctionId && y.userId === uid);
       if (!x) throw new RepoError('Sanction introuvable.', 'not_found');
       if (x.liftedAt || x.appealStatus !== 'none') throw new RepoError('Cette sanction ne peut plus être contestée.', 'invalid_state');
-      if (text.trim().length < 10) throw new RepoError('Explique en quelques mots pourquoi tu contestes.', 'invalid_text');
+      if (text.trim().length < 10) throw new RepoError('Expliquez en quelques mots pourquoi vous contestez.', 'invalid_text');
       x.appealText = text.trim(); x.appealStatus = 'pending'; x.canAppeal = false;
     },
   };

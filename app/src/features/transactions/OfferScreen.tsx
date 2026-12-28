@@ -48,7 +48,7 @@ export function OfferScreen() {
   const valid = amount !== null && amount > floor && amount < listing.price;
 
   const submit = async () => {
-    if (amount === null) return setFormError('Indique un montant.');
+    if (amount === null) return setFormError('Indiquez un montant.');
     if (amount >= listing.price) return setFormError(`Moins que ${fcfa(listing.price)}.`);
     if (amount <= floor) return setFormError(`Plus que ${fcfa(floor)}.`);
     setSending(true);
@@ -65,7 +65,7 @@ export function OfferScreen() {
         router.dismissTo({ pathname: '/conversation/[id]', params: { id: shortRef(conv.id) } });
       }
     } catch (e) {
-      setFormError(e instanceof Error ? e.message : 'Réessaie.');
+      setFormError(e instanceof Error ? e.message : 'Réessayez.');
     } finally { setSending(false); }
   };
 
@@ -83,13 +83,13 @@ export function OfferScreen() {
       </View>
       {last && !counter ? (
         <Text variant="callout" tone="dim" style={{ marginBottom: space.md }}>
-          {last.by === 'seller' ? `Contre-offre reçue : ${fcfa(last.amount)}` : `Ta dernière offre : ${fcfa(last.amount)}`}
+          {last.by === 'seller' ? `Contre-offre reçue : ${fcfa(last.amount)}` : `Votre dernière offre : ${fcfa(last.amount)}`}
         </Text>
       ) : null}
       {counter && last ? <Text variant="callout" tone="dim" style={{ marginBottom: space.md }}>Son offre : {fcfa(last.amount)}</Text> : null}
       <Field
         testID="offer.amount"
-        label={counter ? 'Ton prix' : 'Ton offre'}
+        label={counter ? 'Votre prix' : 'Votre offre'}
         value={text}
         onChangeText={(t) => { setText(t.replace(/\D/g, '')); setFormError(null); }}
         keyboardType="number-pad"

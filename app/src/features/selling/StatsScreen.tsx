@@ -51,7 +51,7 @@ export function StatsScreen() {
 
         <View style={{ gap: 10 }}>
           <Text variant="headline">Par annonce</Text>
-          {stats.length === 0 ? <EmptyState icon="pricetag-outline" title="Aucune annonce" message="Publie un article pour voir ses chiffres." /> : null}
+          {stats.length === 0 ? <EmptyState icon="pricetag-outline" title="Aucune annonce" message="Publiez un article pour voir ses chiffres." /> : null}
           {stats.map((s) => (
             <ListingStatCard key={s.listingId} s={s} editing={editing === s.listingId}
               onEdit={() => setEditing(s.listingId)} onCancel={() => setEditing(null)}

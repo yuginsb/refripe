@@ -83,7 +83,7 @@ export function ItemStep({
             {!hasDefectPhoto ? (
               <View style={[styles.nudge, { backgroundColor: c.accentTint }]}>
                 <Icon name="camera-outline" size={18} color={c.accentText} />
-                <Text variant="callout" style={{ flex: 1 }}>Montre le défaut en photo</Text>
+                <Text variant="callout" style={{ flex: 1 }}>Montrez le défaut en photo</Text>
                 <Button title="Ajouter" kind="ghost" small onPress={onAddDefectPhoto} />
               </View>
             ) : null}

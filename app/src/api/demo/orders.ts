@@ -61,20 +61,20 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       case 'PAID': {
         o.paymentReference = `${o.payment === 'wave' ? 'WAVE' : 'OM'}-${uuid().replace(/-/g, '').slice(0, 10).toUpperCase()}`;
         notify(db, o.buyerId, { kind: 'order_update', title: 'Paiement confirmé', body: `${fcfa(orderTotal(o))} protégés jusqu'à la réception de ${o.listingTitle}`, listingId: o.listingId, orderId: o.id, createdAt: at });
-        notify(db, o.sellerId, { kind: 'new_sale', title: 'Nouvelle vente', body: `${o.listingTitle} a été payé. Tu recevras ${fcfa(o.sellerNet)} (frais ReFripe déduits). Prépare la remise.`, listingId: o.listingId, orderId: o.id, createdAt: at });
+        notify(db, o.sellerId, { kind: 'new_sale', title: 'Nouvelle vente', body: `${o.listingTitle} a été payé. Vous recevrez ${fcfa(o.sellerNet)} (frais ReFripe déduits). Préparez la remise.`, listingId: o.listingId, orderId: o.id, createdAt: at });
         o.status = 'AWAITING_SHIPMENT';
         o.history.push({ status: 'AWAITING_SHIPMENT', at });
         if (demoSim.shipMs !== null && o.sellerId !== db.me) s.shipDue[o.id] = atMs + demoSim.shipMs;
         break;
       }
       case 'SHIPPED':
-        notify(db, o.buyerId, { kind: 'order_update', title: 'Article confié au coursier', body: `${o.listingTitle} est en route. À la réception, appuie sur « J'ai reçu l'article ».`, listingId: o.listingId, orderId: o.id, createdAt: at });
+        notify(db, o.buyerId, { kind: 'order_update', title: 'Article confié au coursier', body: `${o.listingTitle} est en route. À la réception, appuyez sur « J'ai reçu l'article ».`, listingId: o.listingId, orderId: o.id, createdAt: at });
         break;
       case 'DELIVERED':
         o.escrowReleaseAt = new Date(atMs + db.config.escrowHours * 3600_000).toISOString();
         o.status = 'BUYER_VALIDATION';
         o.history.push({ status: 'BUYER_VALIDATION', at });
-        if (!quiet) notify(db, o.buyerId, { kind: 'order_update', title: 'Tout est OK ?', body: `La vendeuse indique t'avoir remis ${o.listingTitle}. Confirme la réception, ou signale un problème sous ${db.config.escrowHours} h. Sans réponse, elle sera payée.`, listingId: o.listingId, orderId: o.id, createdAt: at });
+        if (!quiet) notify(db, o.buyerId, { kind: 'order_update', title: 'Tout est OK ?', body: `La vendeuse indique vous avoir remis ${o.listingTitle}. Confirmez la réception, ou signalez un problème sous ${db.config.escrowHours} h. Sans réponse, elle sera payée.`, listingId: o.listingId, orderId: o.id, createdAt: at });
         break;
       case 'COMPLETED':
         if (l) l.status = 'sold';
@@ -126,16 +126,16 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       tick();
       const l = db.listings.find((x) => x.id === listingId);
       if (!l || l.status === 'removed') throw new RepoError('Annonce introuvable.', 'not_found');
-      if (l.sellerId === me) throw new RepoError('Tu ne peux pas acheter ta propre annonce.', 'own_listing');
+      if (l.sellerId === me) throw new RepoError('Vous ne pouvez pas acheter votre propre annonce.', 'own_listing');
       if (l.status !== 'active') throw new RepoError('Cet article vient d’être réservé ou vendu.', 'listing_unavailable');
       if (reservedForOther(l, me, db.now())) {
         const d = new Date(l.reservedUntil!);
         throw new RepoError(`Réservé pour une autre acheteuse jusqu'à ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}.`, 'listing_reserved');
       }
-      if (isBlocked(db, me, l.sellerId)) throw new RepoError('Tu ne peux pas acheter à ce membre.', 'blocked');
+      if (isBlocked(db, me, l.sellerId)) throw new RepoError('Vous ne pouvez pas acheter à ce membre.', 'blocked');
       if (!l.deliveryMethods.includes(delivery)) throw new RepoError('Ce mode de livraison n’est pas proposé pour cet article.', 'delivery_unavailable');
       if (delivery === 'relais') throw new RepoError('Le point relais n’est pas encore disponible.', 'delivery_unavailable');
-      if (delivery === 'yango' && (address ?? '').trim().length < 5) throw new RepoError('Indique ton adresse de livraison.', 'address_required');
+      if (delivery === 'yango' && (address ?? '').trim().length < 5) throw new RepoError('Indiquez votre adresse de livraison.', 'address_required');
       const thread = db.threads.find((t) => t.listingId === listingId && t.buyerId === me && t.status === 'accepted');
       const itemPrice = Math.min(acceptedAmount(thread) ?? l.price, l.price);
       const id = uuid();
@@ -218,7 +218,7 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       delete s.shipDue[o.id];
       if (o.status === 'AWAITING_SHIPMENT' || o.status === 'SHIPPED') apply(o, 'DELIVERED', undefined, true);
       apply(o, 'COMPLETED');
-      notify(db, o.sellerId, { kind: 'order_update', title: 'Vente terminée', body: `${fcfa(o.sellerNet)} pour ${o.listingTitle} vont être versés sur ton numéro Mobile Money. Tu seras prévenu à l’envoi.`, listingId: o.listingId, orderId: o.id });
+      notify(db, o.sellerId, { kind: 'order_update', title: 'Vente terminée', body: `${fcfa(o.sellerNet)} pour ${o.listingTitle} vont être versés sur votre numéro Mobile Money. Vous serez prévenu à l’envoi.`, listingId: o.listingId, orderId: o.id });
       return visible(o);
     },
     async markHandedOver(orderId) {
@@ -253,9 +253,9 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       const me = requireMe(db);
       const o = mine(orderId, me);
       if (o.buyerId !== me) throw new RepoError("Seule l'acheteuse peut noter la vendeuse.", 'forbidden');
-      if (o.status !== 'COMPLETED') throw new RepoError('Tu pourras noter une fois la commande terminée.', 'invalid_state');
-      if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new RepoError('Choisis de 1 à 5 étoiles.', 'invalid_rating');
-      if (db.reviews.some((r) => r.orderId === orderId)) throw new RepoError('Tu as déjà noté cette commande.', 'already_reviewed');
+      if (o.status !== 'COMPLETED') throw new RepoError('Vous pourrez noter une fois la commande terminée.', 'invalid_state');
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new RepoError('Choisissez de 1 à 5 étoiles.', 'invalid_rating');
+      if (db.reviews.some((r) => r.orderId === orderId)) throw new RepoError('Vous avez déjà noté cette commande.', 'already_reviewed');
       const review: Review = { id: uuid(), orderId, reviewerId: me, revieweeId: o.sellerId, rating, comment: comment.trim().slice(0, 500), createdAt: db.now().toISOString() };
       db.reviews.push(review);
       const p = db.profiles[o.sellerId];

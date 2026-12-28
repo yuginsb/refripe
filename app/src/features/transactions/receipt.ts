@@ -25,7 +25,7 @@ export function printReceipt(o: Order, asBuyer: boolean) {
     : [
         ['Article', o.listingTitle], ['Prix de vente', fcfa(o.itemPrice)],
         ['Commission ReFripe', o.commissionWaived ? 'Offerte' : `${percent(o.commissionRate)} : − ${fcfa(o.commissionAmount)}`],
-        ['Tu reçois', fcfa(o.sellerNet), true],
+        ['Vous recevez', fcfa(o.sellerNet), true],
       ];
   const date = new Date(o.createdAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
   const title = asBuyer ? 'Reçu de paiement' : 'Relevé de vente';
@@ -38,7 +38,7 @@ td{padding:9px 0;border-bottom:1px solid #e7e5dd}td:last-child{text-align:right}
 <div class="brand"><span>Re</span>Fripe</div><h1>${title}</h1>
 <p class="muted">Commande ${orderRef(o.id)}, du ${esc(date)}</p>
 <table>${rows.map(([k, v, t]) => `<tr${t ? ' class="total"' : ''}><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
-<p class="foot">${asBuyer ? 'Ce reçu confirme ton paiement sur ReFripe.' : 'Ce relevé récapitule ta vente sur ReFripe.'} Il ne vaut pas facture.<br>
+<p class="foot">${asBuyer ? 'Ce reçu confirme votre paiement sur ReFripe.' : 'Ce relevé récapitule votre vente sur ReFripe.'} Il ne vaut pas facture.<br>
 ReFripe, refripe.ci. Une question : support@refripe.ci</p>
 <button onclick="window.print()" style="margin-top:20px;padding:10px 16px">Imprimer ou enregistrer en PDF</button>
 </body></html>`;

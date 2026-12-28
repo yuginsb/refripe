@@ -27,6 +27,6 @@ export function EmptyState({ icon = 'search-outline', title, message, action, on
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const message = error instanceof Error ? error.message : 'Réessaie dans un instant.';
+  const message = error instanceof Error ? error.message : 'Réessayez dans un instant.';
   return <EmptyState icon="cloud-offline-outline" title="Oups, ça n'a pas marché" message={message} action={onRetry ? 'Réessayer' : undefined} onAction={onRetry} />;
 }

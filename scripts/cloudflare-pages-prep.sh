@@ -23,8 +23,8 @@ cat "$D/_redirects"
 # Aperçu WhatsApp / Facebook de la page vendeurs (refripe.ci/vendeurs) : titre et texte à elle.
 if [ -f "$D/vendeurs.html" ]; then
   sed -i -E \
-    -e 's#(property="og:title" content=")[^"]*#\1Vends ta fripe à Abidjan avec ReFripe#' \
-    -e 's#(property="og:description" content=")[^"]*#\1L’acheteur paie avant la remise. Tu reçois ton argent par Mobile Money une fois l’article reçu.#' \
+    -e 's#(property="og:title" content=")[^"]*#\1Vendez votre fripe à Abidjan avec ReFripe#' \
+    -e 's#(property="og:description" content=")[^"]*#\1L’acheteur paie avant la remise. Vous recevez votre argent par Mobile Money une fois l’article reçu.#' \
     "$D/vendeurs.html"
 fi
 # Liens qui ouvrent l'appli : le fichier d'association Apple (sans extension) doit être servi en JSON.

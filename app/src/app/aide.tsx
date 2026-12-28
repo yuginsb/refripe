@@ -11,7 +11,7 @@ export default function Route() {
   return <LegalPage title="Centre d'aide" md={HELP_MD}
     description="Acheter, vendre, payer par Mobile Money, se faire livrer et rester en sécurité sur ReFripe.">
     <View style={{ marginTop: 8, alignItems: 'flex-start', gap: 8 }}>
-      <Text variant="headline">Tu ne trouves pas ta réponse ?</Text>
+      <Text variant="headline">Vous ne trouvez pas votre réponse ?</Text>
       <Button title="Poser ma question à l'assistant" icon="chatbubbles-outline" onPress={() => router.push('/assistant')} />
     </View>
   </LegalPage>;

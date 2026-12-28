@@ -76,7 +76,7 @@ export function supabaseSelling(): SellingRepo {
         .update({ price }).eq('id', listingId).select(LISTING_OWN_COLUMNS);
       throwIf(error);
       const row = (data as Row[] | null)?.[0];
-      if (!row) throw new RepoError('Seules tes annonces en vente peuvent changer de prix.', 'not_active');
+      if (!row) throw new RepoError('Seules vos annonces en vente peuvent changer de prix.', 'not_active');
       return mapListing(row);
     },
 

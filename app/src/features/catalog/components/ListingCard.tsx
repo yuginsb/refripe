@@ -59,11 +59,11 @@ export function ListingCard({
 /** « Nouveau » pendant 48 h après la publication. */
 const NEW_FOR_MS = 48 * 3600 * 1000;
 
-/** « Vendu », « Réservé », « Ton article » ou « Nouveau » (48 h) en haut à gauche de la photo. */
+/** « Vendu », « Réservé », « Votre article » ou « Nouveau » (48 h) en haut à gauche de la photo. */
 function cornerBadge(l: Listing, reserved: boolean, own = false): { label: string; tone: 'new' | 'dim' } | null {
   if (l.status === 'reserved') return { label: 'Réservé', tone: 'dim' };
   if (l.status !== 'active') return { label: 'Vendu', tone: 'dim' };
-  if (own) return { label: 'Ton article', tone: 'new' };
+  if (own) return { label: 'Votre article', tone: 'new' };
   if (reserved) return { label: 'Réservé', tone: 'dim' };
   if (Date.now() - new Date(l.createdAt).getTime() < NEW_FOR_MS) return { label: 'Nouveau', tone: 'new' };
   return null;
@@ -78,7 +78,7 @@ function WebTile({ listing, favorite, onToggleFavorite, onPress, reserved, own }
 }) {
   const { c, dark } = useTheme();
   const badge = cornerBadge(listing, reserved, own);
-  // Light orange badges (« Nouveau », « Ton article »); « Réservé » / « Vendu » stay neutral.
+  // Light orange badges (« Nouveau », « Votre article »); « Réservé » / « Vendu » stay neutral.
   const orange = dark ? { bg: '#4A2B1B', fg: '#FFB68E' } : { bg: '#FDE6D4', fg: '#A8441A' };
   return (
     <Pressable

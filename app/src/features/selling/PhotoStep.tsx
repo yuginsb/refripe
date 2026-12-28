@@ -23,7 +23,7 @@ export function PhotoStep({
   return (
     <View style={{ gap: 14 }}>
       <View style={{ gap: 4 }}>
-        <Text variant="title">Tes photos</Text>
+        <Text variant="title">Vos photos</Text>
         <Text variant="callout" tone="dim">
           {photos.length < min ? `${min} photos minimum. ` : `${photos.length}/${max} photos. `}Lumière du jour, fond uni
         </Text>

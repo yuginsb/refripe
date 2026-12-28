@@ -35,7 +35,7 @@ export default function PaymentReturn() {
         <Icon name={ok ? 'checkmark-circle-outline' : 'close-circle-outline'} size={56} color={ok ? c.money : c.textDim} />
         <Text variant="title" center>{ok ? 'Paiement terminé' : 'Paiement non abouti'}</Text>
         <Text variant="callout" tone="dim" center>
-          {ok ? 'Retourne dans l’appli ReFripe : ta commande s’y met à jour.' : 'Retourne dans l’appli ReFripe pour réessayer.'}
+          {ok ? 'Retournez dans l’appli ReFripe : votre commande s’y met à jour.' : 'Retournez dans l’appli ReFripe pour réessayer.'}
         </Text>
         <Button title="Ouvrir l’appli ReFripe" onPress={() => void Linking.openURL(appLink)} testID="return.open" />
       </View>

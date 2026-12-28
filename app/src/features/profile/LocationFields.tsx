@@ -21,25 +21,25 @@ export function LocationFields({ value, onChange, testID }: { value: Place; onCh
   return (
     <View style={{ gap: space.lg }}>
       <View style={{ gap: 6 }}>
-        <Select testID={`${testID}.country`} label="Pays" value={value.country || null} placeholder="Choisis ton pays"
+        <Select testID={`${testID}.country`} label="Pays" value={value.country || null} placeholder="Choisissez votre pays"
           onChange={(code) => { setTyping(false); onChange({ country: code, city: citiesOf(code)[0] ?? '', district: '' }); }}
           options={AFRICA.filter((x) => OPEN_COUNTRIES.includes(x.code) || x.code === value.country).map((x) => ({ value: x.code, label: `${flagOf(x.code)} ${x.label}`.trim() }))} />
         {OPEN_COUNTRIES.length === 1 ? (
           <Text variant="footnote" tone="dim">ReFripe ouvre d’abord en Côte d’Ivoire. D’autres pays arrivent bientôt.</Text>
         ) : null}
       </View>
-      <Select testID={`${testID}.city`} label="Ville" value={typing ? OTHER_CITY : value.city || null} placeholder="Choisis ta ville"
+      <Select testID={`${testID}.city`} label="Ville" value={typing ? OTHER_CITY : value.city || null} placeholder="Choisissez votre ville"
         onChange={(v) => {
           if (v === OTHER_CITY) { setTyping(true); onChange({ ...value, city: '', district: '' }); }
           else { setTyping(false); onChange({ ...value, city: v, district: '' }); }
         }}
         options={[...cities.map((x) => ({ value: x, label: x })), { value: OTHER_CITY, label: 'Autre ville…' }]} />
       {typing ? (
-        <Field testID={`${testID}.cityText`} label="Nom de ta ville" value={value.city} maxLength={60}
+        <Field testID={`${testID}.cityText`} label="Nom de votre ville" value={value.city} maxLength={60}
           onChangeText={(t) => onChange({ ...value, city: t, district: '' })} />
       ) : null}
       {districts.length ? (
-        <Select testID={`${testID}.district`} label="Commune" value={value.district || null} placeholder="Choisis ta commune"
+        <Select testID={`${testID}.district`} label="Commune" value={value.district || null} placeholder="Choisissez votre commune"
           onChange={(d) => onChange({ ...value, district: d })}
           options={districts.map((d) => ({ value: d, label: d }))} />
       ) : (

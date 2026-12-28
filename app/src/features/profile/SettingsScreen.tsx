@@ -51,7 +51,7 @@ export function SettingsScreen() {
   const open = (url: string) => { Linking.openURL(url).catch(() => toast('Lien indisponible')); };
 
   const deleteAccount = async () => {
-    if (!(await confirm('Supprimer ton compte ?', 'Tes annonces seront retirées et ton profil effacé.', 'Continuer', true))) return;
+    if (!(await confirm('Supprimer votre compte ?', 'Vos annonces seront retirées et votre profil effacé.', 'Continuer', true))) return;
     if (!(await confirm('Dernière confirmation', 'La suppression est définitive.', 'Supprimer', true))) return;
     setDeleting(true);
     try {

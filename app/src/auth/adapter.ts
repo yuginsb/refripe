@@ -57,13 +57,13 @@ const clean = (email: string) => email.trim().toLowerCase();
 /** Supabase error → short French message. */
 function authError(e: { message?: string; status?: number; code?: string } | null | undefined, fallback: string): RepoError {
   const m = e?.message ?? '';
-  if (/rate limit|too many|security purposes|after \d+ seconds/i.test(m)) return new RepoError('Trop de demandes. Attends une minute avant de redemander un code.', 'rate_limit');
+  if (/rate limit|too many|security purposes|after \d+ seconds/i.test(m)) return new RepoError('Trop de demandes. Attendez une minute avant de redemander un code.', 'rate_limit');
   if (/invalid login credentials/i.test(m)) return new RepoError('E-mail ou mot de passe incorrect.', 'invalid_credentials');
-  if (/already registered|already been registered|user_already_exists/i.test(m)) return new RepoError('Un compte existe déjà avec cet e-mail. Connecte-toi.', 'user_exists');
+  if (/already registered|already been registered|user_already_exists/i.test(m)) return new RepoError('Un compte existe déjà avec cet e-mail. Connectez-vous.', 'user_exists');
   if (/password should be|weak password|at least/i.test(m)) return new RepoError(`Mot de passe trop faible : ${MIN_PASSWORD} caractères minimum.`, 'weak_password');
   if (/expired|invalid.*(otp|token)|token.*(expired|invalid)/i.test(m)) return new RepoError('Code incorrect ou expiré.', 'otp');
   if (/signups not allowed|signup.*disabled/i.test(m)) return new RepoError('Les inscriptions sont fermées pour le moment.', 'signup_disabled');
-  if (/Failed to fetch|Network request failed/i.test(m)) return new RepoError('Connexion au serveur impossible. Vérifie ton réseau.', 'network');
+  if (/Failed to fetch|Network request failed/i.test(m)) return new RepoError('Connexion au serveur impossible. Vérifiez votre réseau.', 'network');
   return new RepoError(m || fallback, e?.code ?? 'auth');
 }
 
@@ -107,7 +107,7 @@ function supabaseAdapter(): AuthAdapter {
       const { data, error } = await sb().auth.signUp({ email: clean(email), password, options: { emailRedirectTo: authRedirect() } });
       if (error) throw authError(error, 'Inscription impossible.');
       // Supabase answers an already-confirmed e-mail with a user without identities (no e-mail is sent).
-      if (data.user && (data.user.identities?.length ?? 0) === 0) throw new RepoError('Un compte existe déjà avec cet e-mail. Connecte-toi.', 'user_exists');
+      if (data.user && (data.user.identities?.length ?? 0) === 0) throw new RepoError('Un compte existe déjà avec cet e-mail. Connectez-vous.', 'user_exists');
       return data.session ? 'done' : 'code';
     },
     async signIn(email, password) {
@@ -252,7 +252,7 @@ function demoAdapter(): AuthAdapter {
       valid(email);
       if (password.length < MIN_PASSWORD) throw new RepoError(`Mot de passe : ${MIN_PASSWORD} caractères minimum.`, 'weak_password');
       const a = accounts.get(clean(email));
-      if (a?.confirmed) throw new RepoError('Un compte existe déjà avec cet e-mail. Connecte-toi.', 'user_exists');
+      if (a?.confirmed) throw new RepoError('Un compte existe déjà avec cet e-mail. Connectez-vous.', 'user_exists');
       accounts.set(clean(email), { id: a?.id ?? uuid(), password, confirmed: false });
       return 'code';
     },

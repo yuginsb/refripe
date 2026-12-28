@@ -79,7 +79,7 @@ export function PaymentScreen() {
     const t = setInterval(async () => {
       try {
         const o = await repo.order(pendingId);
-        if (o.status === 'CANCELLED') { clearInterval(t); setPhase({ kind: 'form' }); setSubmitError('Paiement annulé. Réessaie.'); }
+        if (o.status === 'CANCELLED') { clearInterval(t); setPhase({ kind: 'form' }); setSubmitError('Paiement annulé. Réessayez.'); }
         else if (o.status !== 'PAYMENT_PENDING') { clearInterval(t); setPhase({ kind: 'done', order: o }); }
       } catch { /* keep polling */ }
     }, 3000);
@@ -128,7 +128,7 @@ export function PaymentScreen() {
 
   const submit = async () => {
     setSubmitError(null);
-    if (home && address.trim().length < 5) { setAddressError('Indique ton adresse : commune, quartier, repère'); setEditAddress(true); return; }
+    if (home && address.trim().length < 5) { setAddressError('Indiquez votre adresse : commune, quartier, repère'); setEditAddress(true); return; }
     setAddressError(null);
     if (needsPhone) {
       const p = /^0\d{9}$/.test(phone) ? normalizePhone(phone, 'Abidjan') : null;
@@ -136,7 +136,7 @@ export function PaymentScreen() {
       setPhoneError(null);
     }
     if (!(await confirm('Confirmer le paiement ?',
-      `Tu vas payer ${fcfa(total)} avec ${provider} pour « ${listing!.title} ». ReFripe garde le paiement et ne paie le vendeur qu’après ta confirmation de réception.`,
+      `Vous allez payer ${fcfa(total)} avec ${provider} pour « ${listing!.title} ». ReFripe garde le paiement et ne paie le vendeur qu’après votre confirmation de réception.`,
       'Payer'))) return;
     setBusy(true);
     try {
@@ -165,7 +165,7 @@ export function PaymentScreen() {
       setPhase({ kind: 'pending', order, session });
       if (session.checkoutUrl) void openProvider(session);
     } catch (e) {
-      setSubmitError(e instanceof Error ? e.message : 'Réessaie dans un instant.');
+      setSubmitError(e instanceof Error ? e.message : 'Réessayez dans un instant.');
     } finally { setBusy(false); }
   };
 
@@ -180,7 +180,7 @@ export function PaymentScreen() {
           {session.sandbox ? (
             <View style={[styles.sandbox, { backgroundColor: c.blueTint }]}><Text variant="caption" tone="blue">Paiement test</Text></View>
           ) : null}
-          <Text variant="title" center>Valide ton paiement</Text>
+          <Text variant="title" center>Validez votre paiement</Text>
           <Text variant="priceLarge">{fcfa(session.amount)}</Text>
           {session.maskedPhone ? <Text variant="callout" tone="dim">Sur le {session.maskedPhone}</Text> : null}
         </View>
@@ -189,7 +189,7 @@ export function PaymentScreen() {
           <Step active label="En attente du paiement…" />
           <Step label="Reçu" />
         </Card>
-        {session.ussdCode && !session.checkoutUrl ? <Text variant="callout" tone="dim" center style={{ marginTop: space.lg }}>Ou compose {session.ussdCode} sur ton téléphone.</Text> : null}
+        {session.ussdCode && !session.checkoutUrl ? <Text variant="callout" tone="dim" center style={{ marginTop: space.lg }}>Ou composez {session.ussdCode} sur votre téléphone.</Text> : null}
         <Text variant="footnote" tone="dim" center style={{ marginTop: space.lg }}>Commande {orderRef(order.id)}</Text>
       </Screen>
     );
@@ -261,7 +261,7 @@ export function PaymentScreen() {
               multiline
               maxLength={300}
               autoComplete="street-address"
-              hint="Gardée pour tes prochains achats, modifiable à tout moment."
+              hint="Gardée pour vos prochains achats, modifiable à tout moment."
               error={addressError}
             />
           ) : (
@@ -289,7 +289,7 @@ export function PaymentScreen() {
         {needsPhone ? (
           <PhoneField
             testID="pay.phone"
-            label={`Ton numéro ${provider}`}
+            label={`Votre numéro ${provider}`}
             value={phone}
             onChange={(d) => { setPhone(d); setPhoneError(null); }}
             error={phoneError}

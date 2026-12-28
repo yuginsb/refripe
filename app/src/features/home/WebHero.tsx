@@ -17,10 +17,10 @@ export type HeroAction = 'shop' | 'sell' | 'how' | 'new';
 type Slide = { eyebrow: string; before: string; hot: string; sub: string; brand?: boolean; cta: string; action: HeroAction };
 
 const SLIDES: Slide[] = [
-  { eyebrow: 'Mode durable, style unique', before: 'Donne une seconde vie à tes ', hot: 'vêtements\u00a0!', sub: 'Achète, vends, recycle avec ', brand: true, cta: 'Explorer la boutique', action: 'shop' },
-  { eyebrow: 'Vide ton dressing', before: 'Tes vêtements dorment\u00a0? ', hot: 'Vends-les.', sub: 'Quelques photos, un prix, et tu es payé par Mobile Money.', cta: 'Vendre un article', action: 'sell' },
-  { eyebrow: 'Achat protégé', before: 'Paie en toute ', hot: 'sérénité.', sub: 'Le vendeur est payé une fois ton article reçu.', cta: 'Comment ça marche', action: 'how' },
-  { eyebrow: 'Entre particuliers', before: 'Des pièces uniques ', hot: 'près de chez toi.', sub: 'En main propre ou livré chez toi.', cta: 'Voir les nouveautés', action: 'new' },
+  { eyebrow: 'Mode durable, style unique', before: 'Donnez une seconde vie à vos ', hot: 'vêtements\u00a0!', sub: 'Achetez, vendez, recyclez avec ', brand: true, cta: 'Explorer la boutique', action: 'shop' },
+  { eyebrow: 'Videz votre dressing', before: 'Vos vêtements dorment\u00a0? ', hot: 'Vendez-les.', sub: 'Quelques photos, un prix, et vous êtes payé par Mobile Money.', cta: 'Vendre un article', action: 'sell' },
+  { eyebrow: 'Achat protégé', before: 'Payez en toute ', hot: 'sérénité.', sub: 'Le vendeur est payé une fois votre article reçu.', cta: 'Comment ça marche', action: 'how' },
+  { eyebrow: 'Entre particuliers', before: 'Des pièces uniques ', hot: 'près de chez vous.', sub: 'En main propre ou livré chez vous.', cta: 'Voir les nouveautés', action: 'new' },
 ];
 
 // Colours come from the theme (theme/themes.ts): grounds match the photos' own backgrounds.

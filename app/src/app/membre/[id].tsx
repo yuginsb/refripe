@@ -76,7 +76,7 @@ function Membre() {
           </View>
         </View>
         {!me && toReview ? (
-          <Button testID="member.review" title={`Donner ton avis sur ${p.username}`} icon="star-outline"
+          <Button testID="member.review" title={`Donner votre avis sur ${p.username}`} icon="star-outline"
             onPress={() => router.push({ pathname: '/avis/[orderId]', params: { orderId: shortRef(toReview.id) } })} />
         ) : null}
         {/* No « Écrire » here: a message is always about an article (« Message » on its page). */}

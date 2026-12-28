@@ -1,4 +1,4 @@
-// OWNER: ACHAT — Accueil: search, gender tabs, filters, "Pour toi" grid.
+// OWNER: ACHAT — Accueil: search, gender tabs, filters, "Pour vous" grid.
 import { useRouter } from 'expo-router';
 import Head from 'expo-router/head';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -95,7 +95,7 @@ export default function Accueil() {
       {/* No « coups de cœur » / « nouveautés » rails: nobody is favoured, the « Nouveau » badge is enough. */}
       <View style={[styles.sectionHead, wide && { paddingTop: 32, paddingHorizontal: 10 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, flexShrink: 1 }}>
-          <Text variant={wide ? 'title' : 'title3'}>{filters.query ? 'Résultats' : wide ? 'Toutes les annonces' : signedIn ? 'Pour toi' : 'Les dernières pièces'}</Text>
+          <Text variant={wide ? 'title' : 'title3'}>{filters.query ? 'Résultats' : wide ? 'Toutes les annonces' : signedIn ? 'Pour vous' : 'Les dernières pièces'}</Text>
           {feed.total != null && feed.total > 0 ? (
             <Text variant="footnote" tone="dim">{count} article{count > 1 ? 's' : ''}</Text>
           ) : null}
@@ -174,7 +174,7 @@ function FirstSellers({ onSell }: { onSell: () => void }) {
   return (
     <View testID="home.firstSellers" style={{ paddingVertical: 48, paddingHorizontal: 16, alignItems: 'center', gap: 12 }}>
       <Text variant="title" center>Les premières pièces arrivent bientôt</Text>
-      <Text variant="body" tone="dim" center style={{ maxWidth: 460 }}>ReFripe ouvre à Abidjan et cherche ses premiers vendeurs. Tu as des vêtements à vendre ? Commence maintenant.</Text>
+      <Text variant="body" tone="dim" center style={{ maxWidth: 460 }}>ReFripe ouvre à Abidjan et cherche ses premiers vendeurs. Vous avez des vêtements à vendre ? Commencez maintenant.</Text>
       <Button testID="home.firstSellers.cta" title="Vendre sur ReFripe" onPress={onSell} />
     </View>
   );

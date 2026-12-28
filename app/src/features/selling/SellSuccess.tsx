@@ -28,7 +28,7 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
         </View>
         <Text variant="largeTitle" center>{pending ? 'Presque en ligne' : "C'est en ligne !"}</Text>
         {pending ? (
-          <Text variant="body" tone="dim" center>L'équipe ReFripe vérifie ton annonce. Tu reçois une notification dès qu'elle est visible.</Text>
+          <Text variant="body" tone="dim" center>L'équipe ReFripe vérifie votre annonce. Vous recevez une notification dès qu'elle est visible.</Text>
         ) : null}
         <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]}>
           <Photo photo={listing.photos[0]} id={listing.id} style={styles.photo} />

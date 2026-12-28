@@ -53,7 +53,7 @@ export default function Connexion() {
 
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key); setError(null); setInfo(null);
-    try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : 'Réessaie.'); } finally { setBusy(null); }
+    try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : 'Réessayez.'); } finally { setBusy(null); }
   };
   const codeSent = (kind: CodeKind) => { setCodeKind(kind); setCode(''); setWait(RESEND_SECONDS); };
   const switchMode = (m: Mode) => { setMode(m); setCodeKind(null); setError(null); setInfo(null); setCode(''); };
@@ -80,7 +80,7 @@ export default function Connexion() {
     setInfo('Nouveau code envoyé.');
   });
 
-  const title = codeKind ? 'Vérifie tes e-mails' : mode === 'signup' ? 'Créer un compte' : mode === 'reset' ? 'Mot de passe oublié' : null;
+  const title = codeKind ? 'Vérifiez vos e-mails' : mode === 'signup' ? 'Créer un compte' : mode === 'reset' ? 'Mot de passe oublié' : null;
 
   const orLine = (label: string) => (
     <View style={styles.or}>
@@ -125,12 +125,12 @@ export default function Connexion() {
           <Wordmark size={36} />
           {selling && !codeKind && mode !== 'reset' ? (
             <>
-              <Text variant="title" center style={{ marginTop: 8 }}>{mode === 'signup' ? 'Crée ton compte pour vendre' : 'Connecte-toi pour vendre'}</Text>
+              <Text variant="title" center style={{ marginTop: 8 }}>{mode === 'signup' ? 'Créez votre compte pour vendre' : 'Connectez-vous pour vendre'}</Text>
               <Text variant="body" tone="dim" center>
                 {config?.commissionRate === 0 ? 'C’est gratuit, et sans commission pour le moment.' : 'Créer un compte et publier, c’est gratuit.'}
               </Text>
             </>
-          ) : <Text variant="body" tone="dim" center>La fripe près de chez toi.</Text>}
+          ) : <Text variant="body" tone="dim" center>La fripe près de chez vous.</Text>}
         </View>
 
         {!codeKind && mode !== 'reset' ? (
@@ -145,12 +145,12 @@ export default function Connexion() {
           </View>
         ) : title ? <Text variant="title3" style={{ marginBottom: space.md }}>{title}</Text> : null}
 
-        {short && !codeKind ? <>{social}{orLine('ou avec ton e-mail')}</> : null}
+        {short && !codeKind ? <>{social}{orLine('ou avec votre e-mail')}</> : null}
 
         <View style={{ gap: space.md }}>
           {!codeKind ? (
             <>
-              <Field testID="login.email" label="E-mail" placeholder="toi@exemple.com" value={email} onChangeText={setEmail}
+              <Field testID="login.email" label="E-mail" placeholder="vous@exemple.com" value={email} onChangeText={setEmail}
                 autoCapitalize="none" autoComplete="email" keyboardType="email-address" inputMode="email" autoCorrect={false} />
               {mode !== 'reset' ? (
                 <PasswordField testID="login.password" label="Mot de passe" value={password} onChange={setPassword}
@@ -160,7 +160,7 @@ export default function Connexion() {
                   error={mode === 'signup' && password && !pwOk ? `${MIN_PASSWORD} caractères minimum` : null} />
               ) : null}
               {mode === 'signup' && !short ? (
-                <PasswordField testID="login.password2" label="Confirme le mot de passe" value={password2} onChange={setPassword2}
+                <PasswordField testID="login.password2" label="Confirmez le mot de passe" value={password2} onChange={setPassword2}
                   show={showPassword} onToggle={() => setShowPassword(!showPassword)} autoComplete="new-password"
                   error={password2 && password2 !== password ? 'Les deux mots de passe sont différents' : null} />
               ) : null}
@@ -187,7 +187,7 @@ export default function Connexion() {
                 loading={busy === 'verify'} onPress={verify} />
               <Button testID="login.resend" title={wait > 0 ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'} kind="ghost" small
                 disabled={wait > 0} loading={busy === 'resend'} onPress={resend} />
-              <Text variant="footnote" tone="dim" center>Rien reçu ? Regarde dans les spams.</Text>
+              <Text variant="footnote" tone="dim" center>Rien reçu ? Regardez dans les spams.</Text>
               <Button title="Changer d'adresse" kind="ghost" small onPress={() => { setCodeKind(null); setCode(''); }} />
             </>
           )}

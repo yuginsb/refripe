@@ -77,11 +77,11 @@ export function qualifyReferral(db: DemoDB, o: Order): void {
   r.status = 'qualified';
   r.qualifiedAt = now.toISOString();
   if (!ref.enabled) return;
-  const buyerName = db.profiles[o.buyerId]?.firstName || db.profiles[o.buyerId]?.username || 'Ton filleul';
+  const buyerName = db.profiles[o.buyerId]?.firstName || db.profiles[o.buyerId]?.username || 'Votre filleul';
   const recent = s.referrals.filter((x) => x.referrer === r.referrer && x.rewarded && x.qualifiedAt
     && now.getTime() - new Date(x.qualifiedAt).getTime() < 30 * DAY).length;
   if (recent >= ref.monthlyCap) {
-    notify(db, r.referrer, { kind: 'referral', title: 'Plafond de parrainage atteint', body: `${buyerName} a fait son premier achat. Tu as déjà ${ref.monthlyCap} récompenses ce mois-ci : celle-ci n’est pas ajoutée.` });
+    notify(db, r.referrer, { kind: 'referral', title: 'Plafond de parrainage atteint', body: `${buyerName} a fait son premier achat. Vous avez déjà ${ref.monthlyCap} récompenses ce mois-ci : celle-ci n’est pas ajoutée.` });
     return;
   }
   const expiresAt = new Date(now.getTime() + ref.perkDays * DAY).toISOString();
@@ -89,10 +89,10 @@ export function qualifyReferral(db: DemoDB, o: Order): void {
   const grant = (kind: ReferralPerkKind) => s.perks.push({ id: uuid(), userId: r.referrer, kind, referralId: r.id, grantedAt: now.toISOString(), expiresAt, orderId: null });
   if (seller) {
     for (let i = 0; i < ref.sellerSales; i++) grant('seller_commission_waiver');
-    notify(db, r.referrer, { kind: 'referral', title: 'Parrainage récompensé', body: `${buyerName} a reçu son premier achat. Tes ${ref.sellerSales} prochaines ventes sont sans commission (valable ${ref.perkDays} jours).` });
+    notify(db, r.referrer, { kind: 'referral', title: 'Parrainage récompensé', body: `${buyerName} a reçu son premier achat. Vos ${ref.sellerSales} prochaines ventes sont sans commission (valable ${ref.perkDays} jours).` });
   } else {
     grant('buyer_fee_waiver');
-    notify(db, r.referrer, { kind: 'referral', title: 'Parrainage récompensé', body: `${buyerName} a reçu son premier achat. Ton prochain achat est sans frais de protection (valable ${ref.perkDays} jours).` });
+    notify(db, r.referrer, { kind: 'referral', title: 'Parrainage récompensé', body: `${buyerName} a reçu son premier achat. Votre prochain achat est sans frais de protection (valable ${ref.perkDays} jours).` });
   }
   r.rewarded = true;
 }
@@ -131,7 +131,7 @@ export function demoReferral(db: DemoDB): Pick<AccountRepo, 'myReferral' | 'appl
   return {
     async myReferral() {
       const me = requireMe(db);
-      if (!db.profiles[me]) throw new RepoError('Complète ton profil pour parrainer.', 'profile_required');
+      if (!db.profiles[me]) throw new RepoError('Complétez votre profil pour parrainer.', 'profile_required');
       return info(db, me);
     },
     async applyReferralCode(raw) {
@@ -143,11 +143,11 @@ export function demoReferral(db: DemoDB): Pick<AccountRepo, 'myReferral' | 'appl
       const referrer = Object.entries(s.codes).find(([, c]) => c === code)?.[0];
       const blocked = !!referrer && db.blocks.some((b) => (b.blocker === me && b.blocked === referrer) || (b.blocker === referrer && b.blocked === me));
       if (!referrer || blocked) throw new RepoError('Code de parrainage inconnu.', 'referral_code_unknown');
-      if (referrer === me) throw new RepoError('Tu ne peux pas utiliser ton propre code.', 'referral_self');
-      if (s.referrals.some((r) => r.referee === me)) throw new RepoError('Tu as déjà un parrain.', 'referral_already');
-      if (db.orders.some((o) => o.buyerId === me && o.status !== 'CANCELLED')) throw new RepoError('Le code de parrainage s’ajoute avant ton premier achat.', 'referral_too_late');
+      if (referrer === me) throw new RepoError('Vous ne pouvez pas utiliser votre propre code.', 'referral_self');
+      if (s.referrals.some((r) => r.referee === me)) throw new RepoError('Vous avez déjà un parrain.', 'referral_already');
+      if (db.orders.some((o) => o.buyerId === me && o.status !== 'CANCELLED')) throw new RepoError('Le code de parrainage s’ajoute avant votre premier achat.', 'referral_too_late');
       const phone = digits(db.paymentPhones[me]);
-      if (!phone) throw new RepoError('Ajoute ton numéro de paiement pour utiliser un code.', 'payment_phone_required');
+      if (!phone) throw new RepoError('Ajoutez votre numéro de paiement pour utiliser un code.', 'payment_phone_required');
       if (phone === digits(db.paymentPhones[referrer]) || s.referrals.some((r) => r.phone === phone)) {
         throw new RepoError('Ce numéro a déjà profité du parrainage.', 'referral_phone_used');
       }
@@ -156,7 +156,7 @@ export function demoReferral(db: DemoDB): Pick<AccountRepo, 'myReferral' | 'appl
       s.referrals.push(r);
       s.perks.push({ id: uuid(), userId: me, kind: 'buyer_fee_waiver', referralId: r.id, grantedAt: now.toISOString(), expiresAt: new Date(now.getTime() + ref.perkDays * DAY).toISOString(), orderId: null });
       const name = db.profiles[me]?.firstName || db.profiles[me]?.username || 'Quelqu’un';
-      notify(db, referrer, { kind: 'referral', title: 'Nouveau filleul', body: `${name} a utilisé ton code. Tu seras récompensé quand son premier achat sera reçu.` });
+      notify(db, referrer, { kind: 'referral', title: 'Nouveau filleul', body: `${name} a utilisé votre code. Vous serez récompensé quand son premier achat sera reçu.` });
       return info(db, me);
     },
     async quoteBuyerFee(sellerId, itemPrice) {

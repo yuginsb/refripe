@@ -25,32 +25,32 @@ export const ANSWERS: Answer[] = [
   // Acheter
   {
     id: 'compte', q: 'Faut-il un compte ?',
-    a: "Non pour regarder les annonces. Oui pour acheter, faire une offre, écrire à un vendeur ou garder des favoris. L'inscription se fait avec ton numéro ou ton e-mail.",
+    a: "Non pour regarder les annonces. Oui pour acheter, faire une offre, écrire à un vendeur ou garder des favoris. L'inscription se fait avec votre numéro ou votre e-mail.",
     keys: ['compte', 'inscription', 'inscrire', 'creer un compte', 'connexion', 'connecter', 'se connecter', 'mot de passe', 'code de connexion'],
   },
   {
     id: 'acheter', q: 'Comment acheter un article ?',
-    a: "Ouvre l'article, appuie sur **Acheter**, choisis main propre ou livraison, puis paie par Mobile Money. L'article est réservé pour toi pendant le paiement. Ensuite tout se passe dans ta commande (Profil > Mes achats).",
+    a: "Ouvrez l'article, appuyez sur **Acheter**, choisissez main propre ou livraison, puis payez par Mobile Money. L'article vous est réservé pendant le paiement. Ensuite tout se passe dans votre commande (Profil > Mes achats).",
     keys: ['acheter', 'achat', 'commander', 'commande', 'comment acheter', 'passer commande'],
   },
   {
     id: 'taille', q: 'Comment trouver ma taille ?',
-    a: "Enregistre tes tailles dans ton profil, puis utilise le filtre « Ma taille » dans le catalogue. Chaque annonce indique la taille, l'état et les défauts éventuels. En cas de doute, demande les mesures au vendeur par message.",
+    a: "Enregistrez vos tailles dans votre profil, puis utilisez le filtre « Ma taille » dans le catalogue. Chaque annonce indique la taille, l'état et les défauts éventuels. En cas de doute, demandez les mesures au vendeur par message.",
     keys: ['taille', 'mesure', 'mesures', 'pointure', 'ma taille', 'filtre'],
   },
   {
     id: 'negocier', q: 'Puis-je négocier le prix ?',
-    a: "Oui si le vendeur accepte les offres : bouton **Faire une offre** sur l'article. S'il accepte, tu paies le prix convenu. Tu peux aussi lui écrire pour discuter.",
+    a: "Oui si le vendeur accepte les offres : bouton **Faire une offre** sur l'article. S'il accepte, vous payez le prix convenu. Vous pouvez aussi lui écrire pour discuter.",
     keys: ['negocier', 'negociation', 'offre', 'faire une offre', 'reduction', 'moins cher', 'baisser le prix', 'remise', 'marchander'],
   },
   {
     id: 'payer', q: 'Comment payer ?',
-    a: "Par Mobile Money (Wave, Orange Money, MTN, Moov), depuis la page de paiement de l'article. Tu valides sur une page de paiement sécurisée : ReFripe ne voit jamais tes codes. Le total comprend l'article, la livraison éventuelle et les frais de protection.",
+    a: "Par Mobile Money (Wave, Orange Money, MTN, Moov), depuis la page de paiement de l'article. Vous validez sur une page de paiement sécurisée : ReFripe ne voit jamais vos codes. Le total comprend l'article, la livraison éventuelle et les frais de protection.",
     keys: ['payer', 'paie', 'regler', 'paiement', 'wave', 'moyen de paiement', 'orange money', 'mtn', 'moov', 'carte', 'mobile money', 'especes'],
   },
   {
     id: 'paiement-echec', q: 'Mon paiement a échoué, que faire ?',
-    a: "Aucun argent n'est pris tant que le paiement n'est pas validé sur la page de paiement. Réessaie depuis l'article ou depuis ta commande (« Reprendre le paiement »). Si tu ne paies pas, la réservation est annulée toute seule et l'article redevient disponible.",
+    a: "Aucun argent n'est pris tant que le paiement n'est pas validé sur la page de paiement. Réessayez depuis l'article ou depuis votre commande (« Reprendre le paiement »). Si vous ne payez pas, la réservation est annulée toute seule et l'article redevient disponible.",
     keys: ['paiement echoue', 'echec', 'echoue', 'erreur paiement', 'pas pu demarrer', 'bloque', 'ne marche pas', 'debite', 'reprendre le paiement'],
   },
   {
@@ -60,22 +60,22 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'reception', q: "J'ai reçu l'article, que faire ?",
-    a: "Vérifie-le, puis ouvre ta commande et appuie sur **J'ai reçu l'article**. Le vendeur est alors payé. Si quelque chose ne va pas, n'appuie pas : utilise « Un problème ? » dans la commande.",
+    a: "Vérifiez-le, puis ouvrez votre commande et appuyez sur **J'ai reçu l'article**. Le vendeur est alors payé. Si quelque chose ne va pas, n'appuyez pas : utilisez « Un problème ? » dans la commande.",
     keys: ['reception', 'j ai recu', 'confirmer', 'confirmation', 'confirmer la reception', 'code de reception'],
   },
   {
     id: 'annuler', q: 'Comment annuler une commande ?',
-    a: "Tant que le paiement n'est pas fait, ouvre la commande et appuie sur **Annuler la commande** : l'article est remis en vente. Une fois payé, écris au vendeur ; si vous n'arrivez pas à vous entendre, ouvre un litige depuis la commande.",
+    a: "Tant que le paiement n'est pas fait, ouvrez la commande et appuyez sur **Annuler la commande** : l'article est remis en vente. Une fois payé, écrivez au vendeur ; si vous ne trouvez pas d'accord, ouvrez un litige depuis la commande.",
     keys: ['annuler', 'annulation', 'annuler commande', 'changer d avis', 'retracter'],
   },
   {
     id: 'litige', q: "L'article ne correspond pas, que faire ?",
-    a: "Ne confirme pas la réception et ouvre un litige depuis ta commande (« Un problème ? ») dans les {escrow}. Ajoute des photos et explique le souci. L'argent reste bloqué pendant que l'équipe examine, et tu es remboursé si le litige te donne raison.",
+    a: "Ne confirmez pas la réception et ouvrez un litige depuis votre commande (« Un problème ? ») dans les {escrow}. Ajoutez des photos et expliquez le souci. L'argent reste bloqué pendant que l'équipe examine, et vous êtes remboursé si le litige vous donne raison.",
     keys: ['litige', 'probleme', 'abime', 'dechire', 'tache', 'pas conforme', 'ne correspond pas', 'arnaque', 'faux', 'mauvais etat', 'pas recu', 'jamais recu', 'retour', 'retourner'],
   },
   {
     id: 'rembourse', q: 'Comment être remboursé ?',
-    a: "Si la commande est annulée ou si un litige te donne raison, tu récupères tout ce que tu as payé, frais de protection compris, sur ton numéro Mobile Money.",
+    a: "Si la commande est annulée ou si un litige vous donne raison, vous récupérez tout ce que vous avez payé, frais de protection compris, sur votre numéro Mobile Money.",
     keys: ['rembourse', 'remboursement', 'recuperer mon argent', 'rendre l argent'],
   },
   {
@@ -86,23 +86,23 @@ export const ANSWERS: Answer[] = [
   // Vendre
   {
     id: 'vendre', q: 'Comment vendre un article ?',
-    a: "Appuie sur **Vendre** : des photos prises à la lumière du jour, le type d'article, la taille, l'état, les défauts éventuels et ton prix. L'équipe relit tes premières annonces avant de les afficher ; les suivantes sont en ligne tout de suite.",
+    a: "Appuyez sur **Vendre** : des photos prises à la lumière du jour, le type d'article, la taille, l'état, les défauts éventuels et votre prix. L'équipe relit vos premières annonces avant de les afficher ; les suivantes sont en ligne tout de suite.",
     keys: ['vendre', 'publier', 'mettre en vente', 'annonce', 'deposer', 'poster', 'creer une annonce', 'vente'],
     link: { label: 'Vendre un article', href: '/(tabs)/vendre' },
   },
   {
     id: 'commission', q: 'Combien ça coûte de vendre ?',
-    a: "Publier est gratuit. La commission de ReFripe sur le prix de vente est de {commission} en ce moment. Elle est toujours affichée avant que tu publies.",
+    a: "Publier est gratuit. La commission de ReFripe sur le prix de vente est de {commission} en ce moment. Elle est toujours affichée avant la publication.",
     keys: ['commission', 'gratuit', 'combien ca coute', 'frais vendeur', 'pourcentage', 'cout de vente', 'payant'],
   },
   {
     id: 'paye-vendeur', q: 'Comment je reçois mon argent ?',
-    a: "Sur ton numéro Mobile Money, une fois que l'acheteur a confirmé la réception, ou {escrow} après la remise sans réclamation. Vérifie ton numéro de paiement dans ton profil.",
+    a: "Sur votre numéro Mobile Money, une fois que l'acheteur a confirmé la réception, ou {escrow} après la remise sans réclamation. Vérifiez votre numéro de paiement dans votre profil.",
     keys: ['recevoir mon argent', 'etre paye', 'versement', 'virement', 'gains', 'toucher', 'numero de paiement', 'quand suis je paye'],
   },
   {
     id: 'modifier-annonce', q: 'Comment modifier ou retirer mon annonce ?',
-    a: "Profil > **Mes annonces** : tu peux changer le prix ou retirer l'annonce. Pour changer les photos ou la description, retire-la et publie-la à nouveau.",
+    a: "Profil > **Mes annonces** : vous pouvez changer le prix ou retirer l'annonce. Pour changer les photos ou la description, retirez-la et publiez-la à nouveau.",
     keys: ['modifier', 'modifier annonce', 'changer le prix', 'retirer', 'supprimer annonce', 'mes annonces', 'enlever'],
     link: { label: 'Mes annonces', href: '/mes-annonces' },
   },
@@ -113,12 +113,12 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'interdit', q: "Qu'est-ce que je peux vendre ?",
-    a: "Des vêtements, chaussures, sacs, accessoires, pagnes, livres et jouets d'occasion qui t'appartiennent. Interdits : contrefaçons, articles volés, sous-vêtements et maillots de bain portés, articles sales ou dangereux, armes, médicaments, aliments ou cosmétiques entamés. Le détail est dans les [conditions d'utilisation](/cgu).",
+    a: "Des vêtements, chaussures, sacs, accessoires, pagnes, livres et jouets d'occasion qui vous appartiennent. Interdits : contrefaçons, articles volés, sous-vêtements et maillots de bain portés, articles sales ou dangereux, armes, médicaments, aliments ou cosmétiques entamés. Le détail est dans les [conditions d'utilisation](/cgu).",
     keys: ['vendre quoi', 'autorise', 'interdit', 'contrefacon', 'quels articles', 'categories', 'peut on vendre'],
   },
   {
     id: 'remise-article', q: "Comment remettre l'article à l'acheteur ?",
-    a: "En main propre : fixez un rendez-vous par la messagerie, puis appuie sur « Article remis » dans la commande. En livraison : confie l'article au coursier et appuie sur « Article confié au coursier ».",
+    a: "En main propre : fixez un rendez-vous par la messagerie, puis appuyez sur « Article remis » dans la commande. En livraison : confiez l'article au coursier et appuyez sur « Article confié au coursier ».",
     keys: ['remettre', 'remise', 'envoyer', 'expedier', 'expedition', 'article remis', 'confier', 'rendez vous'],
   },
   // Livraison
@@ -130,23 +130,23 @@ export const ANSWERS: Answer[] = [
   // Confiance
   {
     id: 'securite', q: 'Le paiement est-il sûr ?',
-    a: "Oui : tu paies par Mobile Money sur une page de paiement sécurisée ; ReFripe garde le paiement et ne le verse au vendeur qu'après la réception. Reste sur ReFripe pour payer : un paiement en dehors n'est pas protégé.",
+    a: "Oui : vous payez par Mobile Money sur une page de paiement sécurisée ; ReFripe garde le paiement et ne le verse au vendeur qu'après la réception. Restez sur ReFripe pour payer : un paiement en dehors n'est pas protégé.",
     keys: ['sur', 'securite', 'securise', 'confiance', 'fiable', 'arnaque', 'protege', 'risque'],
   },
   {
     id: 'hors-app', q: 'Un vendeur me demande de payer en dehors de ReFripe',
-    a: "Refuse : un paiement en dehors de l'application n'est pas protégé et tu ne pourras pas être remboursé. Signale le membre depuis son profil ou l'annonce (menu « … »).",
+    a: "Refusez : un paiement en dehors de l'application n'est pas protégé et vous ne pourrez pas être remboursé. Signalez le membre depuis son profil ou l'annonce (menu « … »).",
     keys: ['payer en dehors', 'hors application', 'numero de telephone', 'whatsapp du vendeur', 'payer directement', 'transfert direct'],
   },
   {
     id: 'signaler', q: 'Comment signaler ou bloquer quelqu’un ?',
-    a: "Chaque annonce et chaque membre peuvent être signalés depuis le menu « … ». Tu peux aussi bloquer un membre : il ne pourra plus t'écrire ni acheter tes articles.",
+    a: "Chaque annonce et chaque membre peuvent être signalés depuis le menu « … ». Vous pouvez aussi bloquer un membre : il ne pourra plus vous écrire ni acheter vos articles.",
     keys: ['signaler', 'signalement', 'bloquer', 'harcelement', 'insulte', 'comportement', 'debloquer'],
   },
   // Compte
   {
     id: 'parrainage', q: 'Comment marche le parrainage ?',
-    a: "Profil > **Parrainage** : partage ton code. Ton filleul ne paie pas de frais de protection sur son premier achat. Quand il le reçoit, tu gagnes des ventes sans commission (si tu vends) ou un achat sans frais.",
+    a: "Profil > **Parrainage** : partagez votre code. Votre filleul ne paie pas de frais de protection sur son premier achat. Quand il le reçoit, vous gagnez des ventes sans commission (si vous vendez) ou un achat sans frais.",
     keys: ['parrainage', 'parrain', 'filleul', 'code promo', 'code parrainage', 'inviter', 'invitation', 'bonus'],
     link: { label: 'Parrainage', href: '/parrainage' },
   },
@@ -158,7 +158,7 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'supprimer-compte', q: 'Comment supprimer mon compte ?',
-    a: "Réglages > **Supprimer mon compte**. Tes annonces sont retirées et tes données effacées, sauf ce que la loi oblige à garder pour les ventes passées. Termine d'abord tes commandes en cours.",
+    a: "Réglages > **Supprimer mon compte**. Vos annonces sont retirées et vos données effacées, sauf ce que la loi oblige à garder pour les ventes passées. Terminez d'abord vos commandes en cours.",
     keys: ['supprimer mon compte', 'supprimer compte', 'fermer mon compte', 'desinscrire', 'effacer mes donnees'],
     link: { label: 'Réglages', href: '/reglages' },
   },
@@ -169,12 +169,12 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'appli', q: 'Y a-t-il une application ?',
-    a: "Les applications arrivent bientôt sur l'App Store et Google Play. En attendant, le site marche sur ton téléphone comme une application : ouvre-le dans ton navigateur et ajoute-le à ton écran d'accueil.",
+    a: "Les applications arrivent bientôt sur l'App Store et Google Play. En attendant, le site marche sur votre téléphone comme une application : ouvrez-le dans votre navigateur et ajoutez-le à votre écran d'accueil.",
     keys: ['application', 'appli', 'app store', 'play store', 'google play', 'iphone', 'android', 'telecharger'],
   },
   {
     id: 'contact', q: 'Comment contacter ReFripe ?',
-    a: "Écris-nous sur WhatsApp depuis Réglages, rubrique Aide. On répond aux questions sur une commande, un compte ou un litige.",
+    a: "Écrivez-nous sur WhatsApp depuis Réglages, rubrique Aide. On répond aux questions sur une commande, un compte ou un litige.",
     keys: ['contact', 'contacter', 'joindre', 'service client', 'support', 'humain', 'conseiller', 'equipe', 'parler a quelqu un'],
   },
   {

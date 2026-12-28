@@ -48,7 +48,7 @@ export async function pickFromLibrary(limit: number): Promise<LocalPhoto[]> {
 /** Camera (native). Returns null if cancelled or refused. */
 export async function takePhoto(): Promise<LocalPhoto | null> {
   const perm = await ImagePicker.requestCameraPermissionsAsync();
-  if (!perm.granted) throw new Error('Autorise l\'appareil photo dans les réglages du téléphone.');
+  if (!perm.granted) throw new Error('Autorisez l\'appareil photo dans les réglages du téléphone.');
   const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
   if (res.canceled || !res.assets[0]) return null;
   return compress(res.assets[0]);

@@ -51,7 +51,7 @@ function Favoris() {
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: wide ? 30 : 26, lineHeight: wide ? 38 : 32, color: c.text }}>Favoris</Text>
           <Text variant="callout" tone="dim">
-            {all.length ? `${all.length} pièce${all.length > 1 ? 's' : ''} gardée${all.length > 1 ? 's' : ''}` : 'Les pièces que tu gardes de côté'}
+            {all.length ? `${all.length} pièce${all.length > 1 ? 's' : ''} gardée${all.length > 1 ? 's' : ''}` : 'Les pièces que vous gardez de côté'}
           </Text>
         </View>
         {all.length ? (
@@ -75,7 +75,7 @@ function Favoris() {
 
   const empty = (
     <BigEmpty testID="favorites.empty" title={tab === 'all' ? 'Aucun favori pour l’instant' : 'Rien dans cette catégorie'}
-      message="Touche le cœur sur un article pour le retrouver ici. Appuie sur le « + » pour voir les articles disponibles."
+      message="Touchez le cœur sur un article pour le retrouver ici. Appuyez sur le « + » pour voir les articles disponibles."
       actionLabel="Voir les articles" onAction={browse} />
   );
 

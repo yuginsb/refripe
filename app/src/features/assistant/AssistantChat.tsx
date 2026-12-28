@@ -41,7 +41,7 @@ export function AssistantChat({ onNavigate }: { onNavigate?: () => void }) {
   const starters = STARTERS.map((id) => ANSWERS.find((a) => a.id === id)).filter((a): a is Answer => !!a);
   const [msgs, setMsgs] = useState<Msg[]>([{
     id: 0, from: 'bot', chips: starters,
-    text: "Bonjour ! Je suis l'assistant ReFripe. Pose-moi ta question sur l'achat, la vente, le paiement ou la livraison.",
+    text: "Bonjour ! Je suis l'assistant ReFripe. Posez-moi votre question sur l'achat, la vente, le paiement ou la livraison.",
   }]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,8 +78,8 @@ export function AssistantChat({ onNavigate }: { onNavigate?: () => void }) {
       push({
         from: 'bot', chips: suggestions, whatsapp: true, login: !signedIn && !DEMO,
         text: signedIn || DEMO
-          ? "Je n'ai pas trouvé de réponse à cette question. Regarde si l'une de celles-ci t'aide, ou écris à l'équipe."
-          : "Je n'ai pas trouvé de réponse toute prête. Connecte-toi pour que je cherche plus loin, ou écris à l'équipe.",
+          ? "Je n'ai pas trouvé de réponse à cette question. Regardez si l'une de celles-ci vous aide, ou écrivez à l'équipe."
+          : "Je n'ai pas trouvé de réponse toute prête. Connectez-vous pour que je cherche plus loin, ou écrivez à l'équipe.",
       });
       return;
     }
@@ -89,7 +89,7 @@ export function AssistantChat({ onNavigate }: { onNavigate?: () => void }) {
       push({ from: 'bot', text: answer, whatsapp: true });
     } catch (e) {
       const msg = e instanceof RepoError && e.code !== 'assistant_failed' ? e.message : "Je n'arrive pas à répondre pour l'instant.";
-      push({ from: 'bot', text: `${msg} Regarde si l'une de ces questions t'aide, ou écris à l'équipe.`, chips: suggestions, whatsapp: true });
+      push({ from: 'bot', text: `${msg} Regardez si l'une de ces questions vous aide, ou écrivez à l'équipe.`, chips: suggestions, whatsapp: true });
     } finally {
       setBusy(false);
     }
@@ -139,10 +139,10 @@ export function AssistantChat({ onNavigate }: { onNavigate?: () => void }) {
 
       <View style={[styles.composer, { borderTopColor: c.line }]}>
         <TextInput
-          value={draft} onChangeText={setDraft} placeholder="Ta question…" placeholderTextColor={c.textDim}
+          value={draft} onChangeText={setDraft} placeholder="Votre question…" placeholderTextColor={c.textDim}
           style={[styles.input, { color: c.text, backgroundColor: c.paperDim, fontFamily: fonts.regular }]}
           onSubmitEditing={() => void ask(draft)} returnKeyType="send" submitBehavior="submit" maxLength={500}
-          accessibilityLabel="Ta question" testID="assistant.input"
+          accessibilityLabel="Votre question" testID="assistant.input"
         />
         <Pressable accessibilityRole="button" accessibilityLabel="Envoyer" onPress={() => void ask(draft)} disabled={!draft.trim() || busy}
           style={[styles.send, { backgroundColor: c.accent, opacity: draft.trim() && !busy ? 1 : 0.4 }]} testID="assistant.send">

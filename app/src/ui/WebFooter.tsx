@@ -64,7 +64,7 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
           <Text variant="callout" tone="dim">La fripe en ligne, entre particuliers, à Abidjan. Paiement protégé jusqu&apos;à la réception.</Text>
           {/* Téléchargement des applis : en haut, sous la présentation. */}
           <View style={{ gap: 12, marginTop: 16 }}>
-            <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Télécharge l&apos;app</Text>
+            <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Téléchargez l&apos;app</Text>
             <View style={styles.stores}>
               {APP_LINKS.map((a) => (
                 <Pressable key={a.key} testID={`footer.app.${a.key}`} disabled={!a.url} onPress={() => open(a.url)} accessibilityRole="link"
@@ -100,7 +100,7 @@ export function WebFooter({ inset, after = space.xxl }: { inset?: number; after?
         {/* Only the networks that have a page (links.ts); nothing until there is one. */}
         {socials.length ? (
         <View style={{ gap: 12 }}>
-          <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Suis-nous</Text>
+          <Text variant="subheadline" style={{ fontFamily: fonts.medium }}>Suivez-nous</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {socials.map((s) => (
               <Pressable key={s.key} testID={`footer.social.${s.key}`} disabled={!s.url} onPress={() => open(s.url)} accessibilityRole="link"

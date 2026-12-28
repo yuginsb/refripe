@@ -70,8 +70,8 @@ export function AvatarCropper({ photo, onCancel, onConfirm, busy }: {
     <Modal visible={!!photo} transparent animationType="fade" onRequestClose={onCancel} onShow={reset}>
       <View style={[styles.scrim]}>
         <View style={[styles.sheet, { backgroundColor: c.card }]} testID="avatar.cropper">
-          <Text style={{ fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: c.text }}>Cadre ta photo</Text>
-          <Text variant="footnote" tone="dim" center>Fais glisser la photo et zoome pour centrer ton visage.</Text>
+          <Text style={{ fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: c.text }}>Cadrez votre photo</Text>
+          <Text variant="footnote" tone="dim" center>Faites glisser la photo et zoomez pour centrer votre visage.</Text>
 
           <View style={styles.frame} {...pan.panHandlers}>
             {photo ? (

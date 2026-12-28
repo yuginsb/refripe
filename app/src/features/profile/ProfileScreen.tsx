@@ -108,7 +108,7 @@ export function ProfileScreen() {
           <Row testID="profile.sales" icon="cash-outline" title="Mes ventes" onPress={() => router.push('/ventes')} />
           <Row testID="profile.stats" icon="stats-chart-outline" title="Statistiques" onPress={() => router.push('/stats')} />
           {PRELAUNCH && !config?.referral.enabled ? null : (
-            <Row testID="profile.referral" icon="gift-outline" title="Parrainage" subtitle="Invite tes proches" onPress={() => router.push('/parrainage')} />
+            <Row testID="profile.referral" icon="gift-outline" title="Parrainage" subtitle="Invitez vos proches" onPress={() => router.push('/parrainage')} />
           )}
           <Row testID="profile.help" icon="chatbubbles-outline" title="Aide" subtitle="Assistant, questions fréquentes" onPress={() => router.push('/assistant')} last />
         </Group>

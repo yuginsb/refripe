@@ -76,7 +76,7 @@ export function supabaseMessages(): MessagesRepo {
     },
     async send(conversationId, text) {
       const body = text.trim();
-      if (!body) throw new RepoError('Écris un message.', 'empty');
+      if (!body) throw new RepoError('Écrivez un message.', 'empty');
       const me = await uid();
       const { data, error } = await supabase().from('messages')
         .insert({ conversation_id: conversationId, sender_id: me, text: body.slice(0, 2000) })

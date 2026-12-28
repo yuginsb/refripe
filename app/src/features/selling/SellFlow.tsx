@@ -41,18 +41,18 @@ function missingFor(s: SellState, minPhotos: number, maxPhotos: number): string 
     return null;
   }
   if (s.step === 1) {
-    if (!d.itemType) return 'Choisis le type';
-    if (!d.gender) return 'Choisis pour qui';
+    if (!d.itemType) return 'Choisissez le type';
+    if (!d.gender) return 'Choisissez pour qui';
     const st = draftSizeType(d.itemType, d.gender);
-    if (st && st !== 'unique' && !d.sizeValue) return 'Choisis la taille';
-    if (!d.condition) return "Choisis l'état";
-    if (d.defectLevel !== 'none' && d.defectComment.trim().length < 3) return 'Décris le défaut';
-    if (d.title.trim().length < 3) return 'Ajoute un titre';
+    if (st && st !== 'unique' && !d.sizeValue) return 'Choisissez la taille';
+    if (!d.condition) return "Choisissez l'état";
+    if (d.defectLevel !== 'none' && d.defectComment.trim().length < 3) return 'Décrivez le défaut';
+    if (d.title.trim().length < 3) return 'Ajoutez un titre';
     return null;
   }
-  if (d.price == null || d.price < MIN_PRICE) return 'Indique un prix';
+  if (d.price == null || d.price < MIN_PRICE) return 'Indiquez un prix';
   if (d.negotiable && d.minOffer != null && d.minOffer >= d.price) return 'Offre minimum trop haute';
-  if (!d.deliveryMethods.length) return 'Choisis une remise';
+  if (!d.deliveryMethods.length) return 'Choisissez une remise';
   return null;
 }
 
@@ -162,7 +162,7 @@ export function SellFlow() {
       setPublished(listing);
     } catch (e) {
       const code = (e as { code?: string }).code;
-      setError(e instanceof Error ? e.message : 'Réessaie.');
+      setError(e instanceof Error ? e.message : 'Réessayez.');
       if (code === 'photos_count') go(0);
       else if (code && ['defect_comment', 'title', 'size', 'condition', 'item_type', 'gender'].includes(code)) go(1);
     } finally { setPublishing(false); }

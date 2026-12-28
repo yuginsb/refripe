@@ -23,12 +23,12 @@ function Setting({ title, text, state }: { title: string; text: string; state: s
 export default function Route() {
   return (
     <LegalPage title="Politique de cookies" updated={LEGAL_UPDATED} md={COOKIES_MD}
-      description="ReFripe n'utilise ni cookies publicitaires ni pistage : seulement ce qu'il faut pour te connecter et vendre.">
+      description="ReFripe n'utilise ni cookies publicitaires ni pistage : seulement ce qu'il faut pour vous connecter et vendre.">
       <View nativeID="parametres" testID="cookies.settings" style={{ gap: space.sm, marginTop: space.md }}>
         <Text variant="title3">Paramètres des cookies</Text>
         <Setting title="Indispensables" text="Connexion, mode clair ou sombre, brouillon de vente." state="Toujours actifs" />
-        <Setting title="Statistiques de visite" text="Anonymes et sans cookies (Cloudflare Web Analytics) : rien n'est enregistré dans ton navigateur." state="Sans cookies" />
-        <Setting title="Publicité et réseaux sociaux" text="Aucun cookie publicitaire, aucun bouton qui te piste." state="Non utilisés" />
+        <Setting title="Statistiques de visite" text="Anonymes et sans cookies (Cloudflare Web Analytics) : rien n'est enregistré dans votre navigateur." state="Sans cookies" />
+        <Setting title="Publicité et réseaux sociaux" text="Aucun cookie publicitaire, aucun bouton qui vous piste." state="Non utilisés" />
       </View>
     </LegalPage>
   );

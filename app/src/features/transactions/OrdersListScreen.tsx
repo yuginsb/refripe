@@ -30,9 +30,9 @@ export function OrdersListScreen({ role }: { role: OrderRole }) {
     <Screen edges={[]} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} refreshing={refreshing}>
       {list.length === 0 ? (
         role === 'buyer'
-          ? <BigEmpty testID="orders.empty" title="Pas encore d’achat" message="Tes achats et leur suivi s’afficheront ici. Appuie sur le « + » pour découvrir les articles."
+          ? <BigEmpty testID="orders.empty" title="Pas encore d’achat" message="Vos achats et leur suivi s’afficheront ici. Appuyez sur le « + » pour découvrir les articles."
               actionLabel="Découvrir les articles" onAction={() => router.navigate('/')} />
-          : <BigEmpty testID="orders.empty" title="Pas encore de vente" message="Tes ventes et leur suivi s’afficheront ici. Appuie sur le « + » pour mettre un article en vente."
+          : <BigEmpty testID="orders.empty" title="Pas encore de vente" message="Vos ventes et leur suivi s’afficheront ici. Appuyez sur le « + » pour mettre un article en vente."
               actionLabel="Vendre un article" onAction={() => router.navigate('/vendre')} />
       ) : (
         <View style={[styles.group, { backgroundColor: c.card, borderColor: c.line }]}>

@@ -34,9 +34,9 @@ export function MessagesScreen() {
 
   const removeConversation = async (id: string) => {
     if (!(await confirm('Supprimer la discussion ?',
-      'Elle disparaît de tes messages. L’autre membre la garde, et elle reviendra s’il t’écrit à nouveau.', 'Supprimer', true))) return;
+      'Elle disparaît de vos messages. L’autre membre la garde, et elle reviendra s’il vous écrit à nouveau.', 'Supprimer', true))) return;
     setData((d) => (d ? { ...d, conversations: d.conversations.filter((x) => x.id !== id) } : d));
-    try { await repo.clearConversation(id); } catch { notify('Suppression impossible', 'Réessaie dans un instant.'); void load(); }
+    try { await repo.clearConversation(id); } catch { notify('Suppression impossible', 'Réessayez dans un instant.'); void load(); }
   };
 
   const openTodo = async (t: TodoItem) => {
@@ -98,7 +98,7 @@ export function MessagesScreen() {
 
           <Text variant="headline" style={{ marginTop: space.xl, marginBottom: 4 }}>Conversations</Text>
           {conversations.length === 0 ? (
-            <EmptyState icon="chatbubbles-outline" title={query ? 'Aucun résultat' : 'Pas encore de message'} message={query ? undefined : 'Écris depuis une annonce pour poser une question.'} />
+            <EmptyState icon="chatbubbles-outline" title={query ? 'Aucun résultat' : 'Pas encore de message'} message={query ? undefined : 'Écrivez depuis une annonce pour poser une question.'} />
           ) : conversations.map((cv) => {
             const p = data.profiles[cv.otherUserId];
             const l = cv.listingId ? data.listings[cv.listingId] : undefined;

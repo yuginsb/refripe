@@ -68,7 +68,7 @@ export function EditProfileScreen() {
       toast('Profil enregistré');
       if (router.canGoBack()) router.back();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Réessaie.';
+      const msg = e instanceof Error ? e.message : 'Réessayez.';
       setError(/duplicate|unique|username/i.test(msg) ? 'Ce pseudo est déjà pris.' : msg);
     } finally { setBusy(false); }
   };
@@ -95,9 +95,9 @@ export function EditProfileScreen() {
   };
 
   const removePhoto = async () => {
-    if (!(await confirm('Retirer la photo ?', 'Ton initiale s\'affichera à la place.', 'Retirer', true))) return;
+    if (!(await confirm('Retirer la photo ?', 'Votre initiale s\'affichera à la place.', 'Retirer', true))) return;
     setPhotoBusy(true);
-    try { await repo.removeAvatar(); await refreshProfile(); } catch (e) { setError(e instanceof Error ? e.message : 'Réessaie.'); } finally { setPhotoBusy(false); }
+    try { await repo.removeAvatar(); await refreshProfile(); } catch (e) { setError(e instanceof Error ? e.message : 'Réessayez.'); } finally { setPhotoBusy(false); }
   };
 
   return (
@@ -123,7 +123,7 @@ export function EditProfileScreen() {
           hint="Jamais affiché publiquement" />
         <Field testID="editProfile.username" label="Pseudo" value={username} onChangeText={(t) => setUsername(t.replace(/\s/g, ''))}
           autoCapitalize="none" autoCorrect={false} maxLength={30} hint="Visible par tous"
-          error={username && !usernameOk ? '3 caractères min. : lettres, chiffres, _ ou .' : taken ? 'Déjà pris, choisis-en un autre' : null} />
+          error={username && !usernameOk ? '3 caractères min. : lettres, chiffres, _ ou .' : taken ? 'Déjà pris, choisissez-en un autre' : null} />
         <View style={{ gap: 8 }}>
           <Text variant="subheadline" tone="dim">Genre</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -133,7 +133,7 @@ export function EditProfileScreen() {
         </View>
         <LocationFields testID="editProfile" value={place} onChange={setPlace} />
         <Field testID="editProfile.address" label="Adresse de livraison" value={address} onChangeText={setAddress} multiline maxLength={300}
-          placeholder="Commune, quartier, rue, repère" hint="Pour la livraison à domicile. Visible seulement par la personne qui te vend un article." />
+          placeholder="Commune, quartier, rue, repère" hint="Pour la livraison à domicile. Visible seulement par la personne qui vous vend un article." />
         {error ? <Text variant="footnote" tone="danger">{error}</Text> : null}
       </View>
     </Screen>

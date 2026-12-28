@@ -180,7 +180,7 @@ export function ConversationScreen() {
   const removeConversation = async () => {
     if (!conv) return;
     if (!(await confirm('Supprimer la discussion ?',
-      'Elle disparaît de tes messages. L’autre membre la garde, et elle reviendra s’il t’écrit à nouveau.', 'Supprimer', true))) return;
+      'Elle disparaît de vos messages. L’autre membre la garde, et elle reviendra s’il vous écrit à nouveau.', 'Supprimer', true))) return;
     try {
       await repo.clearConversation(conv.id);
       toast('Discussion supprimée');
@@ -204,8 +204,8 @@ export function ConversationScreen() {
     const isLast = index === lastIdx && thread?.status !== undefined;
     const pending = thread?.status === 'pending' && isLast;
     let title: string;
-    if (r.action === 'offer') title = mine ? 'Ton offre' : `Offre de ${other1}`;
-    else if (r.action === 'counter') title = mine ? 'Ta contre-offre' : 'Contre-offre';
+    if (r.action === 'offer') title = mine ? 'Votre offre' : `Offre de ${other1}`;
+    else if (r.action === 'counter') title = mine ? 'Votre contre-offre' : 'Contre-offre';
     else if (r.action === 'accept') title = 'Offre acceptée';
     else title = 'Offre refusée';
     const tint = r.action === 'accept' ? c.moneyTint : r.action === 'refuse' ? c.dangerTint : c.accentTint;
@@ -231,7 +231,7 @@ export function ConversationScreen() {
         ) : null}
         {buyerActs ? (
           <View style={styles.offerBody}>
-            <Text variant="footnote" tone="dim">Réservée {config?.reservationHours ?? 2} h si tu acceptes</Text>
+            <Text variant="footnote" tone="dim">Réservée {config?.reservationHours ?? 2} h si vous acceptez</Text>
             <View style={styles.actions}>
               <Button small title="Accepter" kind="primary" loading={busy === 'accept'} onPress={() => respond('accept')} testID="offer.acceptCounter" style={{ flex: 1 }} />
               {canMakeOffer(thread) ? <Button small title="Proposer" kind="secondary" onPress={() => goOffer()} style={{ flex: 1 }} /> : null}
@@ -301,7 +301,7 @@ export function ConversationScreen() {
                   <Text variant="price" tone={agreed && !iAmSeller ? 'money' : 'default'}>{fcfa(agreed && !iAmSeller ? agreed : listing.price)}</Text>
                   {agreed && !iAmSeller ? <Text variant="footnote" tone="dim" style={{ textDecorationLine: 'line-through' }}>{fcfa(listing.price)}</Text> : null}
                 </View>
-                {reservedForMe && !iAmSeller ? <Text variant="footnote" tone="money">Réservée pour toi</Text> : null}
+                {reservedForMe && !iAmSeller ? <Text variant="footnote" tone="money">Réservée pour vous</Text> : null}
                 {listing.status === 'sold' ? <Text variant="footnote" tone="dim">Vendue</Text> : listing.status === 'reserved' || reservedForOther ? <Text variant="footnote" tone="dim">Réservée</Text> : null}
               </View>
               {canBuy ? <Button small title="Acheter" onPress={goPay} testID="conversation.buy" /> : null}
@@ -315,7 +315,7 @@ export function ConversationScreen() {
           // Premier message : à propos de cet article (l'acheteur trouve un message prérempli dans le champ).
           <View style={{ marginTop: 32, gap: 12, alignItems: 'center' }}>
             <Text variant="callout" tone="dim" center>
-              {listing ? `Ton message à ${other1 || 'ce membre'} à propos de « ${listing.title} »` : `Dis bonjour à ${other1 || 'ce membre'}.`}
+              {listing ? `Votre message à ${other1 || 'ce membre'} à propos de « ${listing.title} »` : `Dites bonjour à ${other1 || 'ce membre'}.`}
             </Text>
           </View>
         ) : null}
@@ -342,7 +342,7 @@ export function ConversationScreen() {
               <View testID="conversation.phoneNotice" style={[styles.phoneNotice, { backgroundColor: c.dangerTint }]}>
                 <Icon name="alert-circle-outline" size={16} color={c.danger} />
                 <Text variant="footnote" style={{ flex: 1 }}>
-                  Ce message contient un numéro de téléphone. Ne paie jamais en dehors de ReFripe : ton argent ne serait plus protégé.
+                  Ce message contient un numéro de téléphone. Ne payez jamais en dehors de ReFripe : votre argent ne serait plus protégé.
                 </Text>
               </View>
             ) : null}
@@ -374,7 +374,7 @@ export function ConversationScreen() {
             <View testID="conversation.phoneWarning" style={[styles.phoneNotice, { backgroundColor: c.dangerTint, marginBottom: 8 }]}>
               <Icon name="alert-circle-outline" size={16} color={c.danger} />
               <Text variant="footnote" style={{ flex: 1 }}>
-                Tu partages un numéro de téléphone. Pour rester protégé, paie et organise la remise dans ReFripe.
+                Vous partagez un numéro de téléphone. Pour rester protégé, payez et organisez la remise dans ReFripe.
               </Text>
             </View>
           ) : null}

@@ -23,7 +23,7 @@ export function BlockedScreen() {
       await repo.unblock(p.id);
       setData((data ?? []).filter((x) => x.id !== p.id));
       toast(`${p.username} débloqué`);
-    } catch (e) { toast(e instanceof Error ? e.message : 'Réessaie.'); }
+    } catch (e) { toast(e instanceof Error ? e.message : 'Réessayez.'); }
   };
 
   let body;

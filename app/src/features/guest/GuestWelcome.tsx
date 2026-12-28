@@ -9,9 +9,9 @@ import { radius, space } from '@/theme/tokens';
 import { Button, Icon, type IconName, Text, useWideWeb } from '@/ui';
 
 const POINTS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'lock-closed-outline', title: 'Paiement protégé', text: 'Le vendeur est payé après ta réception.' },
-  { icon: 'storefront-outline', title: 'Près de chez toi', text: 'En main propre ou livré à domicile.' },
-  { icon: 'shirt-outline', title: 'Entre particuliers', text: 'Des pièces vendues par des particuliers près de chez toi.' },
+  { icon: 'lock-closed-outline', title: 'Paiement protégé', text: 'Le vendeur est payé après votre réception.' },
+  { icon: 'storefront-outline', title: 'Près de chez vous', text: 'En main propre ou livré à domicile.' },
+  { icon: 'shirt-outline', title: 'Entre particuliers', text: 'Des pièces vendues par des particuliers près de chez vous.' },
 ];
 
 export function GuestWelcome() {
@@ -22,8 +22,8 @@ export function GuestWelcome() {
   return (
     <View testID="guest.welcome" style={[styles.band, { backgroundColor: c.paperDim }, wide && styles.bandWide]}>
       <View style={[styles.lead, wide && { flex: 1.1 }]}>
-        <Text variant="largeTitle">La fripe de ton quartier, sans risque.</Text>
-        <Text variant="body" tone="dim">Achète et vends des vêtements de seconde main entre particuliers. Regarde librement, crée un compte quand une pièce te plaît.</Text>
+        <Text variant="largeTitle">La fripe de votre quartier, sans risque.</Text>
+        <Text variant="body" tone="dim">Achetez et vendez des vêtements de seconde main entre particuliers. Regardez librement, créez un compte quand une pièce vous plaît.</Text>
         <View style={styles.ctas}>
           <Button testID="guest.sell" title="Vendre un article" icon="add" onPress={() => ask('signup', '/vendre')} />
           <Button testID="guest.how" title="Comment ça marche" kind="secondary" onPress={() => router.push('/comment-ca-marche')} />

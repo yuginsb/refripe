@@ -15,8 +15,8 @@ export const SELL_GENDERS: { value: Gender; label: string }[] = [
 
 /** Home delivery terms, as the seller picks them and as buyers read them. */
 export const HOME_DELIVERY: { value: import('@/api/types').HomeDelivery; label: string; detail: string }[] = [
-  { value: 'offerte', label: 'Livraison offerte', detail: 'Tu paies le coursier, l’acheteur ne paie rien en plus' },
-  { value: 'fixe', label: 'Frais fixes', detail: 'Tu fixes le montant, payé par l’acheteur avec l’article' },
+  { value: 'offerte', label: 'Livraison offerte', detail: 'Vous payez le coursier, l’acheteur ne paie rien en plus' },
+  { value: 'fixe', label: 'Frais fixes', detail: 'Vous fixez le montant, payé par l’acheteur avec l’article' },
   { value: 'adresse', label: 'Selon l’adresse', detail: 'L’acheteur paie le coursier à la livraison, selon la distance' },
 ];
 
@@ -132,7 +132,7 @@ export const defectLabel = (d: DefectLevel) => DEFECT_LEVELS.find((x) => x.value
  */
 export const DELIVERY: { value: DeliveryMethod; label: string; detail: string }[] = [
   { value: 'main_propre', label: 'Main propre', detail: 'Lieu à convenir avec le vendeur' },
-  { value: 'yango', label: 'Livraison à domicile', detail: 'Par coursier, à l’adresse de ton choix' },
+  { value: 'yango', label: 'Livraison à domicile', detail: 'Par coursier, à l’adresse de votre choix' },
 ];
 const LEGACY_DELIVERY: { value: DeliveryMethod; label: string; detail: string }[] = [
   { value: 'relais', label: 'Point relais', detail: '' },

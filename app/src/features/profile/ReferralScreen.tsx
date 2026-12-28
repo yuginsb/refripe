@@ -71,9 +71,9 @@ export function ReferralScreen() {
       if (p) await repo.setPaymentPhone(p);
       const next = await repo.applyReferralCode(code);
       setInfo(next);
-      toast('Code ajouté : ton premier achat est sans frais');
+      toast('Code ajouté : votre premier achat est sans frais');
     } catch (e) {
-      setFieldError(e instanceof Error ? e.message : 'Réessaie dans un instant.');
+      setFieldError(e instanceof Error ? e.message : 'Réessayez dans un instant.');
     } finally { setBusy(false); }
   };
 
@@ -86,10 +86,10 @@ export function ReferralScreen() {
       <View style={{ gap: space.xl, paddingTop: space.md }}>
         {info.enabled ? (
         <View style={{ gap: 6 }}>
-          <Text variant="title3">Invite tes proches</Text>
+          <Text variant="title3">Invitez vos proches</Text>
           <Text variant="body" tone="dim">
-            Leur premier achat est sans frais de protection. Quand il est reçu, tu gagnes {info.sellerSales} ventes sans commission
-            si tu vends, ou un achat sans frais sinon.
+            Leur premier achat est sans frais de protection. Quand il est reçu, vous gagnez {info.sellerSales} ventes sans commission
+            si vous vendez, ou un achat sans frais sinon.
           </Text>
         </View>
         ) : null}
@@ -98,7 +98,7 @@ export function ReferralScreen() {
           <View style={{ gap: space.md }}>
             <Pressable accessibilityRole="button" accessibilityLabel={`Copier le code ${info.code}`} onPress={copyCode}
               style={[styles.code, { borderColor: c.lineStrong }]} testID="referral.code">
-              <Text variant="caption" tone="dim">Ton code</Text>
+              <Text variant="caption" tone="dim">Votre code</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Text variant="title" style={{ fontFamily: fonts.medium, letterSpacing: 4 }}>{info.code}</Text>
                 <Icon name="copy-outline" size={20} color={c.textDim} />
@@ -134,7 +134,7 @@ export function ReferralScreen() {
           <Text variant="callout" tone="dim" testID="referral.referredBy">Parrainé avec le code {info.referredBy}</Text>
         ) : info.enabled && info.canApplyCode ? (
           <View style={{ gap: space.sm }}>
-            <Text variant="headline">On t’a donné un code ?</Text>
+            <Text variant="headline">On vous a donné un code ?</Text>
             <Field
               testID="referral.input"
               value={code}
@@ -146,12 +146,12 @@ export function ReferralScreen() {
               error={hasPhone ? fieldError : null}
             />
             {!hasPhone ? (
-              <PhoneField testID="referral.phone" label="Ton numéro Mobile Money" value={phone}
+              <PhoneField testID="referral.phone" label="Votre numéro Mobile Money" value={phone}
                 onChange={(d) => { setPhone(d); setFieldError(null); }} error={fieldError} />
             ) : null}
             <Button title="Valider le code" kind="secondary" onPress={apply} loading={busy} testID="referral.apply" />
             <Text variant="footnote" tone="dim">
-              À ajouter avant ton premier achat. Un code par numéro de téléphone.
+              À ajouter avant votre premier achat. Un code par numéro de téléphone.
             </Text>
           </View>
         ) : null}

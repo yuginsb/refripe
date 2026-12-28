@@ -78,7 +78,7 @@ function RootStack() {
           contentStyle: { backgroundColor: c.paper },
         }}>
         <Stack.Protected guard={status === 'needsProfile'}>
-          <Stack.Screen name="(auth)/profil" options={{ title: 'Ton profil', headerBackVisible: false, headerLeft: () => null }} />
+          <Stack.Screen name="(auth)/profil" options={{ title: 'Votre profil', headerBackVisible: false, headerLeft: () => null }} />
         </Stack.Protected>
         {/* Web: the catalogue is the home page, with or without an account (see auth/guest.ts). */}
         <Stack.Protected guard={status === 'ready' || (GUEST_BROWSING && status === 'signedOut')}>
@@ -96,7 +96,7 @@ function RootStack() {
           <Stack.Screen name="paiement/[listingId]" options={{ title: 'Paiement' }} />
           <Stack.Screen name="commande/[id]" options={{ title: 'Commande' }} />
           <Stack.Screen name="litige/[orderId]" options={{ presentation: 'modal', title: 'Un problème ?' }} />
-          <Stack.Screen name="avis/[orderId]" options={{ presentation: 'modal', title: 'Ton avis' }} />
+          <Stack.Screen name="avis/[orderId]" options={{ presentation: 'modal', title: 'Votre avis' }} />
           <Stack.Screen name="achats" options={{ title: 'Mes achats' }} />
           <Stack.Screen name="ventes" options={{ title: 'Mes ventes' }} />
           <Stack.Screen name="stats" options={{ title: 'Statistiques' }} />

@@ -118,6 +118,6 @@ export function createDB(now: () => Date = () => new Date()): DemoDB {
 export const delay = (ms = 150) => new Promise((r) => setTimeout(r, ms));
 
 export function requireMe(db: DemoDB): UUID {
-  if (!db.me) throw new Error('Connecte-toi pour continuer.');
+  if (!db.me) throw new Error('Connectez-vous pour continuer.');
   return db.me;
 }

@@ -28,16 +28,16 @@ export default function CommentCaMarche() {
   const hours = cfg?.escrowHours ?? 72;
 
   const buy: Step[] = [
-    { icon: 'search-outline', title: 'Trouve ta pièce', text: 'Filtre par taille, commune, état et budget. Pas besoin de compte pour regarder.' },
-    { icon: 'chatbubble-outline', title: 'Pose tes questions', text: 'Écris au vendeur ou à la vendeuse, ou fais une offre si le prix est négociable.' },
-    { icon: 'lock-closed-outline', title: 'Paie en sécurité', text: `Par Mobile Money, sur une page de paiement sécurisée. ReFripe garde le paiement et ne paie le vendeur qu’après ta réception. Les frais de protection (${protection}) s’ajoutent au prix.` },
-    { icon: 'checkmark-circle-outline', title: 'Confirme la réception', text: `Article en main et conforme ? Appuie sur « J’ai reçu l’article ». Si le vendeur déclare la remise sans ta confirmation, tu as ${hours} h pour signaler un problème.` },
+    { icon: 'search-outline', title: 'Trouvez votre pièce', text: 'Filtrez par taille, commune, état et budget. Pas besoin de compte pour regarder.' },
+    { icon: 'chatbubble-outline', title: 'Posez vos questions', text: 'Écrivez au vendeur ou à la vendeuse, ou faites une offre si le prix est négociable.' },
+    { icon: 'lock-closed-outline', title: 'Payez en sécurité', text: `Par Mobile Money, sur une page de paiement sécurisée. ReFripe garde le paiement et ne paie le vendeur qu’après votre réception. Les frais de protection (${protection}) s’ajoutent au prix.` },
+    { icon: 'checkmark-circle-outline', title: 'Confirmez la réception', text: `Article en main et conforme ? Appuyez sur « J’ai reçu l’article ». Si le vendeur déclare la remise sans votre confirmation, vous avez ${hours} h pour signaler un problème.` },
   ];
   const sell: Step[] = [
-    { icon: 'camera-outline', title: 'Photographie', text: 'Face, dos et un détail, à la lumière du jour. Décris les défauts s’il y en a.' },
-    { icon: 'pricetag-outline', title: 'Fixe ton prix', text: 'Accepte ou non les offres, choisis la main propre, la livraison à domicile ou les deux.' },
-    { icon: 'cube-outline', title: 'Remets l’article', text: 'En main propre ou au coursier qui livre à domicile. L’acheteur confirme la réception d’un simple bouton.' },
-    { icon: 'wallet-outline', title: 'Reçois ton argent', text: cfg?.commissionRate === 0 ? 'Sur ton numéro Mobile Money, sans commission ReFripe pour le moment.' : `Sur ton numéro Mobile Money, moins la commission ReFripe de ${rate}.` },
+    { icon: 'camera-outline', title: 'Photographiez', text: 'Face, dos et un détail, à la lumière du jour. Décrivez les défauts s’il y en a.' },
+    { icon: 'pricetag-outline', title: 'Fixez votre prix', text: 'Acceptez ou non les offres, choisissez la main propre, la livraison à domicile ou les deux.' },
+    { icon: 'cube-outline', title: 'Remettez l’article', text: 'En main propre ou au coursier qui livre à domicile. L’acheteur confirme la réception d’un simple bouton.' },
+    { icon: 'wallet-outline', title: 'Recevez votre argent', text: cfg?.commissionRate === 0 ? 'Sur votre numéro Mobile Money, sans commission ReFripe pour le moment.' : `Sur votre numéro Mobile Money, moins la commission ReFripe de ${rate}.` },
   ];
 
   return (
@@ -49,7 +49,7 @@ export default function CommentCaMarche() {
       <View style={{ gap: space.xxl, paddingVertical: space.xl }}>
         <View style={{ gap: space.sm, maxWidth: 680 }}>
           <Text variant="largeTitle">Acheter et vendre sans risque</Text>
-          <Text variant="body" tone="dim">ReFripe met en relation des particuliers près de chez toi. Le paiement passe par nous et n&apos;est versé qu&apos;une fois l&apos;article reçu.</Text>
+          <Text variant="body" tone="dim">ReFripe met en relation des particuliers près de chez vous. Le paiement passe par nous et n&apos;est versé qu&apos;une fois l&apos;article reçu.</Text>
         </View>
 
         <View style={{ gap: space.md }}>
@@ -71,7 +71,7 @@ export default function CommentCaMarche() {
 
         <View style={{ gap: space.sm }}>
           <Text variant="title3">Si quelque chose ne va pas</Text>
-          <Text variant="body" tone="dim" style={{ maxWidth: 680 }}>Article différent de l&apos;annonce, jamais remis, abîmé : ouvre un litige depuis la commande avant de confirmer la réception. Le versement est suspendu pendant que l&apos;équipe vérifie.</Text>
+          <Text variant="body" tone="dim" style={{ maxWidth: 680 }}>Article différent de l&apos;annonce, jamais remis, abîmé : ouvrez un litige depuis la commande avant de confirmer la réception. Le versement est suspendu pendant que l&apos;équipe vérifie.</Text>
         </View>
 
         {status !== 'ready' ? (

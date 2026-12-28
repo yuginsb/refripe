@@ -33,7 +33,7 @@ export function ZeroResults({ filters, onClearAll }: { filters: ListingFilters; 
           <Button title="Tout effacer" kind="ghost" small onPress={onClearAll} testID="home.clearAll" />
         </>
       ) : (
-        <Text variant="callout" tone="dim" center>Reviens bientôt, de nouveaux articles arrivent chaque jour.</Text>
+        <Text variant="callout" tone="dim" center>Revenez bientôt, de nouveaux articles arrivent chaque jour.</Text>
       )}
     </View>
   );

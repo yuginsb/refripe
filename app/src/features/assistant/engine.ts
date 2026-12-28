@@ -63,7 +63,7 @@ export function reply(question: string): Reply {
   const best = ranked[0];
   if (!best || best.score < MIN_SCORE) {
     const short = qn.split(' ').length <= 4;
-    if (short && GREET.test(qn)) return { kind: 'smalltalk', text: 'Bonjour ! Pose-moi ta question sur ReFripe : acheter, vendre, payer, la livraison…' };
+    if (short && GREET.test(qn)) return { kind: 'smalltalk', text: 'Bonjour ! Posez-moi votre question sur ReFripe : acheter, vendre, payer, la livraison…' };
     if (short && THANKS.test(qn)) return { kind: 'smalltalk', text: "Avec plaisir ! Autre chose ?" };
     if (short && BYE.test(qn)) return { kind: 'smalltalk', text: 'À bientôt sur ReFripe !' };
     return { kind: 'unknown', suggestions: ranked.slice(0, 3).map((m) => m.answer) };

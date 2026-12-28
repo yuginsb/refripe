@@ -93,7 +93,7 @@ export function OrderScreen() {
   };
 
   const confirmReception = async () => {
-    if (!(await confirm('Tu as l’article en main ?', `Vérifie qu’il correspond à l’annonce. ${cap(sellerName)} sera ${agree('payé', other?.sex)} tout de suite.`, 'Oui, reçu'))) return;
+    if (!(await confirm('Vous avez l’article en main ?', `Vérifiez qu’il correspond à l’annonce. ${cap(sellerName)} sera ${agree('payé', other?.sex)} tout de suite.`, 'Oui, reçu'))) return;
     await run('confirm', () => repo.confirmReceived(order.id), 'Merci !');
     // Straight to the review while the purchase is fresh.
     router.push({ pathname: '/avis/[orderId]', params: { orderId: shortRef(order.id) } });
@@ -102,7 +102,7 @@ export function OrderScreen() {
   const handOver = async () => {
     const who = order.buyerName || cap(theRole('buyer', other?.sex));
     if (!(await confirm(courier ? 'Article confié au coursier ?' : 'Article remis ?',
-      `${who} va recevoir une notification et aura 72 h pour confirmer la réception ou signaler un problème. Sans réponse, tu reçois ton argent.`,
+      `${who} va recevoir une notification et aura 72 h pour confirmer la réception ou signaler un problème. Sans réponse, vous recevez votre argent.`,
       'Confirmer'))) return;
     await run('handover', () => repo.markHandedOver(order.id), 'Remise enregistrée');
   };
@@ -124,7 +124,7 @@ export function OrderScreen() {
       ? `Paiement protégé, versé à ${sellerName} dans ${countdown(order.escrowReleaseAt, now).replace(/ /g, '\u00a0')}`
       : `Paiement protégé jusqu'à la réception`} />;
   } else if (!buyer && order.status !== 'CANCELLED' && order.status !== 'PAYMENT_PENDING' && order.status !== 'REFUNDED') {
-    banner = <Banner testID="order.banner" icon="cash-outline" text={`${order.status === 'COMPLETED' ? 'Tu as reçu' : 'Tu reçois'} ${fcfa(order.sellerNet)}${order.commissionRate > 0 ? ` (commission ${percent(order.commissionRate)})` : ', sans commission'}`} />;
+    banner = <Banner testID="order.banner" icon="cash-outline" text={`${order.status === 'COMPLETED' ? 'Vous avez reçu' : 'Vous recevez'} ${fcfa(order.sellerNet)}${order.commissionRate > 0 ? ` (commission ${percent(order.commissionRate)})` : ', sans commission'}`} />;
   }
 
   return (
@@ -136,7 +136,7 @@ export function OrderScreen() {
               <Icon name="checkmark-circle" size={26} color={c.money} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="headline">Paiement confirmé</Text>
-                <Text variant="callout" tone="dim">{`Tes ${fcfa(orderTotal(order))} sont protégés jusqu’à la réception. Ton reçu t’a été envoyé par e-mail.`}</Text>
+                <Text variant="callout" tone="dim">{`Vos ${fcfa(orderTotal(order))} sont protégés jusqu’à la réception. Votre reçu vous a été envoyé par e-mail.`}</Text>
               </View>
             </View>
           </Card>
@@ -159,7 +159,7 @@ export function OrderScreen() {
           <View style={{ gap: 8 }}>
             {returned ? (
               <Card><Text variant="callout" tone="dim">{returned === 'error'
-                ? 'Le paiement n’a pas abouti : aucun montant n’a été prélevé. Tu peux réessayer.'
+                ? 'Le paiement n’a pas abouti : aucun montant n’a été prélevé. Vous pouvez réessayer.'
                 : 'Paiement reçu, vérification en cours… Cette page se met à jour toute seule.'}</Text></Card>
             ) : null}
             <Button title="Reprendre le paiement" onPress={() => router.push({ pathname: '/paiement/[listingId]', params: { listingId: shortRef(order.listingId) } })} testID="order.resume" />
@@ -169,22 +169,22 @@ export function OrderScreen() {
         {buyer && ['PAID', 'AWAITING_SHIPMENT', 'SHIPPED'].includes(order.status) ? (
           <View style={{ gap: 8 }}>
             <Card><Text variant="callout" tone="dim">{courier
-              ? `${sellerName} prépare la livraison. Quand le coursier t’apporte l’article, vérifie-le puis appuie sur « J’ai reçu l’article ».`
-              : `Fixe le rendez-vous avec ${sellerName} par la messagerie. Sur place, vérifie l’article puis appuie sur « J’ai reçu l’article ».`}</Text></Card>
+              ? `${sellerName} prépare la livraison. Quand le coursier vous apporte l’article, vérifiez-le puis appuyez sur « J’ai reçu l’article ».`
+              : `Fixez le rendez-vous avec ${sellerName} par la messagerie. Sur place, vérifiez l’article puis appuyez sur « J’ai reçu l’article ».`}</Text></Card>
             <Button title="J’ai reçu l’article" icon="checkmark-circle-outline" loading={busy === 'confirm'} onPress={confirmReception} testID="order.confirm" />
           </View>
         ) : null}
         {!buyer && (order.status === 'AWAITING_SHIPMENT' || order.status === 'SHIPPED') ? (
           <View style={{ gap: 8 }}>
             <Card><Text variant="callout" tone="dim">{courier
-              ? `Confie l’article au coursier, puis appuie sur « Article confié au coursier ». ${order.buyerName || cap(theRole('buyer', other?.sex))} confirmera la réception.`
-              : `Remets l’article en main propre. ${order.buyerName || cap(theRole('buyer', other?.sex))} peut confirmer sur place ; sinon, déclare la remise ici.`}</Text></Card>
+              ? `Confiez l’article au coursier, puis appuyez sur « Article confié au coursier ». ${order.buyerName || cap(theRole('buyer', other?.sex))} confirmera la réception.`
+              : `Remettez l’article en main propre. ${order.buyerName || cap(theRole('buyer', other?.sex))} peut confirmer sur place ; sinon, déclarez la remise ici.`}</Text></Card>
             <Button title={courier ? 'Article confié au coursier' : 'Article remis'} icon="cube-outline" kind="secondary" loading={busy === 'handover'} onPress={handOver} testID="order.handover" />
           </View>
         ) : null}
         {buyer && (order.status === 'DELIVERED' || order.status === 'BUYER_VALIDATION') ? (
           <View style={{ gap: 8 }}>
-            <Card><Text variant="callout" tone="dim">{`${cap(sellerName)} indique t’avoir remis l’article. Tout est OK ?${order.escrowReleaseAt ? ` Sans réponse, ${other?.sex === 'f' ? 'elle' : 'il'} sera ${agree('payé', other?.sex)} dans ${countdown(order.escrowReleaseAt, now)}.` : ''}`}</Text></Card>
+            <Card><Text variant="callout" tone="dim">{`${cap(sellerName)} indique vous avoir remis l’article. Tout est OK ?${order.escrowReleaseAt ? ` Sans réponse, ${other?.sex === 'f' ? 'elle' : 'il'} sera ${agree('payé', other?.sex)} dans ${countdown(order.escrowReleaseAt, now)}.` : ''}`}</Text></Card>
             <Button title="J’ai reçu l’article" icon="checkmark-circle-outline" loading={busy === 'confirm'} onPress={confirmReception} testID="order.confirm" />
             <Button title="Un problème ?" kind="ghost" onPress={() => router.push({ pathname: '/litige/[orderId]', params: { orderId: shortRef(order.id) } })} testID="order.problem" />
           </View>
@@ -236,7 +236,7 @@ export function OrderScreen() {
               ) : (
                 <Line label={`Commission ${percent(order.commissionRate)}`} value={`− ${fcfa(order.commissionAmount)}`} />
               )}
-              <Line label="Tu reçois" value={fcfa(order.sellerNet)} strong tone="money" />
+              <Line label="Vous recevez" value={fcfa(order.sellerNet)} strong tone="money" />
             </>
           )}
           <Line label="Référence" value={orderRef(order.id)} />

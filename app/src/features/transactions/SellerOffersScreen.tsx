@@ -53,7 +53,7 @@ export function SellerOffersScreen() {
       const who = buyers[t.buyerId]?.firstName || buyers[t.buyerId]?.username || '';
       toast(action === 'accept' ? `Offre acceptée${who ? ` : article réservé ${hours} h pour ${who}` : ''}` : 'Offre refusée');
       await load();
-    } catch (e) { toast(e instanceof Error ? e.message : 'Réessaie.'); } finally { setBusy(null); }
+    } catch (e) { toast(e instanceof Error ? e.message : 'Réessayez.'); } finally { setBusy(null); }
   };
   const write = async (t: OfferThread) => {
     const conv = await repo.conversationWith(t.buyerId, t.listingId);
@@ -106,7 +106,7 @@ export function SellerOffersScreen() {
               {t.rounds.length > 1 ? (
                 <Text variant="footnote" tone="dim">
                   {t.rounds.map((r, k) => {
-                    const what = r.action === 'accept' ? 'acceptée' : r.action === 'refuse' ? 'refusée' : r.by === 'buyer' ? 'offre' : 'ta contre-offre';
+                    const what = r.action === 'accept' ? 'acceptée' : r.action === 'refuse' ? 'refusée' : r.by === 'buyer' ? 'offre' : 'votre contre-offre';
                     const txt = r.action === 'accept' || r.action === 'refuse' ? what : `${what} ${fcfa(r.amount, false)}`;
                     return k === 0 ? txt.charAt(0).toUpperCase() + txt.slice(1) : txt;
                   }).join(', puis ')}
@@ -115,7 +115,7 @@ export function SellerOffersScreen() {
 
               {act ? (
                 <View style={{ gap: 8 }}>
-                  <Text variant="footnote" tone="dim">Si tu acceptes, l’article est réservé {hours} h pour cette personne.</Text>
+                  <Text variant="footnote" tone="dim">Si vous acceptez, l’article est réservé {hours} h pour cette personne.</Text>
                   <View style={styles.actions}>
                     <Button testID={`offers.${t.id}.accept`} title="Accepter" style={{ flex: 1 }} loading={busy === `${t.id}.accept`} onPress={() => respond(t, 'accept')} />
                     <Button testID={`offers.${t.id}.refuse`} title="Refuser" kind="secondary" style={{ flex: 1 }} loading={busy === `${t.id}.refuse`} onPress={() => respond(t, 'refuse')} />

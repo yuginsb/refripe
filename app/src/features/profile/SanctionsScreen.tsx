@@ -11,7 +11,7 @@ import { Button, EmptyState, ErrorState, Field, Loading, Screen, Text, useToast 
 
 const LABEL: Record<Sanction['kind'], string> = { warning: 'Avertissement', suspension: 'Suspension', ban: 'Compte fermé' };
 const APPEAL: Record<Sanction['appealStatus'], string> = {
-  none: '', pending: 'Contestation envoyée, l’équipe te répond vite.', accepted: 'Contestation acceptée : sanction annulée.',
+  none: '', pending: 'Contestation envoyée, l’équipe vous répond vite.', accepted: 'Contestation acceptée : sanction annulée.',
   rejected: 'Contestation refusée : sanction maintenue.',
 };
 
@@ -50,7 +50,7 @@ function SanctionItem({ s, last, onAppealed }: { s: Sanction; last: boolean; onA
       onAppealed();
       setWriting(false);
       toast('Contestation envoyée');
-    } catch (e) { toast(e instanceof Error ? e.message : 'Réessaie.'); } finally { setBusy(false); }
+    } catch (e) { toast(e instanceof Error ? e.message : 'Réessayez.'); } finally { setBusy(false); }
   };
   return (
     <View style={[styles.item, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line }]} testID={`sanctions.${s.id}`}>
@@ -65,7 +65,7 @@ function SanctionItem({ s, last, onAppealed }: { s: Sanction; last: boolean; onA
       ) : null}
       {writing ? (
         <View style={{ gap: 8 }}>
-          <Field value={text} onChangeText={setText} placeholder="Explique ce qui s'est passé" multiline autoFocus testID="sanctions.appeal.text" />
+          <Field value={text} onChangeText={setText} placeholder="Expliquez ce qui s'est passé" multiline autoFocus testID="sanctions.appeal.text" />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button title="Annuler" kind="ghost" small onPress={() => setWriting(false)} style={{ flex: 1 }} />
             <Button title="Envoyer" small loading={busy} disabled={text.trim().length < 10} onPress={send} style={{ flex: 1 }} testID="sanctions.appeal.send" />

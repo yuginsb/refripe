@@ -29,7 +29,7 @@ export default function Filtres() {
               {best ? (
                 <Pressable testID="filters.suggest" accessibilityRole="button" onPress={() => filterStore.set(best.without(f))} style={styles.suggest}>
                   <Text variant="callout" tone="blue" center>
-                    Retire « {best.label} » : {best.count} article{best.count > 1 ? 's' : ''}
+                    Retirez « {best.label} » : {best.count} article{best.count > 1 ? 's' : ''}
                   </Text>
                 </Pressable>
               ) : help.length ? (

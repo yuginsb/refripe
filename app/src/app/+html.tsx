@@ -26,7 +26,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="fr_FR" />
         <meta property="og:title" content="ReFripe, la fripe en ligne à Abidjan" />
-        <meta property="og:description" content="Achète et vends des vêtements de seconde main entre particuliers, avec un paiement protégé." />
+        <meta property="og:description" content="Achetez et vendez des vêtements de seconde main entre particuliers, avec un paiement protégé." />
         <meta property="og:image" content="https://refripe.ci/partage.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />

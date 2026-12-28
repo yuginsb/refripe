@@ -20,10 +20,10 @@ export function throwIf(error: PostgrestError | Error | null | undefined): void 
   if (!error) return;
   const msg = (error as PostgrestError).message ?? String(error);
   if (/JWT|not authenticated|auth/i.test(msg) && /expired|missing|invalid|not authenticated/i.test(msg)) {
-    throw new RepoError('Connecte-toi pour continuer.', 'auth');
+    throw new RepoError('Connectez-vous pour continuer.', 'auth');
   }
   if (/Failed to fetch|Network request failed|network/i.test(msg)) {
-    throw new RepoError('Connexion au serveur impossible. Vérifie ton réseau.', 'network');
+    throw new RepoError('Connexion au serveur impossible. Vérifiez votre réseau.', 'network');
   }
   // Server-side checks raise "code: message" (e.g. "photos_count: 2 photos minimum"): show the message part.
   const m = /^([a-z_]+): (.+)$/.exec(msg);
@@ -41,7 +41,7 @@ export async function rpc<T = unknown>(fn: string, args?: Row): Promise<T> {
 export async function uid(): Promise<string> {
   const { data } = await supabase().auth.getSession();
   const id = data.session?.user.id;
-  if (!id) throw new RepoError('Connecte-toi pour continuer.', 'auth');
+  if (!id) throw new RepoError('Connectez-vous pour continuer.', 'auth');
   return id;
 }
 

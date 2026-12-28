@@ -74,10 +74,10 @@ export default function CompleteProfile() {
 
   // Ce qui manque, dit en clair : le bouton reste actif, un appui sans tout remplir explique quoi compléter.
   const missing = [
-    !firstName.trim() && 'ton prénom',
-    !phoneOk && 'ton numéro (10 chiffres)',
+    !firstName.trim() && 'votre prénom',
+    !phoneOk && 'votre numéro (10 chiffres)',
     check !== 'free' && 'un pseudo disponible',
-    !placeOk(place) && 'ta ville',
+    !placeOk(place) && 'votre ville',
     !adult && 'la case 18 ans',
   ].filter(Boolean) as string[];
 
@@ -91,22 +91,22 @@ export default function CompleteProfile() {
       if (e164) await repo.setPaymentPhone(e164);
       await refreshProfile();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Réessaie.');
+      setError(e instanceof Error ? e.message : 'Réessayez.');
     } finally { setBusy(false); }
   };
 
   const usernameHint = { idle: 'Visible par tous', checking: 'Vérification…', free: 'Disponible', taken: '', invalid: '' }[check];
   const usernameOpen = editUsername || check === 'taken' || check === 'invalid';
-  const usernameError = check === 'taken' ? 'Déjà pris, choisis-en un autre' : check === 'invalid' ? '3 caractères min. : lettres, chiffres, _ ou .' : null;
+  const usernameError = check === 'taken' ? 'Déjà pris, choisissez-en un autre' : check === 'invalid' ? '3 caractères min. : lettres, chiffres, _ ou .' : null;
 
   return (
     <Screen edges={['bottom']} bottom={<Button testID="signup.submit" title="Créer mon compte" loading={busy} onPress={submit} />}>
       <View style={{ gap: space.lg, paddingTop: space.lg }}>
         {/* En haut, loin du bouton « Créer mon compte » : sur téléphone, clavier ouvert, il se trouvait juste au-dessus. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
-          <Button testID="signup.signOut" title="Pas toi ? Me déconnecter" kind="ghost" small onPress={signOut} />
+          <Button testID="signup.signOut" title="Ce n’est pas vous ? Me déconnecter" kind="ghost" small onPress={signOut} />
         </View>
-        {selling ? <Text variant="body" tone="dim">Dernière étape avant ta première annonce.</Text> : null}
+        {selling ? <Text variant="body" tone="dim">Dernière étape avant votre première annonce.</Text> : null}
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <View style={{ flex: 1 }}>
             <Field testID="signup.firstName" label="Prénom" value={firstName} onChangeText={setFirstName} autoComplete="given-name" maxLength={40} />
@@ -119,7 +119,7 @@ export default function CompleteProfile() {
 
         <Field testID="signup.phone" label="Téléphone" value={phone} onChangeText={setPhone}
           keyboardType="phone-pad" autoComplete="tel" maxLength={20} placeholder="07 00 00 00 00"
-          hint="Pour recevoir l’argent de tes ventes. Jamais affiché publiquement."
+          hint="Pour recevoir l’argent de vos ventes. Jamais affiché publiquement."
           error={(phoneDigits.length >= 10 || tried) && !phoneOk ? 'Numéro à 10 chiffres commençant par 0' : null} />
 
         {PRELAUNCH ? null : <View style={{ gap: 8 }}>
@@ -128,13 +128,13 @@ export default function CompleteProfile() {
             <Chip testID="signup.sex.f" label="Femme" selected={sex === 'f'} onPress={() => setSex('f')} />
             <Chip testID="signup.sex.m" label="Homme" selected={sex === 'm'} onPress={() => setSex('m')} />
           </View>
-          <Text variant="footnote" tone="dim">Pour écrire « vendeuse » ou « vendeur » sur tes annonces.</Text>
+          <Text variant="footnote" tone="dim">Pour écrire « vendeuse » ou « vendeur » sur vos annonces.</Text>
         </View>}
 
         {!usernameOpen ? (
           username ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text testID="signup.usernameLine" variant="body" tone="dim" style={{ flexShrink: 1 }}>Ton pseudo : <Text variant="headline">{username}</Text></Text>
+              <Text testID="signup.usernameLine" variant="body" tone="dim" style={{ flexShrink: 1 }}>Votre pseudo : <Text variant="headline">{username}</Text></Text>
               <Button testID="signup.usernameEdit" title="Changer" kind="ghost" small onPress={() => setEditUsername(true)} />
             </View>
           ) : null

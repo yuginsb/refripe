@@ -25,7 +25,7 @@ export function PriceEditor({ listingId, price, onSaved, onCancel, testID }: {
       toast('Prix mis à jour');
       onSaved(l);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Réessaie.');
+      setError(e instanceof Error ? e.message : 'Réessayez.');
     } finally { setBusy(false); }
   };
   return (

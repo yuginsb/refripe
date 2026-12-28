@@ -119,7 +119,7 @@ function Annonce() {
 
   const block = async () => {
     if (!seller) return;
-    if (!(await confirm(`Bloquer ${seller.username} ?`, 'Tu ne verras plus ses annonces ni ses messages.', 'Bloquer', true))) return;
+    if (!(await confirm(`Bloquer ${seller.username} ?`, 'Vous ne verrez plus ses annonces ni ses messages.', 'Bloquer', true))) return;
     try {
       await repo.block(seller.id);
       toast(`${seller.username} est bloqué`);

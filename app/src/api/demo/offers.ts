@@ -60,18 +60,18 @@ function runSimulatedSellers(db: DemoDB) {
         try { reserve(db, l, t.buyerId); } catch { continue; }
         t.rounds.push({ by: 'seller', amount: buyer, action: 'accept', at: at2 });
         t.status = 'accepted';
-        notify(db, t.buyerId, { kind: 'offer_accepted', title: 'Offre acceptée', body: `${seller} a accepté ${fcfa(buyer)} pour ${l.title}. Réservé pour toi ${db.config.reservationHours} h.`, listingId: l.id, createdAt: at2 });
+        notify(db, t.buyerId, { kind: 'offer_accepted', title: 'Offre acceptée', body: `${seller} a accepté ${fcfa(buyer)} pour ${l.title}. Réservé pour vous ${db.config.reservationHours} h.`, listingId: l.id, createdAt: at2 });
       } else {
         t.rounds.push({ by: 'seller', amount: buyer, action: 'refuse', at: at2 });
         t.status = 'refused';
-        notify(db, t.buyerId, { kind: 'offer_refused', title: 'Offre refusée', body: `${seller} a refusé ton offre pour ${l.title}`, listingId: l.id, createdAt: at2 });
+        notify(db, t.buyerId, { kind: 'offer_refused', title: 'Offre refusée', body: `${seller} a refusé votre offre pour ${l.title}`, listingId: l.id, createdAt: at2 });
       }
     } else {
       let counter = roundTo((buyer + l.price) / 2, s);
       if (counter <= buyer) counter = buyer + s;
       if (counter >= l.price) counter = l.price - s;
       t.rounds.push({ by: 'seller', amount: counter, action: 'counter', at: at2 });
-      notify(db, t.buyerId, { kind: 'counter_offer', title: 'Contre-offre reçue', body: `${seller} te propose ${fcfa(counter)} pour ${l.title}`, listingId: l.id, createdAt: at2 });
+      notify(db, t.buyerId, { kind: 'counter_offer', title: 'Contre-offre reçue', body: `${seller} vous propose ${fcfa(counter)} pour ${l.title}`, listingId: l.id, createdAt: at2 });
     }
     t.updatedAt = at2;
   }
@@ -109,21 +109,21 @@ export function demoOffers(db: DemoDB): OffersRepo {
       const me = requireMe(db);
       runSimulatedSellers(db);
       const l = listing(listingId);
-      if (l.sellerId === me) throw new RepoError("Tu ne peux pas faire d'offre sur ton propre article.", 'own_listing');
+      if (l.sellerId === me) throw new RepoError("Vous ne pouvez pas faire d'offre sur votre propre article.", 'own_listing');
       if (l.status !== 'active') throw new RepoError("Cet article n'est plus disponible.", 'listing_unavailable');
       if (!l.negotiable) throw new RepoError("Pas d'offre sur cet article.", 'not_negotiable');
-      if (!Number.isInteger(amount) || amount <= 0) throw new RepoError('Indique un montant.', 'invalid_amount');
-      if (amount >= l.price) throw new RepoError(`Ton offre doit être sous le prix (${fcfa(l.price)}).`, 'invalid_amount');
+      if (!Number.isInteger(amount) || amount <= 0) throw new RepoError('Indiquez un montant.', 'invalid_amount');
+      if (amount >= l.price) throw new RepoError(`Votre offre doit être sous le prix (${fcfa(l.price)}).`, 'invalid_amount');
       const now = db.now().toISOString();
       let t = [...db.threads].reverse().find((x) => x.listingId === listingId && x.buyerId === me);
       if (t) {
-        if (t.status === 'accepted') throw new RepoError('Ton offre est déjà acceptée : tu peux payer.', 'already_accepted');
-        if (t.status !== 'pending') throw new RepoError('La vendeuse a décliné ton offre. Tu peux acheter au prix affiché.', 'refused');
-        if (buyerCount(t) >= MAX_BUYER_OFFERS) throw new RepoError(`Tu as déjà fait ${MAX_BUYER_OFFERS} offres sur cet article.`, 'offer_limit_reached');
+        if (t.status === 'accepted') throw new RepoError('Votre offre est déjà acceptée : vous pouvez payer.', 'already_accepted');
+        if (t.status !== 'pending') throw new RepoError('La vendeuse a décliné votre offre. Vous pouvez acheter au prix affiché.', 'refused');
+        if (buyerCount(t) >= MAX_BUYER_OFFERS) throw new RepoError(`Vous avez déjà fait ${MAX_BUYER_OFFERS} offres sur cet article.`, 'offer_limit_reached');
         const last = t.rounds[t.rounds.length - 1];
-        if (last?.by === 'buyer') throw new RepoError('Attends la réponse de la vendeuse.', 'awaiting_seller');
+        if (last?.by === 'buyer') throw new RepoError('Attendez la réponse de la vendeuse.', 'awaiting_seller');
         const prev = lastBuyer(t)?.amount;
-        if (prev !== undefined && amount <= prev) throw new RepoError(`Propose plus que ta dernière offre (${fcfa(prev)}).`, 'invalid_amount');
+        if (prev !== undefined && amount <= prev) throw new RepoError(`Proposez plus que votre dernière offre (${fcfa(prev)}).`, 'invalid_amount');
         if (last?.by === 'seller' && last.action === 'counter' && amount >= last.amount) {
           reserve(db, l, me);
           t.rounds.push({ by: 'buyer', amount: last.amount, action: 'accept', at: now });
@@ -157,7 +157,7 @@ export function demoOffers(db: DemoDB): OffersRepo {
       if (t.buyerId === me) {
         // Buyer answers the seller's counter-offer.
         if (last?.by !== 'seller' || last.action !== 'counter') throw new RepoError('Aucune contre-offre à accepter.', 'invalid_state');
-        if (action !== 'accept') throw new RepoError('Fais une nouvelle offre.', 'invalid_action');
+        if (action !== 'accept') throw new RepoError('Faites une nouvelle offre.', 'invalid_action');
         reserve(db, l, me);
         t.rounds.push({ by: 'buyer', amount: last.amount, action: 'accept', at: now });
         t.status = 'accepted';
@@ -173,18 +173,18 @@ export function demoOffers(db: DemoDB): OffersRepo {
         reserve(db, l, t.buyerId);
         t.rounds.push({ by: 'seller', amount: offer.amount, action: 'accept', at: now });
         t.status = 'accepted';
-        notify(db, t.buyerId, { kind: 'offer_accepted', title: 'Offre acceptée', body: `${seller} a accepté ${fcfa(offer.amount)} pour ${l.title}. Réservé pour toi ${db.config.reservationHours} h.`, listingId: l.id });
+        notify(db, t.buyerId, { kind: 'offer_accepted', title: 'Offre acceptée', body: `${seller} a accepté ${fcfa(offer.amount)} pour ${l.title}. Réservé pour vous ${db.config.reservationHours} h.`, listingId: l.id });
       } else if (action === 'refuse') {
         t.rounds.push({ by: 'seller', amount: offer.amount, action: 'refuse', at: now });
         t.status = 'refused';
-        notify(db, t.buyerId, { kind: 'offer_refused', title: 'Offre refusée', body: `${seller} a refusé ton offre pour ${l.title}`, listingId: l.id });
+        notify(db, t.buyerId, { kind: 'offer_refused', title: 'Offre refusée', body: `${seller} a refusé votre offre pour ${l.title}`, listingId: l.id });
       } else {
-        if (buyerCount(t) >= MAX_BUYER_OFFERS) throw new RepoError('L’acheteuse a utilisé ses 3 offres : accepte ou refuse.', 'counter_not_allowed');
+        if (buyerCount(t) >= MAX_BUYER_OFFERS) throw new RepoError('L’acheteuse a utilisé ses 3 offres : acceptez ou refusez.', 'counter_not_allowed');
         if (amount === undefined || amount <= offer.amount || amount >= l.price) {
-          throw new RepoError(`Ta contre-offre doit être entre ${fcfa(offer.amount)} et ${fcfa(l.price)}.`, 'invalid_amount');
+          throw new RepoError(`Votre contre-offre doit être entre ${fcfa(offer.amount)} et ${fcfa(l.price)}.`, 'invalid_amount');
         }
         t.rounds.push({ by: 'seller', amount, action: 'counter', at: now });
-        notify(db, t.buyerId, { kind: 'counter_offer', title: 'Contre-offre reçue', body: `${seller} te propose ${fcfa(amount)} pour ${l.title}`, listingId: l.id });
+        notify(db, t.buyerId, { kind: 'counter_offer', title: 'Contre-offre reçue', body: `${seller} vous propose ${fcfa(amount)} pour ${l.title}`, listingId: l.id });
       }
       t.updatedAt = now;
       return copy(t);

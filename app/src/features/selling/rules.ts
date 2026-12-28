@@ -69,15 +69,15 @@ export interface NormalizedDraft {
 export function validateDraft(d: ListingDraft, config: Pick<AppConfig, 'minPhotos' | 'maxPhotos'>): NormalizedDraft {
   if (d.photos.length < config.minPhotos) throw new RepoError(`${config.minPhotos} photos minimum`, 'photos_count');
   if (d.photos.length > config.maxPhotos) throw new RepoError(`${config.maxPhotos} photos maximum`, 'photos_count');
-  if (!d.itemType) throw new RepoError('Choisis le type d\'article.', 'item_type');
-  if (!d.gender) throw new RepoError('Choisis pour qui.', 'gender');
+  if (!d.itemType) throw new RepoError('Choisissez le type d\'article.', 'item_type');
+  if (!d.gender) throw new RepoError('Choisissez pour qui.', 'gender');
   const sizeType = draftSizeType(d.itemType, d.gender) ?? 'unique';
   const sizeValue = sizeType === 'unique' ? '' : (d.sizeValue ?? '').trim();
-  if (sizeType !== 'unique' && !sizeValue) throw new RepoError('Choisis la taille.', 'size');
-  if (!d.condition) throw new RepoError('Choisis l\'état.', 'condition');
+  if (sizeType !== 'unique' && !sizeValue) throw new RepoError('Choisissez la taille.', 'size');
+  if (!d.condition) throw new RepoError('Choisissez l\'état.', 'condition');
   const defectComment = d.defectComment.trim();
   if (d.defectLevel !== 'none' && defectComment.length < DEFECT_COMMENT_MIN) {
-    throw new RepoError('décris le défaut (3 caractères minimum).', 'defect_comment');
+    throw new RepoError('décrivez le défaut (3 caractères minimum).', 'defect_comment');
   }
   const title = d.title.trim();
   if (title.length < 3 || title.length > TITLE_MAX) throw new RepoError('Titre : 3 à 80 caractères.', 'title');
@@ -91,13 +91,13 @@ export function validateDraft(d: ListingDraft, config: Pick<AppConfig, 'minPhoto
     minOffer = d.minOffer;
   }
   const deliveryMethods = DELIVERY_ORDER.filter((m) => d.deliveryMethods.includes(m));
-  if (!deliveryMethods.length) throw new RepoError('Choisis au moins un mode de livraison.', 'delivery');
+  if (!deliveryMethods.length) throw new RepoError('Choisissez au moins un mode de livraison.', 'delivery');
   const home = deliveryMethods.includes('yango');
   const homeDelivery = d.homeDelivery ?? 'fixe';
   const homeDeliveryFee = home && homeDelivery === 'fixe' ? d.homeDeliveryFee : null;
   // null = the usual fee (server default).
   if (homeDeliveryFee != null && (homeDeliveryFee < 0 || homeDeliveryFee > 50000)) {
-    throw new RepoError('Indique les frais de livraison (0 à 50 000 FCFA).', 'home_delivery_fee');
+    throw new RepoError('Indiquez les frais de livraison (0 à 50 000 FCFA).', 'home_delivery_fee');
   }
   return {
     itemType: d.itemType, gender: d.gender, sizeType, sizeValue, sizeLabel: sizeLabel(sizeType, sizeValue),
@@ -110,10 +110,10 @@ export function validateDraft(d: ListingDraft, config: Pick<AppConfig, 'minPhoto
 
 /** Same tip rules and wording as public.my_listing_stats() (docs/API-v4.md), first match wins. */
 export const TIPS = {
-  viewsNoOffer: 'Beaucoup de vues, aucune offre : baisse de 10 % ou ajoute des photos.',
-  fewPhotos: 'Ajoute des photos : face, dos et détail.',
-  fewViews: 'Peu de vues : change la photo principale ou le titre.',
-  favoritesNoOffer: 'Des favoris mais pas d\'offre : propose un petit prix aux intéressées.',
+  viewsNoOffer: 'Beaucoup de vues, aucune offre : baissez de 10 % ou ajoutez des photos.',
+  fewPhotos: 'Ajoutez des photos : face, dos et détail.',
+  fewViews: 'Peu de vues : changez la photo principale ou le titre.',
+  favoritesNoOffer: 'Des favoris mais pas d\'offre : proposez un petit prix aux intéressées.',
 } as const;
 
 export function tipFor(s: Pick<ListingStats, 'status' | 'views' | 'offers' | 'conversations' | 'daysOnline' | 'favorites'> & { photoCount: number }): string | null {

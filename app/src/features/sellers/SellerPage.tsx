@@ -38,39 +38,39 @@ export function SellerPage() {
   const cta = status === 'ready' ? 'Publier un article' : 'Commencer à vendre';
 
   const steps = [
-    { title: 'Crée ton compte', text: 'Avec Google, Apple ou ton e-mail. Ton prénom, ton numéro et ta commune suffisent.' },
-    { title: 'Publie tes articles', text: `Au moins ${cfg?.minPhotos ?? 2} photos, la taille, l’état et ton prix. L’équipe relit tes premières annonces avant de les afficher.` },
-    { title: 'Remets l’article, reçois ton argent', text: `En main propre ou par coursier. Tu es payé quand l’acheteur confirme la réception, ou ${hours} h après la remise s’il ne signale rien.` },
+    { title: 'Créez votre compte', text: 'Avec Google, Apple ou votre e-mail. Votre prénom, votre numéro et votre commune suffisent.' },
+    { title: 'Publiez vos articles', text: `Au moins ${cfg?.minPhotos ?? 2} photos, la taille, l’état et votre prix. L’équipe relit vos premières annonces avant de les afficher.` },
+    { title: 'Remettez l’article, recevez votre argent', text: `En main propre ou par coursier. Vous êtes payé quand l’acheteur confirme la réception, ou ${hours} h après la remise s’il ne signale rien.` },
   ];
   const gains = [
-    { title: 'L’acheteur paie avant la remise', text: 'ReFripe garde l’argent jusqu’à la réception. Tu ne te déplaces pas pour un article qui n’est pas payé.' },
-    { title: 'Ton numéro reste privé', text: 'Les questions et les rendez-vous passent par la messagerie de l’annonce.' },
-    { title: 'Un lien par article', text: 'Mets-le dans ton statut WhatsApp ou ta bio TikTok : on achète directement depuis l’annonce.' },
+    { title: 'L’acheteur paie avant la remise', text: 'ReFripe garde l’argent jusqu’à la réception. Vous ne vous déplacez pas pour un article qui n’est pas payé.' },
+    { title: 'Votre numéro reste privé', text: 'Les questions et les rendez-vous passent par la messagerie de l’annonce.' },
+    { title: 'Un lien par article', text: 'Mettez-le dans votre statut WhatsApp ou votre bio TikTok : on achète directement depuis l’annonce.' },
   ];
   const questions = [
     {
       title: 'Combien ça coûte ?',
-      text: !cfg ? 'Publier est gratuit. La commission éventuelle est affichée avant que tu publies.'
-        : `Publier est gratuit. ${free ? 'ReFripe ne prend aucune commission aux vendeurs pour le moment.' : `ReFripe prend ${pct(cfg.commissionRate)} sur le prix de vente, affichés avant que tu publies.`}${cfg.buyerFeeRate > 0 ? ` L’acheteur, lui, paie des frais de protection de ${pct(cfg.buyerFeeRate)}${cfg.buyerFeeMin > 0 ? `, ${fcfa(cfg.buyerFeeMin)} minimum` : ''}.` : ''}`,
+      text: !cfg ? 'Publier est gratuit. La commission éventuelle est affichée avant la publication.'
+        : `Publier est gratuit. ${free ? 'ReFripe ne prend aucune commission aux vendeurs pour le moment.' : `ReFripe prend ${pct(cfg.commissionRate)} sur le prix de vente, affichés avant la publication.`}${cfg.buyerFeeRate > 0 ? ` L’acheteur, lui, paie des frais de protection de ${pct(cfg.buyerFeeRate)}${cfg.buyerFeeMin > 0 ? `, ${fcfa(cfg.buyerFeeMin)} minimum` : ''}.` : ''}`,
     },
-    { title: 'Qu’est-ce que je peux vendre ?', text: 'Vêtements, chaussures, sacs, accessoires, pagnes, livres et jouets d’occasion qui t’appartiennent. Pas de contrefaçon.' },
-    { title: 'Je n’ai pas le temps de créer les annonces', text: 'Écris-nous avec tes photos, tes prix et les tailles : on prépare tes premières annonces avec toi.' },
+    { title: 'Qu’est-ce que je peux vendre ?', text: 'Vêtements, chaussures, sacs, accessoires, pagnes, livres et jouets d’occasion qui vous appartiennent. Pas de contrefaçon.' },
+    { title: 'Je n’ai pas le temps de créer les annonces', text: 'Écrivez-nous avec vos photos, vos prix et les tailles : on prépare vos premières annonces avec vous.' },
   ];
 
   return (
     <Screen wide edges={['bottom']}>
       <Head>
         <title>Vendre sur ReFripe, la fripe en ligne à Abidjan</title>
-        <meta name="description" content="Vends tes vêtements de seconde main à Abidjan : l’acheteur paie avant la remise et tu reçois ton argent par Mobile Money." />
+        <meta name="description" content="Vendez vos vêtements de seconde main à Abidjan : l’acheteur paie avant la remise et vous recevez votre argent par Mobile Money." />
       </Head>
       <View testID="sellers.page" style={[styles.page, { paddingVertical: wide ? 56 : space.xl, gap: wide ? 64 : 44 }]}>
         <View style={[styles.lead, wide && { flexDirection: 'row', alignItems: 'center', gap: 64 }]}>
           <View style={[{ gap: space.lg }, wide && { flex: 1.25 }]}>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.bold, color: c.text, fontSize: wide ? 42 : 30, lineHeight: wide ? 52 : 39 }}>
-              Vends ta fripe à Abidjan, <Text style={{ fontFamily: fonts.bold, color: c.accentText, fontSize: wide ? 42 : 30, lineHeight: wide ? 52 : 39 }}>{free ? 'garde tout le prix.' : cfg || error ? 'avec un paiement protégé.' : ' '}</Text>
+              Vendez votre fripe à Abidjan, <Text style={{ fontFamily: fonts.bold, color: c.accentText, fontSize: wide ? 42 : 30, lineHeight: wide ? 52 : 39 }}>{free ? 'gardez tout le prix.' : cfg || error ? 'avec un paiement protégé.' : ' '}</Text>
             </Text>
             <Text style={{ fontFamily: fonts.regular, color: c.textDim, fontSize: wide ? 18 : 16, lineHeight: wide ? 28 : 25 }}>
-              L’acheteur paie avant la remise. Tu reçois l’argent sur ton Mobile Money une fois l’article reçu.
+              L’acheteur paie avant la remise. Vous recevez l’argent sur votre Mobile Money une fois l’article reçu.
               {free ? ' Aucune commission pour les vendeurs pendant le pré-lancement.' : ''}
             </Text>
             <View style={[styles.ctas, wide && { flexDirection: 'row' }]}>
@@ -82,11 +82,11 @@ export function SellerPage() {
         </View>
 
         <Block title="Comment ça se passe" items={steps} numbered wide={wide} />
-        <Block title="Ce que ça change pour toi" items={gains} wide={wide} />
-        <Block title="Tes questions" items={questions} wide={wide} />
+        <Block title="Ce que ça change pour vous" items={gains} wide={wide} />
+        <Block title="Vos questions" items={questions} wide={wide} />
 
         <View style={{ gap: space.md, alignItems: 'flex-start' }}>
-          <Text variant="title">Prêt à vendre ton premier article ?</Text>
+          <Text variant="title">Prêt à vendre votre premier article ?</Text>
           <View style={[styles.ctas, wide && { flexDirection: 'row' }]}>
             <Button testID="sellers.start2" title={cta} onPress={start} />
             <Button title="Me faire aider" kind="secondary" onPress={help} />
@@ -114,7 +114,7 @@ function Receipt({ rate, wide }: { rate: number; wide: boolean }) {
       {line('Prix de vente', fcfa(EXAMPLE))}
       {line(`Commission ReFripe, ${pct(rate)}`, commission ? `− ${fcfa(commission)}` : fcfa(0))}
       <View style={[styles.line, styles.total, { borderTopColor: c.lineStrong }]}>
-        <Text variant="headline" style={{ flex: 1 }}>Tu reçois</Text>
+        <Text variant="headline" style={{ flex: 1 }}>Vous recevez</Text>
         <Text testID="sellers.net" variant="priceLarge" tone="money">{fcfa(net)}</Text>
       </View>
     </View>

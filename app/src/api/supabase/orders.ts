@@ -84,7 +84,7 @@ async function functionError(error: unknown): Promise<never> {
     const body = await ctx.json().catch(() => null) as { error?: string; code?: string } | null;
     if (body?.error) throw new RepoError(body.error, body.code ?? 'payment');
   }
-  throw new RepoError('Le paiement n’a pas pu démarrer. Réessaie dans un instant.', 'payment');
+  throw new RepoError('Le paiement n’a pas pu démarrer. Réessayez dans un instant.', 'payment');
 }
 
 export function supabaseOrders(): OrdersRepo {

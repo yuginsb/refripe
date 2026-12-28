@@ -15,8 +15,8 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "Pour ajouter les photos de tes articles.",
-        "NSCameraUsageDescription": "Pour photographier tes articles."
+        "NSPhotoLibraryUsageDescription": "Pour ajouter les photos de vos articles.",
+        "NSCameraUsageDescription": "Pour photographier vos articles."
       },
       "icon": {
         "light": "./assets/images/icon.png",
@@ -153,8 +153,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Pour ajouter les photos de tes articles.",
-          "cameraPermission": "Pour photographier tes articles."
+          "photosPermission": "Pour ajouter les photos de vos articles.",
+          "cameraPermission": "Pour photographier vos articles."
         }
       ],
       [

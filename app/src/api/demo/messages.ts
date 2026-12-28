@@ -77,7 +77,7 @@ export function demoMessages(db: DemoDB): MessagesRepo {
     const c = db.conversations.find((x) => x.id === conversationId && x.userIds.includes(me));
     if (!c) throw new RepoError('Conversation introuvable.', 'not_found');
     const to = other(c, me);
-    if (isBlocked(db, me, to)) throw new RepoError('Tu ne peux plus échanger de messages avec ce membre.', 'blocked');
+    if (isBlocked(db, me, to)) throw new RepoError('Vous ne pouvez plus échanger de messages avec ce membre.', 'blocked');
     return { c, to };
   }
 
@@ -98,7 +98,7 @@ export function demoMessages(db: DemoDB): MessagesRepo {
       if (db.me !== to || isBlocked(db, from, to)) return;
       append(c, from, to, cannedReply(prompt), null);
       const name = db.profiles[from]?.username ?? 'Quelqu’un';
-      notify(db, to, { kind: 'message', title: 'Nouveau message', body: `${name} t'a répondu`, listingId: c.listingId, conversationId: c.id });
+      notify(db, to, { kind: 'message', title: 'Nouveau message', body: `${name} vous a répondu`, listingId: c.listingId, conversationId: c.id });
     }, demoSim.replyMs);
   }
 
@@ -132,7 +132,7 @@ export function demoMessages(db: DemoDB): MessagesRepo {
     async send(conversationId, text) {
       const me = requireMe(db);
       const body = text.trim();
-      if (!body) throw new RepoError('Écris un message.', 'empty');
+      if (!body) throw new RepoError('Écrivez un message.', 'empty');
       const { c, to } = writable(conversationId, me);
       const m = append(c, me, to, body.slice(0, 2000), null);
       scheduleReply(c, to, me, body);
@@ -148,9 +148,9 @@ export function demoMessages(db: DemoDB): MessagesRepo {
     },
     async conversationWith(userId, listingId) {
       const me = requireMe(db);
-      if (userId === me) throw new RepoError('Tu ne peux pas t’écrire à toi-même.', 'self');
+      if (userId === me) throw new RepoError('Vous ne pouvez pas vous écrire à vous-même.', 'self');
       if (!db.profiles[userId]) throw new RepoError('Membre introuvable.', 'not_found');
-      if (isBlocked(db, me, userId)) throw new RepoError('Tu ne peux plus échanger de messages avec ce membre.', 'blocked');
+      if (isBlocked(db, me, userId)) throw new RepoError('Vous ne pouvez plus échanger de messages avec ce membre.', 'blocked');
       let c = db.conversations.find((x) => x.userIds.includes(me) && x.userIds.includes(userId) && x.listingId === listingId);
       if (!c) {
         c = { id: uuid(), listingId, otherUserId: userId, lastMessage: '', lastMessageAt: db.now().toISOString(), unreadCount: 0, userIds: [me, userId] };
@@ -236,10 +236,10 @@ export function seedMessages(db: DemoDB): void {
   const n = (i: number, p: Omit<AppNotification, 'id' | 'listingId' | 'orderId' | 'conversationId'> & Partial<AppNotification>): AppNotification =>
     ({ id: ids.notification(i), listingId: null, orderId: null, conversationId: null, ...p });
   db.notifications[ids.awa] = [
-    n(1, { kind: 'counter_offer', title: 'Contre-offre reçue', body: 'Fatou_Elegance te propose 8 500 FCFA pour le Boubou brodé', createdAt: ago(30), read: false, listingId: ids.listing(4) }),
+    n(1, { kind: 'counter_offer', title: 'Contre-offre reçue', body: 'Fatou_Elegance vous propose 8 500 FCFA pour le Boubou brodé', createdAt: ago(30), read: false, listingId: ids.listing(4) }),
     n(2, { kind: 'price_drop', title: 'Baisse de prix sur une envie', body: 'Boubou traditionnel brodé passe à 10 000 FCFA (−2 000)', createdAt: ago(120), read: false, listingId: ids.listing(4) }),
-    n(3, { kind: 'new_in_size', title: 'Nouvel article dans ta taille', body: "Une robe M vient d'être publiée à Cocody", createdAt: ago(300), read: false }),
-    n(4, { kind: 'message', title: 'Nouveau message', body: "SneakDak t'a répondu", createdAt: yesterday(21, 3), read: false, listingId: ids.listing(3), conversationId: baskets }),
-    n(5, { kind: 'order_update', title: 'Tout est OK ?', body: 'La vendeuse indique t’avoir remis Boubou traditionnel brodé. Confirme la réception, ou signale un problème sous 72 h.', createdAt: ago(180), read: false, listingId: ids.listing(4), orderId: ids.order(3) }),
+    n(3, { kind: 'new_in_size', title: 'Nouvel article dans votre taille', body: "Une robe M vient d'être publiée à Cocody", createdAt: ago(300), read: false }),
+    n(4, { kind: 'message', title: 'Nouveau message', body: "SneakDak vous a répondu", createdAt: yesterday(21, 3), read: false, listingId: ids.listing(3), conversationId: baskets }),
+    n(5, { kind: 'order_update', title: 'Tout est OK ?', body: 'La vendeuse indique vous avoir remis Boubou traditionnel brodé. Confirmez la réception, ou signalez un problème sous 72 h.', createdAt: ago(180), read: false, listingId: ids.listing(4), orderId: ids.order(3) }),
   ];
 }

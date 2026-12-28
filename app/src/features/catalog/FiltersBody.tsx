@@ -57,7 +57,7 @@ export function FiltersBody({ facets, showSort = true }: { facets: FilterFacets 
         {sections.length === 0 && f.itemTypes.length === 0 ? (
           <View style={{ gap: 6 }}>
             <Text variant="headline">Taille</Text>
-            <Text variant="callout" tone="dim">Choisis un type d’article pour voir les tailles qui lui correspondent.</Text>
+            <Text variant="callout" tone="dim">Choisissez un type d’article pour voir les tailles qui lui correspondent.</Text>
           </View>
         ) : null}
         {sections.map((s) => (

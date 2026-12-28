@@ -28,13 +28,13 @@ export function MyListingsScreen() {
 
   const remove = async (l: Listing) => {
     if (!(await confirm('Supprimer cette annonce ?',
-      `« ${l.title} » disparaîtra du site et de ton dressing. Tes ventes passées restent dans ton historique.`, 'Supprimer', true))) return;
+      `« ${l.title} » disparaîtra du site et de votre dressing. Vos ventes passées restent dans votre historique.`, 'Supprimer', true))) return;
     try {
       await repo.deleteListing(l.id);
       setData((data ?? []).filter((x) => x.id !== l.id));
       toast('Annonce supprimée');
     } catch (e) {
-      toast(e instanceof Error ? e.message : 'Réessaie.');
+      toast(e instanceof Error ? e.message : 'Réessayez.');
     }
   };
 
@@ -42,7 +42,7 @@ export function MyListingsScreen() {
   if (loading && !data) body = <Loading />;
   else if (error && !data) body = <ErrorState error={error} onRetry={reload} />;
   else if (!data?.length) {
-    body = <EmptyState icon="shirt-outline" title="Ton dressing est vide" message="Publie ton premier article."
+    body = <EmptyState icon="shirt-outline" title="Votre dressing est vide" message="Publiez votre premier article."
       action="Vendre un article" onAction={() => router.push('/vendre')} />;
   } else {
     body = (
