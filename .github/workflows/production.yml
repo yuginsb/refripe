@@ -15,7 +15,7 @@ on:
       action:
         description: inventaire, vider ou staff
         type: choice
-        options: [inventaire, inscriptions, annonces, commandes, email-test, annonces-membre, vider-annonces, vider, staff]
+        options: [inventaire, inscriptions, annonces, commandes, email-test, relance-inscription, annonces-membre, vider-annonces, vider, staff]
         default: inventaire
       confirmation:
         description: "Pour vider : écrire VIDER REFRIPE"
@@ -198,6 +198,32 @@ jobs:
           select (select count(*) from auth.users) as comptes, (select count(*) from public.listings) as annonces,
                  (select count(*) from public.orders) as commandes, (select count(*) from storage.objects) as photos,
                  (select count(*) from public.app_settings) as reglages_gardes;
+          EOF
+
+      - name: Relancer les comptes sans profil (e-mail)
+        if: inputs.action == 'relance-inscription'
+        run: |
+          if [ "$CONFIRMATION" != "ENVOYER" ]; then echo "::error::Confirmation absente : écrire exactement ENVOYER."; exit 1; fi
+          # Un e-mail par compte sans profil (une seule fois par compte grâce à la clé de dédoublonnage).
+          # Les adresses restent dans la base : rien n'est affiché ici.
+          python3 /tmp/sql.py <<'EOF'
+          with c as (
+            select u.id, u.email from auth.users u left join public.profiles p on p.id = u.id
+             where p.id is null and coalesce(u.email, '') like '%@%' and u.email_confirmed_at is not null
+          ), q as (
+            select private.enqueue_email('signup_reminder', c.email, '{}'::jsonb, 'signup_reminder:' || c.id) from c
+          )
+          select (select count(*) from q) as emails_en_file;
+          EOF
+          python3 /tmp/sql.py <<'EOF'
+          select private.kick_email_sender();
+          select 'envoi lancé' as statut;
+          EOF
+          sleep 30
+          python3 /tmp/sql.py <<'EOF'
+          select count(*) filter (where sent_at is not null) as envoyes, count(*) filter (where sent_at is null) as en_attente,
+                 count(*) filter (where last_error is not null) as en_erreur
+            from private.email_outbox where kind = 'signup_reminder';
           EOF
 
       - name: Supprimer les annonces d'un membre

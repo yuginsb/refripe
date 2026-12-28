@@ -96,6 +96,14 @@ function render(r: Row): Mail | null {
         `Ton remboursement pour « ${p.title} » vient d'être envoyé sur ton numéro Mobile Money.`,
         lines(rows), { label: "Voir la commande", path: p.order_path });
     }
+    case "signup_reminder":
+      // Relance des comptes restés sans profil (bug de la page « Ton profil » corrigé le 28/12/2026). Au vouvoiement.
+      return layout("Terminez votre inscription sur ReFripe",
+        "Vous avez commencé à créer votre compte ReFripe, mais l'inscription n'a pas pu aller jusqu'au bout à cause d'un souci de notre côté. C'est corrigé, et nous sommes désolés pour la gêne !",
+        { html: `<p style="font-size:15px;color:#1d211c;line-height:1.5;margin:0">Pour terminer, reconnectez-vous sur refripe.ci avec le même compte (Google ou e-mail) : il ne reste qu'à indiquer votre prénom, votre numéro et votre ville.</p>`,
+          text: "Pour terminer, reconnectez-vous sur refripe.ci avec le même compte (Google ou e-mail) : il ne reste qu'à indiquer votre prénom, votre numéro et votre ville." },
+        { label: "Terminer mon inscription", path: "/connexion" },
+        "L'équipe ReFripe");
     case "admin_alert": {
       const a = String(p.alert);
       const t: Record<string, [string, string]> = {
