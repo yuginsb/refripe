@@ -1,10 +1,11 @@
 # Analyse les photos d'annonces restées « à analyser » (app fermée juste après la publication, panne…).
-# Appelle l'Edge Function scan-photos avec le secret PHOTO_SCAN_SECRET, toutes les 30 minutes.
+# Appelle l'Edge Function scan-photos avec le secret PHOTO_SCAN_SECRET, toutes les 6 heures (filet de secours :
+# l'analyse part déjà à la publication ; toutes les 30 minutes, ce filet consommait l'essentiel des minutes GitHub).
 name: Photo scan
 
 on:
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
