@@ -81,8 +81,8 @@ function render(r: Row): Mail | null {
         ...(p.transfer_reference ? [["Référence du transfert", String(p.transfer_reference)] as [string, string]] : []),
         ["Date", date(p.sent_at)],
       ];
-      return layout(`Votre argent est envoyé : ${fcfa(p.amount)}`,
-        `Bonne nouvelle ${p.seller ?? ""} : la vente de « ${p.title} » est terminée et votre argent vient d'être envoyé.`,
+      return layout(`Vente payée : ${fcfa(p.amount)} envoyés sur votre Mobile Money`,
+        `Bonne nouvelle ${p.seller ?? ""} : votre vente de « ${p.title} » est terminée. ReFripe vient de vous envoyer ${fcfa(p.amount)} sur votre numéro Mobile Money.`,
         lines(rows), { label: "Voir la vente", path: p.order_path }, "Ce relevé récapitule votre vente sur ReFripe. Il ne vaut pas facture.");
     }
     case "receipt_refund": {
@@ -92,8 +92,18 @@ function render(r: Row): Mail | null {
         ...(p.transfer_reference ? [["Référence du transfert", String(p.transfer_reference)] as [string, string]] : []),
         ["Date", date(p.sent_at)],
       ];
-      return layout(`Remboursement envoyé : ${fcfa(p.amount)}`,
-        `Votre remboursement pour « ${p.title} » vient d'être envoyé sur votre numéro Mobile Money.`,
+      return layout(`Remboursement reçu : ${fcfa(p.amount)} envoyés sur votre Mobile Money`,
+        `ReFripe vient de vous rembourser ${fcfa(p.amount)} pour « ${p.title} », sur votre numéro Mobile Money.`,
+        lines(rows), { label: "Voir la commande", path: p.order_path });
+    }
+    case "refund_pending": {
+      // Dès que le remboursement est décidé (annulation après paiement, litige, retour), avant l'envoi de l'argent.
+      const rows: [string, string, boolean?][] = [
+        ["Commande", p.order_ref], ["Article", p.title], ["Montant à rembourser", fcfa(p.amount), true],
+        ...(p.phone_end ? [["Sur le numéro", `se terminant par ${p.phone_end}`] as [string, string]] : []),
+      ];
+      return layout(`Vous allez être remboursé : ${fcfa(p.amount)}`,
+        `Votre commande de « ${p.title} » ne pourra pas aboutir. ReFripe va vous rembourser la totalité de ce que vous avez payé sur votre numéro Mobile Money, en général sous 48 heures. Vous recevrez un e-mail dès que l'argent sera envoyé.`,
         lines(rows), { label: "Voir la commande", path: p.order_path });
     }
     case "signup_reminder":
