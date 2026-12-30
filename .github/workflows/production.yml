@@ -233,7 +233,7 @@ jobs:
           # (créés avant l'arrivée de cet e-mail). Une seule fois par remboursement. Rien de personnel affiché.
           python3 /tmp/sql.py <<'EOF'
           with s as (
-            select st.id, st.user_id, st.amount, o.* from public.settlements st join public.orders o on o.id = st.order_id
+            select st.id, st.user_id, st.amount, st.order_id from public.settlements st
              where st.kind = 'refund' and st.done_at is null order by st.created_at desc limit 2
           ), q as (
             select private.enqueue_email('refund_pending', private.user_email(s.user_id),
