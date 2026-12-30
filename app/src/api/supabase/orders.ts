@@ -131,6 +131,10 @@ export function supabaseOrders(): OrdersRepo {
       await rpc('advance_order', { p_order_id: id, p_status: to });
       return fetchOrder(id);
     },
+    async cancelUnavailable(id) {
+      await rpc('cancel_unavailable', { p_order_id: id });
+      return fetchOrder(id);
+    },
     async confirmReceived(orderId) {
       await rpc('confirm_received', { p_order_id: orderId });
       return fetchOrder(orderId);

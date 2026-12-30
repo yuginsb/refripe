@@ -207,6 +207,17 @@ export function demoOrders(db: DemoDB): OrdersRepo {
       apply(o, to);
       return visible(o);
     },
+    async cancelUnavailable(id) {
+      await delay();
+      const me = requireMe(db);
+      const o = mine(id, me);
+      if (o.sellerId !== me) throw new RepoError('Action non autorisée.', 'forbidden');
+      if (!['PAID', 'AWAITING_SHIPMENT'].includes(o.status)) throw new RepoError('Cette commande ne peut plus être annulée : l’article a déjà été remis.', 'invalid_transition');
+      apply(o, 'CANCELLED');
+      const l = db.listings.find((x) => x.id === o.listingId);
+      if (l) l.status = 'removed';
+      return visible(o);
+    },
     async confirmReceived(orderId) {
       await delay();
       const me = requireMe(db);

@@ -96,6 +96,8 @@ export interface OrdersRepo {
   conversationOrders(listingId: UUID, otherUserId: UUID): Promise<Order[]>;
   /** Cancelling (PAYMENT_PENDING, PAID, AWAITING_SHIPMENT → CANCELLED). */
   advanceOrder(id: UUID, to: OrderStatus): Promise<Order>;
+  /** Vendeur : article plus disponible après paiement. Commande annulée, acheteur remboursé, annonce retirée. */
+  cancelUnavailable(id: UUID): Promise<Order>;
   /** Buyer: « J'ai reçu l'article » → COMPLETED (the seller is paid). */
   confirmReceived(orderId: UUID): Promise<Order>;
   /** Seller: « Article remis » → BUYER_VALIDATION; the buyer has escrowHours to confirm or report a problem. */

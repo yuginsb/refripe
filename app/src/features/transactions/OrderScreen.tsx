@@ -110,6 +110,12 @@ export function OrderScreen() {
     if (!(await confirm('Annuler la commande ?', "L'article sera remis en vente.", 'Annuler la commande', true))) return;
     await run('cancel', () => repo.advanceOrder(order.id, 'CANCELLED'));
   };
+  const unavailable = async () => {
+    if (!(await confirm('Article plus disponible ?',
+      `La commande sera annulée et ${order.buyerName || "l'acheteur"} remboursé en entier. L'annonce sera retirée.`,
+      'Annuler et rembourser', true))) return;
+    await run('unavailable', () => repo.cancelUnavailable(order.id), 'Commande annulée, remboursement en cours');
+  };
   const write = async () => {
     try {
       const conv = await repo.conversationWith(buyer ? order.sellerId : order.buyerId, order.listingId);
@@ -180,6 +186,9 @@ export function OrderScreen() {
               ? `Confiez l’article au coursier, puis appuyez sur « Article confié au coursier ». ${order.buyerName || cap(theRole('buyer', other?.sex))} confirmera la réception.`
               : `Remettez l’article en main propre. ${order.buyerName || cap(theRole('buyer', other?.sex))} peut confirmer sur place ; sinon, déclarez la remise ici.`}</Text></Card>
             <Button title={courier ? 'Article confié au coursier' : 'Article remis'} icon="cube-outline" kind="secondary" loading={busy === 'handover'} onPress={handOver} testID="order.handover" />
+            {order.status === 'AWAITING_SHIPMENT' ? (
+              <Button title="Article plus disponible" kind="ghost" loading={busy === 'unavailable'} onPress={unavailable} testID="order.unavailable" />
+            ) : null}
           </View>
         ) : null}
         {buyer && (order.status === 'DELIVERED' || order.status === 'BUYER_VALIDATION') ? (
