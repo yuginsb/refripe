@@ -15,7 +15,7 @@ on:
       action:
         description: inventaire, vider ou staff
         type: choice
-        options: [inventaire, inscriptions, annonces, commandes, email-test, relance-inscription, annonces-membre, vider-annonces, vider, staff]
+        options: [inventaire, inscriptions, annonces, commandes, email-test, relance-inscription, relance-remboursements, annonces-membre, vider-annonces, vider, staff]
         default: inventaire
       confirmation:
         description: "Pour vider : écrire VIDER REFRIPE"
@@ -224,6 +224,35 @@ jobs:
           select count(*) filter (where sent_at is not null) as envoyes, count(*) filter (where sent_at is null) as en_attente,
                  count(*) filter (where last_error is not null) as en_erreur
             from private.email_outbox where kind = 'signup_reminder';
+          EOF
+
+      - name: Prévenir les acheteurs à rembourser (e-mail)
+        if: inputs.action == 'relance-remboursements'
+        run: |
+          # E-mail « Vous allez être remboursé » pour les 2 derniers remboursements pas encore faits
+          # (créés avant l'arrivée de cet e-mail). Une seule fois par remboursement. Rien de personnel affiché.
+          python3 /tmp/sql.py <<'EOF'
+          with s as (
+            select st.id, st.user_id, st.amount, o.* from public.settlements st join public.orders o on o.id = st.order_id
+             where st.kind = 'refund' and st.done_at is null order by st.created_at desc limit 2
+          ), q as (
+            select private.enqueue_email('refund_pending', private.user_email(s.user_id),
+                     private.order_mail_payload((select o2 from public.orders o2 where o2.id = s.order_id)) ||
+                     jsonb_build_object('amount', s.amount,
+                       'phone_end', right(coalesce((select phone from public.profiles where id = s.user_id), ''), 4)),
+                     'refund_pending:' || s.id)
+              from s
+          )
+          select (select count(*) from q) as emails_en_file;
+          EOF
+          python3 /tmp/sql.py <<'EOF'
+          select private.kick_email_sender();
+          EOF
+          sleep 30
+          python3 /tmp/sql.py <<'EOF'
+          select count(*) filter (where sent_at is not null) as envoyes, count(*) filter (where sent_at is null) as en_attente,
+                 count(*) filter (where last_error is not null) as en_erreur
+            from private.email_outbox where kind = 'refund_pending';
           EOF
 
       - name: Supprimer les annonces d'un membre
