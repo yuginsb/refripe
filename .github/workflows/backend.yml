@@ -124,7 +124,7 @@ jobs:
               if "ci.refripe.app" not in ids: ids.append("ci.refripe.app")
               ids=["ci.refripe.web"]+[i for i in ids if i!="ci.refripe.web"]
               out["external_apple_client_id"]=",".join(ids)
-              print("Apple : identifiants acceptes avant =", cur.get("external_apple_client_id"), "apres =", out["external_apple_client_id"])
+              print("Apple : identifiants acceptes avant =", cur.get("external_apple_client_id"), "apres =", out["external_apple_client_id"], file=sys.stderr)
           # Google sur le site : le bouton officiel Google donne un jeton pour le client « Web » de refripe.ci,
           # que Supabase doit accepter (le premier identifiant de la liste reste celui de la redirection).
           if cur.get("external_google_enabled"):
