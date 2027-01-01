@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { auth, MIN_PASSWORD, type CodeKind } from '@/auth/adapter';
@@ -51,9 +51,15 @@ export default function Connexion() {
     return () => clearTimeout(t);
   }, [wait]);
 
+  // Seule la dernière action affiche son erreur : une réponse tardive (ex. Apple qui revient après qu'on
+  // a commencé l'inscription par e-mail) ne vient pas écraser le formulaire en cours.
+  const runSeq = useRef(0);
   const run = async (key: string, fn: () => Promise<void>) => {
+    const my = ++runSeq.current;
     setBusy(key); setError(null); setInfo(null);
-    try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : 'Réessayez.'); } finally { setBusy(null); }
+    try { await fn(); } catch (e) {
+      if (my === runSeq.current) setError(e instanceof Error && e.message ? e.message : 'Une erreur est survenue. Réessayez.');
+    } finally { if (my === runSeq.current) setBusy(null); }
   };
   const codeSent = (kind: CodeKind) => { setCodeKind(kind); setCode(''); setWait(RESEND_SECONDS); };
   const switchMode = (m: Mode) => { setMode(m); setCodeKind(null); setError(null); setInfo(null); setCode(''); };

@@ -63,8 +63,15 @@ function authError(e: { message?: string; status?: number; code?: string } | nul
   if (/password should be|weak password|at least/i.test(m)) return new RepoError(`Mot de passe trop faible : ${MIN_PASSWORD} caractères minimum.`, 'weak_password');
   if (/expired|invalid.*(otp|token)|token.*(expired|invalid)/i.test(m)) return new RepoError('Code incorrect ou expiré.', 'otp');
   if (/signups not allowed|signup.*disabled/i.test(m)) return new RepoError('Les inscriptions sont fermées pour le moment.', 'signup_disabled');
-  if (/Failed to fetch|Network request failed/i.test(m)) return new RepoError('Connexion au serveur impossible. Vérifiez votre réseau.', 'network');
-  return new RepoError(m || fallback, e?.code ?? 'auth');
+  if (/Failed to fetch|Network request failed|NetworkError|Load failed|timed? ?out|ETIMEDOUT/i.test(m)) return new RepoError('Connexion au serveur impossible. Vérifiez votre réseau et réessayez.', 'network');
+  if (/email not confirmed/i.test(m)) return new RepoError('Adresse e-mail pas encore confirmée : saisissez le code reçu par e-mail.', 'email_not_confirmed');
+  if (/invalid format|validate email|invalid email|email address .* is invalid/i.test(m)) return new RepoError('Adresse e-mail invalide. Vérifiez-la.', 'invalid_email');
+  if (/audience|id_token|nonce|provider .*(disabled|not enabled)|Unsupported provider|missing OAuth secret|oauth/i.test(m)) return new RepoError(`${fallback} Réessayez dans un instant ou créez votre compte avec votre e-mail.`, 'provider');
+  if (/database error|unexpected_failure|internal server error|^5\d\d/i.test(m) || (e?.status ?? 0) >= 500) return new RepoError('Le service est momentanément indisponible. Réessayez dans un instant.', 'server');
+  // Message technique (souvent en anglais) : jamais affiché tel quel, on garde une phrase claire.
+  if (m) console.warn('[auth]', e?.code ?? '', m);
+  const technical = !m || /^[\x00-\x7F]*$/.test(m);
+  return new RepoError(technical ? fallback : m, e?.code ?? 'auth');
 }
 
 /** Browser OAuth (Google everywhere, Apple on web/Android). */
