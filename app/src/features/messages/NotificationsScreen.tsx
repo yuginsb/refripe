@@ -15,7 +15,7 @@ const ICON: Record<NotificationKind, IconName> = {
   counter_offer: 'swap-horizontal-outline', price_drop: 'trending-down-outline', new_in_size: 'shirt-outline',
   message: 'chatbubble-outline', streak: 'flame-outline', order_update: 'cube-outline', referral: 'gift-outline', offer_received: 'pricetag-outline',
   offer_accepted: 'checkmark-circle-outline', offer_refused: 'close-circle-outline', new_sale: 'cash-outline',
-  moderation: 'shield-checkmark-outline',
+  moderation: 'shield-checkmark-outline', seller_tip: 'eye-outline', listing_stale: 'time-outline',
 };
 
 export function NotificationsScreen() {
@@ -47,7 +47,9 @@ export function NotificationsScreen() {
   };
 
   const open = (n: AppNotification) => {
-    if (n.kind === 'offer_received' && n.listingId) router.push({ pathname: '/offres/[listingId]', params: { listingId: shortRef(n.listingId) } });
+    // Annonce en vente depuis 2 semaines : « Mes annonces », pour changer le prix.
+    if (n.kind === 'listing_stale') router.push('/mes-annonces');
+    else if (n.kind === 'offer_received' && n.listingId) router.push({ pathname: '/offres/[listingId]', params: { listingId: shortRef(n.listingId) } });
     else if (n.conversationId) router.push({ pathname: '/conversation/[id]', params: { id: shortRef(n.conversationId) } });
     else if (n.orderId) router.push({ pathname: '/commande/[id]', params: { id: shortRef(n.orderId) } });
     else if (n.listingId) router.push({ pathname: '/annonce/[id]', params: { id: shortRef(n.listingId) } });

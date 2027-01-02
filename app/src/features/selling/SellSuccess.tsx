@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+
+import { repo } from '@/api';
 
 import type { Listing } from '@/api/types';
 import { fcfa } from '@/lib/money';
@@ -6,13 +9,25 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
 import { Button, Icon, Photo, Screen, Text, WhatsAppButton, useToast } from '@/ui';
 
-import { copyLink, listingShareText, listingUrl, shareOnWhatsApp } from './share';
+import { copyLink, listingShareText, listingUrl, profileUrl, shareOnWhatsApp } from './share';
+import { onlineCount, showcaseProgress } from './showcase';
 
 export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; onView: () => void; onAnother: () => void }) {
   const { c } = useTheme();
   const toast = useToast();
   const pending = listing.moderation?.state === 'pending';
   const whatsapp = () => { shareOnWhatsApp(listingShareText(listing)).catch(() => toast('Partage impossible')); };
+  // Vitrine : annonces en ligne après cette publication (silence si la liste ne se charge pas).
+  const [online, setOnline] = useState<number | null>(null);
+  useEffect(() => {
+    let alive = true;
+    repo.myListings().then((ls) => { if (alive) setOnline(onlineCount(ls)); }).catch(() => {});
+    return () => { alive = false; };
+  }, [listing.id]);
+  const progress = online == null ? null : showcaseProgress(online);
+  const shareProfile = () => {
+    shareOnWhatsApp(`Découvrez ma vitrine sur ReFripe : ${profileUrl(listing.sellerId)}`).catch(() => toast('Partage impossible'));
+  };
   const copy = () => { copyLink(listingUrl(listing)).then(() => toast('Lien copié'), () => toast('Copie impossible')); };
   return (
     <Screen>
@@ -45,6 +60,18 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
           <Button testID="sell.another" title="Publier un autre article" icon="add" kind={pending ? 'primary' : 'blue'} onPress={onAnother} />
           <Button testID="sell.view" title="Voir l’annonce" kind="ghost" onPress={onView} />
         </View>
+        {progress ? (
+          <View style={[styles.showcase, { backgroundColor: c.paperDim }]} testID="sell.showcase">
+            <Text variant="callout" testID="sell.showcaseText">{progress.text}</Text>
+            <View style={[styles.track, { backgroundColor: c.line }]} accessibilityRole="progressbar"
+              accessibilityValue={{ min: 0, max: 5, now: Math.min(progress.count, 5) }}>
+              <View style={[styles.fill, { backgroundColor: c.money, width: `${Math.round(progress.ratio * 100)}%` }]} />
+            </View>
+            {progress.done ? (
+              <WhatsAppButton small title="Partager mon profil sur WhatsApp" testID="sell.shareProfile" onPress={shareProfile} />
+            ) : null}
+          </View>
+        ) : null}
       </View>
     </Screen>
   );
@@ -55,4 +82,7 @@ const styles = StyleSheet.create({
   check: { alignItems: 'center', justifyContent: 'center' },
   card: { alignSelf: 'stretch', flexDirection: 'row', gap: 12, padding: 10, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center' },
   photo: { width: 64, height: 84, borderRadius: radius.md },
+  showcase: { alignSelf: 'stretch', gap: 10, padding: 14, borderRadius: radius.lg },
+  track: { height: 6, borderRadius: radius.pill, overflow: 'hidden' },
+  fill: { height: 6, borderRadius: radius.pill },
 });

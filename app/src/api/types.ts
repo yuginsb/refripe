@@ -253,7 +253,9 @@ export interface ChatMessage {
 
 export type NotificationKind =
   | 'counter_offer' | 'price_drop' | 'new_in_size' | 'message' | 'streak' | 'order_update'
-  | 'offer_received' | 'offer_accepted' | 'offer_refused' | 'new_sale' | 'referral' | 'moderation';
+  | 'offer_received' | 'offer_accepted' | 'offer_refused' | 'new_sale' | 'referral' | 'moderation'
+  /** Encouragements aux vendeurs (vues, favoris) ; annonce en vente depuis 2 semaines. */
+  | 'seller_tip' | 'listing_stale';
 export interface AppNotification {
   id: UUID;
   kind: NotificationKind;
