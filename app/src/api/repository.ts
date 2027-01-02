@@ -7,7 +7,7 @@
 import type { RefKind } from '@/lib/ref';
 import type {
   AppConfig, AppNotification, CountryCode, ProfileDetails, ThemeVotes, ChatMessage, Conversation, DeliveryMethod, DisputeReason, FCFA,
-  FilterFacets, Listing, ListingDraft, ListingFilters, ListingStats, OfferThread, Order, OrderRole,
+  FilterFacets, Listing, ListingDraft, ListingFilters, ListingSuggestion, ListingStats, OfferThread, Order, OrderRole,
   OrderStatus, PaymentMethod, PaymentSession, Preferences, Profile, ReferralInfo, ReportReason, Review,
   SellerSummary, SignupInput, UUID,
 } from './types';
@@ -133,6 +133,8 @@ export interface MessagesRepo {
 export interface SellingRepo {
   /** Uploads the photos then creates the listing (status active). Enforces config.minPhotos. */
   publish(draft: ListingDraft): Promise<Listing>;
+  /** Titre, type, couleur… proposés à partir de la première photo (data URL JPEG réduite). null en cas d'échec. */
+  suggestListing(imageDataUrl: string): Promise<ListingSuggestion | null>;
   updatePrice(listingId: UUID, price: FCFA): Promise<Listing>;
   removeListing(listingId: UUID): Promise<void>;
   /** Supprime l'annonce (vendue comprise), sauf pendant une commande en cours. */

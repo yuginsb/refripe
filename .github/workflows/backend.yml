@@ -27,6 +27,8 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       # Analyse des photos (facultatifs : sans eux, les photos restent « à analyser »).
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      # Modèle de suggest-listing (facultatif : variable ou secret du dépôt ; sans lui, gpt-4o-mini).
+      OPENAI_VISION_MODEL: ${{ vars.OPENAI_VISION_MODEL || secrets.OPENAI_VISION_MODEL }}
       BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
       PHOTO_SCAN_SECRET: ${{ secrets.PHOTO_SCAN_SECRET }}
       # Paiement Jèko (facultatifs : sans eux, le mode réel passe par Wave / Orange Money en direct).
@@ -68,9 +70,9 @@ jobs:
         run: supabase db push --linked --include-all --password "$SUPABASE_DB_PASSWORD" --yes
 
       # verify_jwt de chaque fonction : lu dans supabase/config.toml
-      # (payment-webhook, scan-photos et send-emails = false, payment-init, delete-account et assistant = true).
+      # (payment-webhook, scan-photos et send-emails = false, payment-init, delete-account, assistant et suggest-listing = true).
       - name: Deploy Edge Functions
-        run: supabase functions deploy payment-init payment-webhook delete-account scan-photos assistant send-emails --project-ref "$SUPABASE_PROJECT_REF" --use-api
+        run: supabase functions deploy payment-init payment-webhook delete-account scan-photos assistant send-emails suggest-listing --project-ref "$SUPABASE_PROJECT_REF" --use-api
 
       - name: Set function secrets
         run: |
@@ -197,6 +199,8 @@ jobs:
           args=""
           [ -n "$OPENAI_API_KEY" ] && args="$args OPENAI_API_KEY=$OPENAI_API_KEY"
           [ -n "$PHOTO_SCAN_SECRET" ] && args="$args PHOTO_SCAN_SECRET=$PHOTO_SCAN_SECRET"
+          # Modèle de suggest-listing : posé seulement s'il est défini (sinon la fonction prend gpt-4o-mini).
+          [ -n "$OPENAI_VISION_MODEL" ] && args="$args OPENAI_VISION_MODEL=$OPENAI_VISION_MODEL"
           if [ -n "$args" ]; then
             supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" $args
           else

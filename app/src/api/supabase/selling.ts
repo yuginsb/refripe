@@ -2,6 +2,7 @@
 import * as Crypto from 'expo-crypto';
 
 import { validateDraft } from '@/features/selling/rules';
+import { parseSuggestion } from '@/features/selling/suggest';
 import { supabase } from '@/lib/supabase';
 
 import { RepoError, type SellingRepo } from '../repository';
@@ -9,6 +10,8 @@ import type { ListingStats, ListingStatus, SellerSummary } from '../types';
 import { BUCKETS, LISTING_OWN_COLUMNS, mapListing, rpc, throwIf, toPhoto, uid, uploadImage } from './shared';
 
 type Row = Record<string, unknown>;
+/** Délai côté app (la fonction abandonne OpenAI après 8 s). */
+const SUGGEST_TIMEOUT_MS = 12_000;
 const num = (v: unknown): number | null => (v == null ? null : Number(v));
 
 export function supabaseSelling(): SellingRepo {
@@ -66,6 +69,19 @@ export function supabaseSelling(): SellingRepo {
       } catch (e) {
         if (uploaded.length) await supabase().storage.from(BUCKETS.listings).remove(uploaded).catch(() => {});
         throw e;
+      }
+    },
+
+    async suggestListing(imageDataUrl) {
+      // Proposition à partir de la première photo : tout échec (réseau, délai, quota) vaut « pas de proposition ».
+      try {
+        const call = supabase().functions.invoke('suggest-listing', { body: { image: imageDataUrl } });
+        const timeout = new Promise<null>((r) => setTimeout(() => r(null), SUGGEST_TIMEOUT_MS));
+        const res = await Promise.race([call, timeout]);
+        if (!res || res.error) return null;
+        return parseSuggestion((res.data as { suggestion?: unknown } | null)?.suggestion);
+      } catch {
+        return null;
       }
     },
 

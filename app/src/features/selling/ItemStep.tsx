@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import type { ListingDraft } from '@/api/types';
 import { CONDITIONS, DEFECT_LEVELS, SELL_GENDERS, ITEM_TYPES, SIZES, SIZE_SECTION_LABEL } from '@/lib/catalog';
@@ -10,15 +10,29 @@ import { ChipWrap, RequiredNote, Section } from './parts';
 import { DESCRIPTION_MAX, draftSizeType, TITLE_MAX } from './rules';
 
 export function ItemStep({
-  draft, hasDefectPhoto, onChange, onTitle, onAddDefectPhoto,
+  draft, hasDefectPhoto, onChange, onTitle, onAddDefectPhoto, suggesting = false, titleSuggested = false,
 }: {
   draft: ListingDraft; hasDefectPhoto: boolean;
+  /** Analyse de la première photo en cours ; titre actuel proposé à partir de cette photo. */
+  suggesting?: boolean; titleSuggested?: boolean;
   onChange: (patch: Partial<ListingDraft>) => void; onTitle: (t: string) => void; onAddDefectPhoto: () => void;
 }) {
   const book = draft.itemType === 'livre';
   const { c } = useTheme();
   const sizeType = draftSizeType(draft.itemType, draft.gender);
   const defect = draft.defectLevel !== 'none';
+  // Mention discrète sous le titre : analyse en cours, ou titre proposé à partir de la photo.
+  const titleNote = suggesting ? (
+    <View style={styles.note} testID="sell.suggesting">
+      <ActivityIndicator size="small" color={c.textDim} />
+      <Text variant="footnote" tone="dim">Analyse de la photo…</Text>
+    </View>
+  ) : titleSuggested ? (
+    <View style={styles.note}>
+      <Icon name="sparkles-outline" size={14} color={c.textDim} />
+      <Text variant="footnote" tone="dim" testID="sell.titleSuggested">Proposé à partir de votre photo, modifiable.</Text>
+    </View>
+  ) : null;
   const commentShort = defect && draft.defectComment.trim().length > 0 && draft.defectComment.trim().length < 3;
 
   return (
@@ -96,6 +110,7 @@ export function ItemStep({
           {/* Books: the real title and the author (kept in « brand ») instead of the brand. */}
           <Field testID="sell.title" label="Titre du livre" required placeholder="L’Enfant noir" value={draft.title} onChangeText={onTitle} maxLength={TITLE_MAX}
             error={draft.title.length > 0 && draft.title.trim().length < 3 ? '3 caractères minimum' : null} />
+          {titleNote}
           <Field testID="sell.author" label="Auteur (facultatif)" placeholder="Camara Laye" value={draft.brand}
             onChangeText={(t) => onChange({ brand: t })} maxLength={40} />
         </>
@@ -107,6 +122,7 @@ export function ItemStep({
 
       <Field testID="sell.title" label="Titre" required value={draft.title} onChangeText={onTitle} maxLength={TITLE_MAX}
         error={draft.title.length > 0 && draft.title.trim().length < 3 ? '3 caractères minimum' : null} />
+      {titleNote}
       </>
       )}
 
@@ -118,5 +134,6 @@ export function ItemStep({
 }
 
 const styles = StyleSheet.create({
+  note: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -14 },
   nudge: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 12, paddingRight: 4, borderRadius: radius.lg, minHeight: 48 },
 });

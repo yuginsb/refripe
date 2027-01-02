@@ -22,10 +22,15 @@ export interface SellState {
   slots: PhotoSlot[];
   titleTouched: boolean;
   minOfferTouched: boolean;
+  /** La proposition à partir de la première photo a été demandée (une seule fois par brouillon). */
+  suggestRequested: boolean;
+  /** Le titre actuel vient de cette proposition (mention « Proposé à partir de votre photo »). */
+  titleSuggested: boolean;
 }
 
 export const initialSellState = (): SellState => ({
   step: 0, draft: emptyDraft(), slots: [], titleTouched: false, minOfferTouched: false,
+  suggestRequested: false, titleSuggested: false,
 });
 
 export function isBlank(s: SellState): boolean {

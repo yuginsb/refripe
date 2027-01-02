@@ -1,11 +1,10 @@
 import { useNavigation, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { repo } from '@/api';
 import type { Listing, ListingDraft, LocalPhoto } from '@/api/types';
 import { useSession } from '@/auth/AuthProvider';
-import { itemTypeLabel } from '@/lib/catalog';
 import { confirm, notify } from '@/lib/confirm';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -16,20 +15,17 @@ import { ItemStep } from './ItemStep';
 import { PhotoStep } from './PhotoStep';
 import { CAN_USE_CAMERA, pickFromLibrary, takePhoto } from './photos';
 import { PriceStep } from './PriceStep';
-import { DEFAULT_CONFIG, defaultMinOffer, draftSizeType, MIN_PRICE } from './rules';
+import { coherentDraft, DEFAULT_CONFIG, defaultMinOffer, draftSizeType, MIN_PRICE, suggestTitle } from './rules';
+import { mergeSuggestion } from './suggest';
+import { photoForSuggestion } from './suggestPhoto';
 import { onNewSaleRequest, requestNewSale } from './newSale';
 import { SellSuccess } from './SellSuccess';
-import { SIZES } from '@/lib/catalog';
 import { listingSlug } from '@/lib/ref';
 
 const STEP_NAMES = ['Photos', "L'article", 'Prix'] as const;
 
-/** "Robe Zara bleu" — type, brand, colour. */
-export function suggestTitle(d: Pick<ListingDraft, 'itemType' | 'brand' | 'color'>): string {
-  // A book's title is its real title, typed by the seller.
-  if (!d.itemType || d.itemType === 'livre') return '';
-  return [itemTypeLabel(d.itemType), d.brand.trim(), d.color.toLowerCase()].filter(Boolean).join(' ').slice(0, 80);
-}
+// Titre automatique « Type marque couleur » : déplacé dans rules.ts (partagé avec suggest.ts).
+export { suggestTitle };
 
 /** What still blocks the current step, or null. */
 function missingFor(s: SellState, minPhotos: number, maxPhotos: number): string | null {
@@ -86,18 +82,47 @@ export function SellFlow() {
   const update = useCallback((fn: (s: SellState) => SellState) => { setError(null); setState(fn); }, []);
 
   const patchDraft = useCallback((patch: Partial<ListingDraft>) => update((s) => {
-    const draft = { ...s.draft, ...patch };
-    // Keep the size coherent with type / gender.
-    const st = draftSizeType(draft.itemType, draft.gender);
-    draft.sizeType = st;
-    if (!st || st === 'unique') draft.sizeValue = st === 'unique' ? '' : null;
-    else if (draft.sizeValue && !SIZES[st].includes(draft.sizeValue)) draft.sizeValue = null;
-    // Books: no colour (and none guessed from the cover).
-    if (draft.itemType === 'livre') draft.color = '';
-    if (!s.titleTouched && ('itemType' in patch || 'brand' in patch || 'color' in patch)) draft.title = suggestTitle(draft);
+    // Keep the size coherent with type / gender (books: no colour).
+    const draft = coherentDraft({ ...s.draft, ...patch });
+    let titleSuggested = s.titleSuggested;
+    // Titre proposé à partir de la photo : gardé si le vendeur change la marque ou la couleur,
+    // remplacé par le titre automatique s'il change le type.
+    const retitle = titleSuggested ? 'itemType' in patch && patch.itemType !== s.draft.itemType
+      : 'itemType' in patch || 'brand' in patch || 'color' in patch;
+    if (!s.titleTouched && retitle) { draft.title = suggestTitle(draft); titleSuggested = false; }
     if ('price' in patch && !s.minOfferTouched) draft.minOffer = defaultMinOffer(draft.price);
-    return { ...s, draft };
+    return { ...s, draft, titleSuggested };
   }), [update]);
+
+  // Proposition à partir de la PREMIÈRE photo, une seule fois par brouillon, sans bloquer la saisie.
+  // draftGen change à chaque nouveau brouillon : une réponse tardive pour l'ancien est ignorée.
+  const draftGen = useRef(0);
+  const requestedGen = useRef(-1);
+  const [suggesting, setSuggesting] = useState(false);
+  const firstPhotoToSuggest = ready && !published && !state.suggestRequested ? state.draft.photos[0] ?? null : null;
+  useEffect(() => {
+    if (!firstPhotoToSuggest) return;
+    const gen = draftGen.current;
+    // Une seule demande par brouillon, même si l'effet est rejoué (mode strict de React).
+    if (requestedGen.current === gen) return;
+    requestedGen.current = gen;
+    setState((s) => ({ ...s, suggestRequested: true }));
+    setSuggesting(true);
+    void (async () => {
+      try {
+        const image = await photoForSuggestion(firstPhotoToSuggest);
+        const sug = image ? await repo.suggestListing(image) : null;
+        if (!sug || gen !== draftGen.current) return;
+        // Fusion sur l'état le plus récent : ce que le vendeur a saisi entre-temps est gardé.
+        setState((s) => mergeSuggestion(s, sug) ?? s);
+      } catch {
+        // Silence : le vendeur remplit comme avant.
+      } finally {
+        if (gen === draftGen.current) setSuggesting(false);
+      }
+    })();
+  }, [firstPhotoToSuggest]);
+  const newDraft = () => { draftGen.current += 1; setSuggesting(false); };
 
 
   const addPhotos = useCallback((photos: LocalPhoto[], slot: PhotoSlot | null) => update((s) => {
@@ -148,6 +173,7 @@ export function SellFlow() {
   const restart = async () => {
     if (!(await confirm('Recommencer ?', 'Le brouillon sera effacé.', 'Recommencer', true))) return;
     await clearDraft();
+    newDraft();
     setRestored(false); setPublished(null); setError(null);
     setState(initialSellState());
   };
@@ -170,6 +196,7 @@ export function SellFlow() {
 
   // Pressing « Vendre » again from the confirmation starts a new listing.
   const startAnother = useCallback(() => {
+    draftGen.current += 1; setSuggesting(false);
     setPublished(null); setRestored(false); setState(initialSellState());
   }, []);
   const navigation = useNavigation();
@@ -237,9 +264,10 @@ export function SellFlow() {
       <View style={{ paddingTop: space.md }}>
         {state.step === 0 ? (
           <PhotoStep photos={state.draft.photos} slots={state.slots} min={config.minPhotos} max={config.maxPhotos}
-            busy={busy} onAdd={onAdd} onRemove={removePhoto} onFirst={firstPhoto} />
+            busy={busy} onAdd={onAdd} onRemove={removePhoto} onFirst={firstPhoto} suggesting={suggesting} />
         ) : state.step === 1 ? (
           <ItemStep draft={state.draft} hasDefectPhoto={hasDefectPhoto}
+            suggesting={suggesting} titleSuggested={state.titleSuggested && !state.titleTouched}
             onChange={patchDraft}
             onTitle={(t) => update((s) => ({ ...s, titleTouched: true, draft: { ...s.draft, title: t } }))}
             onAddDefectPhoto={() => onAdd('ask', 'defaut')} />

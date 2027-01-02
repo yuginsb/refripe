@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import type { LocalPhoto } from '@/api/types';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -10,9 +10,11 @@ import { GUIDED_SLOTS, type PhotoSlot } from './draftStore';
 import { CAN_USE_CAMERA } from './photos';
 
 export function PhotoStep({
-  photos, slots, min, max, busy, onAdd, onRemove, onFirst,
+  photos, slots, min, max, busy, onAdd, onRemove, onFirst, suggesting = false,
 }: {
   photos: LocalPhoto[]; slots: PhotoSlot[]; min: number; max: number; busy: boolean;
+  /** Analyse de la première photo en cours (proposition du titre et du type). */
+  suggesting?: boolean;
   onAdd: (source: 'library' | 'camera' | 'ask', slot: PhotoSlot | null) => void;
   onRemove: (i: number) => void; onFirst: (i: number) => void;
 }) {
@@ -73,6 +75,13 @@ export function PhotoStep({
         ) : null}
       </View>
 
+      {suggesting ? (
+        <View style={styles.suggesting} testID="sell.suggesting">
+          <ActivityIndicator size="small" color={c.textDim} />
+          <Text variant="footnote" tone="dim">Analyse de la photo…</Text>
+        </View>
+      ) : null}
+
       {!full ? (
         <View style={{ flexDirection: 'row', gap: 24, justifyContent: 'center' }}>
           {/* Plain text buttons: no box, a bigger icon and label. */}
@@ -102,5 +111,6 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', left: 6, bottom: 6, maxWidth: '88%', paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.sm },
   remove: { position: 'absolute', right: 6, top: 6, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   first: { minHeight: 28, justifyContent: 'center', alignItems: 'center' },
+  suggesting: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
 });

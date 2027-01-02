@@ -4,7 +4,7 @@ import { RepoError } from '@/api/repository';
 import type {
   AppConfig, DeliveryMethod, ItemType, ListingDraft, ListingStats, SizeType, HomeDelivery,
 } from '@/api/types';
-import { sizeLabel, sizeTypeFor } from '@/lib/catalog';
+import { itemTypeLabel, SIZES, sizeLabel, sizeTypeFor } from '@/lib/catalog';
 
 export const MIN_PRICE = 100;
 export const MAX_PRICE = 10_000_000;
@@ -35,6 +35,25 @@ export function emptyDraft(): ListingDraft {
 export function draftSizeType(itemType: ItemType | null, gender: ListingDraft['gender']): SizeType | null {
   if (!itemType) return null;
   return sizeTypeFor(itemType, gender) ?? 'unique';
+}
+
+/** "Robe Zara bleu" — type, brand, colour. */
+export function suggestTitle(d: Pick<ListingDraft, 'itemType' | 'brand' | 'color'>): string {
+  // A book's title is its real title, typed by the seller.
+  if (!d.itemType || d.itemType === 'livre') return '';
+  return [itemTypeLabel(d.itemType), d.brand.trim(), d.color.toLowerCase()].filter(Boolean).join(' ').slice(0, 80);
+}
+
+/** Garde la taille cohérente avec le type et le genre (et pas de couleur pour un livre). */
+export function coherentDraft(draft: ListingDraft): ListingDraft {
+  const d = { ...draft };
+  const st = draftSizeType(d.itemType, d.gender);
+  d.sizeType = st;
+  if (!st || st === 'unique') d.sizeValue = st === 'unique' ? '' : null;
+  else if (d.sizeValue && !SIZES[st].includes(d.sizeValue)) d.sizeValue = null;
+  // Books: no colour (and none guessed from the cover).
+  if (d.itemType === 'livre') d.color = '';
+  return d;
 }
 
 /** ~70 % of the price, rounded to 100, always below the price (null if the price is too small). */

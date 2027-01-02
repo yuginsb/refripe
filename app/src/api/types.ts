@@ -301,6 +301,16 @@ export interface SellerSummary {
 }
 
 // Sell flow
+/** Proposition faite à partir de la première photo d'une annonce (Edge Function suggest-listing). */
+export interface ListingSuggestion {
+  title: string;
+  itemType: ItemType;
+  gender?: Gender;
+  color: string;
+  brand: string;
+  /** 0 à 1 : en dessous de 0,5, seul le titre est proposé. */
+  confidence: number;
+}
 export interface LocalPhoto { uri: string; width: number; height: number; base64?: string | null }
 export interface ListingDraft {
   photos: LocalPhoto[];

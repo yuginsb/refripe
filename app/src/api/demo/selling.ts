@@ -48,6 +48,13 @@ export function demoSelling(db: DemoDB): SellingRepo {
       return { ...listing };
     },
 
+    async suggestListing(imageDataUrl) {
+      // Démo : proposition fixe et plausible, après un court délai (aucun appel extérieur).
+      await delay(900);
+      if (!imageDataUrl.startsWith('data:image/')) return null;
+      return { title: 'Robe longue en wax orange', itemType: 'robe', gender: 'femme', color: 'orange', brand: '', confidence: 0.82 };
+    },
+
     async updatePrice(listingId, price) {
       await delay();
       const l = mine(db, listingId);

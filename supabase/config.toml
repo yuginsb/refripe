@@ -148,3 +148,7 @@ verify_jwt = false
 # Assistant : JWT vérifié dans la fonction (membres connectés).
 [functions.assistant]
 verify_jwt = true
+
+# Titre et type proposés à partir de la première photo d'une annonce (JWT de la membre requis).
+[functions.suggest-listing]
+verify_jwt = true
