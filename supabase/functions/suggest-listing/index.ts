@@ -171,14 +171,17 @@ async function suggest(apiKey: string, image: string): Promise<Suggestion | null
     });
     // Seul le statut est journalisé : jamais le corps de la requête (il contient l'image).
     if (!res.ok) {
-      console.error(`suggest-listing openai ${res.status}`);
-      await res.body?.cancel().catch(() => {});
+      // Code d'erreur OpenAI seulement (ex. insufficient_quota, rate_limit_exceeded), jamais le message complet.
+      const err = await res.json().catch(() => null) as { error?: { code?: string; type?: string } } | null;
+      console.error(`suggest-listing openai ${res.status} ${err?.error?.code ?? err?.error?.type ?? ""}`.trim());
       return null;
     }
     const body = await res.json() as { choices?: { message?: { content?: string; refusal?: string | null } }[] };
     const content = body.choices?.[0]?.message?.content;
-    if (!content) return null;
-    return sanitize(JSON.parse(content));
+    if (!content) { console.error("suggest-listing réponse vide"); return null; }
+    const out = sanitize(JSON.parse(content));
+    console.log(`suggest-listing ok confiance=${out?.confidence ?? "aucune"}`);
+    return out;
   } finally {
     clearTimeout(timer);
   }
@@ -215,14 +218,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     const apiKey = optionalEnv("OPENAI_API_KEY");
-    if (!apiKey) return none();
+    if (!apiKey) { console.error("suggest-listing clé OpenAI absente"); return none(); }
 
     const { data: quota, error: quotaError } = await admin.rpc("suggest_listing_take", { p_user_id: auth.user.id });
     if (quotaError) {
       console.error("suggest-listing quota", quotaError.message);
       return none();
     }
-    if (!(quota as { ok?: boolean } | null)?.ok) return none();
+    if (!(quota as { ok?: boolean } | null)?.ok) { console.log("suggest-listing limite horaire ou désactivée"); return none(); }
 
     return json({ suggestion: await suggest(apiKey, image) });
   } catch (e) {
