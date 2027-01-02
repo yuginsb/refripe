@@ -129,7 +129,12 @@ jobs:
         run: npx expo export --platform web && bash ../scripts/cloudflare-pages-prep.sh dist
       - name: Deploy to Cloudflare Pages
         if: steps.secrets.outputs.ok == 'true'
+        env:
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_ANON: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
+          # Aperçu des liens d'annonce et de profil (functions/) : adresse et clé publique de Supabase.
+          node -e 'const u=(process.env.SB_URL||"").trim();const m=/^(https?:\/\/[^\/?#\s]+)/i.exec(u.startsWith("http")?u:"https://"+u);require("fs").writeFileSync("cloudflare/config.js","export const SUPABASE_URL = "+JSON.stringify(m?m[1]:"")+";\nexport const SUPABASE_ANON_KEY = "+JSON.stringify((process.env.SB_ANON||"").trim())+";\n")'
           npx -y wrangler@4 pages project create "$PROJECT" --production-branch=main 2>&1 | grep -v -i token || true
           curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | python3 -c 'import json,sys; d=json.load(sys.stdin); print("jeton valide :", d.get("success"), d.get("result",{}).get("status"))'
           curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("accès Pages :", d.get("success"), [e.get("message") for e in d.get("errors",[])])' 

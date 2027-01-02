@@ -12,3 +12,5 @@ expo-env.d.ts
 ios/
 android/
 .env*.local
+cloudflare/config.js
+.wrangler/
