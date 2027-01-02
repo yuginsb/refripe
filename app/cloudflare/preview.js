@@ -52,9 +52,10 @@ async function listingMeta(raw) {
   if (!l || !l.title) return null;
   const where = [l.district, l.city].filter(Boolean).join(', ');
   const details = [l.brand, l.size_label ? `Taille ${l.size_label}` : null, where ? `à ${where}` : null].filter(Boolean).join(', ');
+  const cap = details ? `${details[0].toUpperCase()}${details.slice(1)}. ` : '';
   return {
     title: `${l.title}, ${fcfa(l.price)}`,
-    description: `${details ? `${details}. ` : ''}À vendre sur ReFripe, avec un paiement protégé.`,
+    description: `${cap}À vendre sur ReFripe, avec un paiement protégé.`,
     image: publicUrl('listing-photos', (l.photos || [])[0]),
     large: true,
   };
