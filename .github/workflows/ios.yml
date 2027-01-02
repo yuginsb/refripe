@@ -39,7 +39,7 @@ jobs:
           xcodegen generate 2>&1 | tee xcodegen.log
 
       - name: Cache Swift packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/Library/Caches/org.swift.swiftpm
           key: spm-${{ runner.os }}-${{ hashFiles('project.yml') }}
