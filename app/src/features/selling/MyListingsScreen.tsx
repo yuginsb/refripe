@@ -9,9 +9,10 @@ import { fcfa } from '@/lib/money';
 import { useLoad } from '@/lib/useLoad';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
-import { Button, EmptyState, ErrorState, Loading, Photo, Screen, Text, useToast } from '@/ui';
+import { Button, EmptyState, ErrorState, Loading, Photo, Screen, Text, WhatsAppButton, useToast } from '@/ui';
 
 import { PriceEditor } from './PriceEditor';
+import { listingShareText, shareOnWhatsApp } from './share';
 import { listingSlug } from '@/lib/ref';
 import { PriceDrop } from '@/features/catalog/components/PriceDrop';
 
@@ -71,6 +72,7 @@ function MyListingRow({ l, editing, onOpen, onEdit, onCancel, onSaved, onRemove 
   onSaved: (l: Listing) => void; onRemove: () => void;
 }) {
   const { c } = useTheme();
+  const toast = useToast();
   const active = l.status === 'active';
   return (
     <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]} testID={`myListings.${l.id}`}>
@@ -99,9 +101,13 @@ function MyListingRow({ l, editing, onOpen, onEdit, onCancel, onSaved, onRemove 
         editing ? (
           <PriceEditor listingId={l.id} price={l.price} onCancel={onCancel} onSaved={onSaved} testID="myListings.price" />
         ) : (
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button title="Modifier le prix" kind="secondary" small icon="create-outline" onPress={onEdit} style={{ flex: 1 }} />
-            <Button title="Supprimer" kind="ghost" small icon="trash-outline" onPress={onRemove} style={{ flex: 1 }} testID="myListings.delete" />
+          <View style={{ gap: 8 }}>
+            <WhatsAppButton small testID="myListings.whatsapp"
+              onPress={() => { shareOnWhatsApp(listingShareText(l)).catch(() => toast('Partage impossible')); }} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button title="Modifier le prix" kind="secondary" small icon="create-outline" onPress={onEdit} style={{ flex: 1 }} />
+              <Button title="Supprimer" kind="ghost" small icon="trash-outline" onPress={onRemove} style={{ flex: 1 }} testID="myListings.delete" />
+            </View>
           </View>
         )
       ) : l.status !== 'reserved' ? (

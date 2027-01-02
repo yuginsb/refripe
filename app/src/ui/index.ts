@@ -19,3 +19,4 @@ export * from './CountPin';
 export * from './PhoneField';
 export * from './WebFooter';
 export * from './DialogHost';
+export * from './WhatsAppButton';

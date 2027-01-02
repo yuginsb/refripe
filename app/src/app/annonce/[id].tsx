@@ -27,7 +27,8 @@ import { useLoad } from '@/lib/useLoad';
 import { fcfa } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, fonts } from '@/theme/tokens';
-import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, WebFooter, useWebLayout, useWideWeb, type IconName } from '@/ui';
+import { listingShareText, shareOnWhatsApp } from '@/features/selling/share';
+import { Avatar, Button, ErrorState, Icon, Loading, Screen, Text, useToast, WebFooter, useWebLayout, useWideWeb, WhatsAppButton, type IconName } from '@/ui';
 import { listingSlug, shortRef } from '@/lib/ref';
 import { DropPill, PriceDrop } from '@/features/catalog/components/PriceDrop';
 
@@ -194,6 +195,12 @@ function Annonce() {
                 </View>
               ) : null}
             </View>
+
+            {/* Mon annonce en vente : partage WhatsApp bien visible. */}
+            {mine && l.status === 'active' && !l.moderation ? (
+              <WhatsAppButton testID="product.whatsapp"
+                onPress={() => { shareOnWhatsApp(listingShareText(l)).catch(() => toast('Partage impossible')); }} />
+            ) : null}
 
             <View testID="product.details" style={[styles.details, { borderTopColor: c.line, borderBottomColor: c.line }]}>
               {detailsOf(l).map(([k, v]) => (
