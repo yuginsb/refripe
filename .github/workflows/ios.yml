@@ -22,7 +22,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # supabase-swift 2.55.3 needs Swift tools 6.1 → Xcode 16.3 or newer.
       - name: Select Xcode
