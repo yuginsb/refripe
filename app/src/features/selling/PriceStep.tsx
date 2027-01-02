@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+
+import { repo } from '@/api';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import type { AppConfig, ListingDraft } from '@/api/types';
+import type { AppConfig, ListingDraft, PriceHints } from '@/api/types';
 import { DELIVERY, HOME_DELIVERY, sizeLabel } from '@/lib/catalog';
 import { fcfa, parseFcfa, sellerNet } from '@/lib/money';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -9,7 +11,7 @@ import { radius, fonts } from '@/theme/tokens';
 import { Chip, Field, Icon, Photo, Text } from '@/ui';
 
 import { ChipWrap, percent, RequiredNote, Section } from './parts';
-import { draftSizeType, MIN_PRICE } from './rules';
+import { draftSizeType, MIN_PRICE, pricePills } from './rules';
 
 export function PriceStep({
   draft, config, district, onChange, onMinOffer,
@@ -33,6 +35,17 @@ export function PriceStep({
     if (home && homeMode === 'fixe' && draft.homeDeliveryFee == null) onChange({ homeDeliveryFee: defaultHomeFee });
   }, [home, homeMode, draft.homeDeliveryFee, defaultHomeFee, onChange]);
 
+  // Prix suggérés selon le type : quartiles des annonces du même type, sinon prix par défaut.
+  const [hints, setHints] = useState<{ type: string; hints: PriceHints | null } | null>(null);
+  useEffect(() => {
+    if (!draft.itemType) return;
+    let alive = true;
+    const type = draft.itemType;
+    repo.priceHints(type).then((h) => { if (alive) setHints({ type, hints: h }); }).catch(() => {});
+    return () => { alive = false; };
+  }, [draft.itemType]);
+  const pills = pricePills(draft.itemType, hints?.type === draft.itemType ? hints.hints : null);
+
   return (
     <View style={{ gap: 22 }}>
       <View style={{ gap: 4 }}>
@@ -45,6 +58,17 @@ export function PriceStep({
           variant="line" width={220}
           value={draft.price != null ? fcfa(draft.price, false) : ''} error={priceError}
           onChangeText={(t) => onChange({ price: parseFcfa(t) })} style={{ fontSize: 22, fontFamily: fonts.bold }} />
+        {pills.length ? (
+          <View style={{ gap: 6 }}>
+            <Text variant="footnote" tone="dim">Prix suggérés pour ce type d’article</Text>
+            <ChipWrap>
+              {pills.map((v) => (
+                <Chip key={v} testID={`sell.pricePill.${v}`} label={fcfa(v)} selected={draft.price === v}
+                  onPress={() => onChange({ price: v })} />
+              ))}
+            </ChipWrap>
+          </View>
+        ) : null}
         {price >= MIN_PRICE ? (
           <View style={[styles.net, { backgroundColor: c.moneyTint }]}>
             <Text variant="body" testID="sell.net">

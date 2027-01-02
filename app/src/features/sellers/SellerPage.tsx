@@ -9,6 +9,7 @@ import { useSession } from '@/auth/AuthProvider';
 import { useAskSignIn } from '@/auth/guest';
 import { SOCIAL_LINKS } from '@/content/links';
 import { requestNewSale } from '@/features/selling/newSale';
+import { photoCount } from '@/features/selling/rules';
 import { fcfa, sellerNet } from '@/lib/money';
 import { useLoad } from '@/lib/useLoad';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -39,7 +40,7 @@ export function SellerPage() {
 
   const steps = [
     { title: 'Créez votre compte', text: 'Avec Google, Apple ou votre e-mail. Votre prénom, votre numéro et votre commune suffisent.' },
-    { title: 'Publiez vos articles', text: `Au moins ${cfg?.minPhotos ?? 2} photos, la taille, l’état et votre prix. L’équipe relit vos premières annonces avant de les afficher.` },
+    { title: 'Publiez vos articles', text: `Au moins ${photoCount(cfg?.minPhotos ?? 1)}, la taille, l’état et votre prix. L’équipe relit vos premières annonces avant de les afficher.` },
     { title: 'Remettez l’article, recevez votre argent', text: `En main propre ou par coursier. Vous êtes payé quand l’acheteur confirme la réception, ou ${hours} h après la remise s’il ne signale rien.` },
   ];
   const gains = [

@@ -7,7 +7,7 @@
 import type { RefKind } from '@/lib/ref';
 import type {
   AppConfig, AppNotification, CountryCode, ProfileDetails, ThemeVotes, ChatMessage, Conversation, DeliveryMethod, DisputeReason, FCFA,
-  FilterFacets, Listing, ListingDraft, ListingFilters, ListingSuggestion, ListingStats, OfferThread, Order, OrderRole,
+  FilterFacets, ItemType, Listing, ListingDraft, ListingFilters, ListingSuggestion, PriceHints, ListingStats, OfferThread, Order, OrderRole,
   OrderStatus, PaymentMethod, PaymentSession, Preferences, Profile, ReferralInfo, ReportReason, Review,
   SellerSummary, SignupInput, UUID,
 } from './types';
@@ -135,6 +135,8 @@ export interface SellingRepo {
   publish(draft: ListingDraft): Promise<Listing>;
   /** Titre, type, couleur… proposés à partir de la première photo (data URL JPEG réduite). null en cas d'échec. */
   suggestListing(imageDataUrl: string): Promise<ListingSuggestion | null>;
+  /** Quartiles des prix des annonces du même type (agrégats seulement) ; null s'il y en a trop peu ou en cas d'échec. */
+  priceHints(itemType: ItemType): Promise<PriceHints | null>;
   updatePrice(listingId: UUID, price: FCFA): Promise<Listing>;
   removeListing(listingId: UUID): Promise<void>;
   /** Supprime l'annonce (vendue comprise), sauf pendant une commande en cours. */

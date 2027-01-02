@@ -28,7 +28,9 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
         </View>
         <Text variant="largeTitle" center>{pending ? 'Presque en ligne' : "C'est en ligne !"}</Text>
         {pending ? (
-          <Text variant="body" tone="dim" center>L'équipe ReFripe vérifie votre annonce. Vous recevez une notification dès qu'elle est visible.</Text>
+          <Text variant="body" tone="dim" center testID="sell.pending">
+            Votre annonce sera visible après une vérification rapide par l’équipe, en général en quelques heures. Vous serez prévenu.
+          </Text>
         ) : null}
         <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]}>
           <Photo photo={listing.photos[0]} id={listing.id} style={styles.photo} />
@@ -39,13 +41,12 @@ export function SellSuccess({ listing, onView, onAnother }: { listing: Listing; 
           </View>
         </View>
         <View style={{ alignSelf: 'stretch', gap: 10 }}>
+          {/* Publier la suite tout de suite : nouveau brouillon à l'étape photos, avec les choix retenus. */}
+          <Button testID="sell.another" title="Publier un autre article" icon="add" onPress={onAnother} />
           {pending ? null : (
-            <>
-              <Button testID="sell.view" title="Voir l'annonce" onPress={onView} />
-              <Button testID="sell.share" title="Partager" icon="share-outline" kind="secondary" onPress={share} />
-            </>
+            <Button testID="sell.share" title="Partager" icon="share-outline" kind="secondary" onPress={share} />
           )}
-          <Button testID="sell.another" title="Vendre un autre article" kind="ghost" onPress={onAnother} />
+          <Button testID="sell.view" title="Voir l’annonce" kind="ghost" onPress={onView} />
         </View>
       </View>
     </Screen>

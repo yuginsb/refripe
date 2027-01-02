@@ -121,7 +121,7 @@ declare
 begin
   perform pg_temp.act(null); -- anon
   c := public.app_config();
-  assert c @> '{"commission_rate": 0.10, "min_photos": 2, "max_photos": 8, "escrow_hours": 72, "reservation_hours": 2,
+  assert c @> '{"commission_rate": 0.10, "min_photos": 1, "max_photos": 8, "escrow_hours": 72, "reservation_hours": 2,
                "delivery_fees": {"main_propre": 0, "relais": 1000, "yango": 2500}}'::jsonb, 'app_config : ' || c::text;
   assert (select count(*) from public.app_settings) >= 21, 'app_settings lisible par anon'; -- 8 + 6 limites anti-abus (sécurité 12/2026) + 7 frais/parrainage
   perform pg_temp.act(pg_temp.id('bea'));
@@ -143,11 +143,11 @@ declare
   n uuid := pg_temp.id('nina');
 begin
   perform pg_temp.act(s);
-  -- 1 photo : refusé
+  -- Aucune photo : refusé (1 photo minimum depuis 20270102000002_sell_faster)
   perform pg_temp.expect_error(format($q$
     insert into public.listings (seller_id, title, price, size_type, size_value, gender, condition, photos, item_type)
-    values (%L, 'Robe test', 3000, 'haut', 'M', 'femme', 'good', array[%L], 'robe')$q$, s, s || '/x/0.jpg'),
-    'photos_count: 2 photos minimum');
+    values (%L, 'Robe test', 3000, 'haut', 'M', 'femme', 'good', array[]::text[], 'robe')$q$, s),
+    'photos_count: 1 photo minimum');
   -- défaut visible sans commentaire : refusé
   perform pg_temp.expect_error(format($q$
     insert into public.listings (seller_id, title, price, size_type, size_value, gender, condition, photos, item_type, defect_level)
@@ -188,8 +188,8 @@ begin
      array[n || '/l6/0.jpg', n || '/l6/1.jpg'], 'robe', '{main_propre}');
 
   -- Retirer une photo sous le minimum : refusé ; 9 photos : refusé (max 8)
-  perform pg_temp.expect_error(format($q$update public.listings set photos = array[%L] where id = 'd0000000-0000-4000-8000-000000000004'$q$, n || '/l4/0.jpg'),
-    'photos_count: 2 photos minimum');
+  perform pg_temp.expect_error($q$update public.listings set photos = array[]::text[] where id = 'd0000000-0000-4000-8000-000000000004'$q$,
+    'photos_count: 1 photo minimum');
   perform pg_temp.su();
   update public.app_settings set value = '3' where key = 'max_photos';
   perform pg_temp.act(n);

@@ -2,7 +2,7 @@
 // supabase/migrations listings constraints + docs/API-v4.md).
 import { RepoError } from '@/api/repository';
 import type {
-  AppConfig, DeliveryMethod, ItemType, ListingDraft, ListingStats, SizeType, HomeDelivery,
+  AppConfig, DeliveryMethod, ItemType, ListingDraft, ListingStats, PriceHints, SizeType, HomeDelivery,
 } from '@/api/types';
 import { itemTypeLabel, SIZES, sizeLabel, sizeTypeFor } from '@/lib/catalog';
 
@@ -16,7 +16,7 @@ const DELIVERY_ORDER: DeliveryMethod[] = ['relais', 'main_propre', 'yango'];
 
 /** Used until app_config() has loaded (same values as the server defaults). */
 export const DEFAULT_CONFIG: AppConfig = {
-  commissionRate: 0.05, minPhotos: 2, maxPhotos: 8, escrowHours: 72, reservationHours: 2,
+  commissionRate: 0.05, minPhotos: 1, maxPhotos: 8, escrowHours: 72, reservationHours: 2,
   deliveryFees: { main_propre: 0, relais: 1000, yango: 2500 },
   buyerFeeRate: 0.03, buyerFeeMin: 150,
   referral: { enabled: true, sellerSales: 3, perkDays: 60, minOrder: 2000, monthlyCap: 10 }, paymentNetworkChoice: false,
@@ -36,6 +36,40 @@ export function draftSizeType(itemType: ItemType | null, gender: ListingDraft['g
   if (!itemType) return null;
   return sizeTypeFor(itemType, gender) ?? 'unique';
 }
+
+export type { PriceHints };
+
+/**
+ * Prix de départ par type quand il y a trop peu d'annonces pour calculer (FCFA, friperie à Abidjan :
+ * petits prix). Bas, courant, haut.
+ */
+export const DEFAULT_PRICE_PILLS: Record<ItemType, [number, number, number]> = {
+  robe: [2000, 3500, 5000], traditionnel: [5000, 8000, 12000], ensemble: [3500, 5000, 8000],
+  tshirt: [1000, 1500, 2500], chemise: [1500, 2500, 3500], pull: [2000, 3000, 4500], haut: [1500, 2500, 3500],
+  veste: [3000, 5000, 8000], pantalon: [2000, 3000, 4500], jean: [2000, 3500, 5000], jupe: [1500, 2500, 4000],
+  short: [1000, 2000, 3000], chaussures: [3000, 5000, 8000], sandales: [1500, 2500, 4000], pagne: [3000, 5000, 8000],
+  sac: [2000, 3500, 6000], accessoire: [500, 1000, 2000], livre: [1000, 2000, 3000], jouet: [1000, 2000, 3500],
+  autre: [1000, 2500, 5000],
+};
+
+/** Arrondi aux 500 FCFA les plus proches, 500 au minimum. */
+export const roundPrice = (v: number) => Math.max(500, Math.round(v / 500) * 500);
+
+/**
+ * Trois prix suggérés pour un type : quartiles des annonces du même type s'il y en a assez,
+ * arrondis à 500 ; sinon (ou si l'arrondi les confond) les prix par défaut du type.
+ */
+export function pricePills(itemType: ItemType | null, hints: PriceHints | null): number[] {
+  if (!itemType) return [];
+  if (hints && [hints.low, hints.median, hints.high].every((x) => Number.isFinite(x) && x >= MIN_PRICE)) {
+    const pills = [...new Set([hints.low, hints.median, hints.high].map(roundPrice))].sort((a, b) => a - b);
+    if (pills.length === 3 && pills[2] <= MAX_PRICE) return pills;
+  }
+  return [...(DEFAULT_PRICE_PILLS[itemType] ?? DEFAULT_PRICE_PILLS.autre)];
+}
+
+/** « 1 photo », « 3 photos ». */
+export const photoCount = (n: number) => (n <= 1 ? `${Math.max(n, 0)} photo` : `${n} photos`);
 
 /** "Robe Zara bleu" — type, brand, colour. */
 export function suggestTitle(d: Pick<ListingDraft, 'itemType' | 'brand' | 'color'>): string {
@@ -86,7 +120,7 @@ export interface NormalizedDraft {
 
 /** Validates a draft like the server and returns the cleaned values; throws RepoError(message, code). */
 export function validateDraft(d: ListingDraft, config: Pick<AppConfig, 'minPhotos' | 'maxPhotos'>): NormalizedDraft {
-  if (d.photos.length < config.minPhotos) throw new RepoError(`${config.minPhotos} photos minimum`, 'photos_count');
+  if (d.photos.length < config.minPhotos) throw new RepoError(`${photoCount(config.minPhotos)} minimum`, 'photos_count');
   if (d.photos.length > config.maxPhotos) throw new RepoError(`${config.maxPhotos} photos maximum`, 'photos_count');
   if (!d.itemType) throw new RepoError('Choisissez le type d\'article.', 'item_type');
   if (!d.gender) throw new RepoError('Choisissez pour qui.', 'gender');

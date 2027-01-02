@@ -103,7 +103,7 @@ export interface Preferences {
 /** Server-side commercial settings (table app_settings), editable without redeploying. */
 export interface AppConfig {
   commissionRate: number;         // 0.10 = 10 %
-  minPhotos: number;              // 2
+  minPhotos: number;              // 1
   maxPhotos: number;              // 8
   escrowHours: number;            // 72
   reservationHours: number;       // 2
@@ -301,6 +301,9 @@ export interface SellerSummary {
 }
 
 // Sell flow
+/** Quartiles des prix d'un type d'article (RPC listing_price_hints). */
+export interface PriceHints { low: number; median: number; high: number }
+
 /** Proposition faite à partir de la première photo d'une annonce (Edge Function suggest-listing). */
 export interface ListingSuggestion {
   title: string;

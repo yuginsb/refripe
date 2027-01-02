@@ -35,7 +35,8 @@ export const initialSellState = (): SellState => ({
 
 export function isBlank(s: SellState): boolean {
   const d = s.draft;
-  return !d.photos.length && !d.itemType && !d.gender && !d.condition && !d.brand && !d.title && !d.description && d.price == null;
+  // « Pour qui » ne compte pas : il est prérempli par les choix retenus (sellPrefs.ts).
+  return !d.photos.length && !d.itemType && !d.condition && !d.brand && !d.title && !d.description && d.price == null;
 }
 
 const KEY = 'refripe.sellDraft.v1';

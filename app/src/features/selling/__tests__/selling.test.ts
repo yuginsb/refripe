@@ -42,7 +42,7 @@ describe('demo selling repo', () => {
 
   it('requires config.minPhotos photos', async () => {
     const { repo } = setup();
-    await expect(repo.publish(draft({ photos: [photo(1)] }))).rejects.toMatchObject({ message: '2 photos minimum', code: 'photos_count' });
+    await expect(repo.publish(draft({ photos: [] }))).rejects.toMatchObject({ message: '1 photo minimum', code: 'photos_count' });
     await expect(repo.publish(draft({ photos: Array.from({ length: 9 }, (_, i) => photo(i)) }))).rejects.toMatchObject({ code: 'photos_count' });
   });
 

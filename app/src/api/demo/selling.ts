@@ -55,6 +55,17 @@ export function demoSelling(db: DemoDB): SellingRepo {
       return { title: 'Robe longue en wax orange', itemType: 'robe', gender: 'femme', color: 'orange', brand: '', confidence: 0.82 };
     },
 
+    async priceHints(itemType) {
+      // Démo : mêmes quartiles que listing_price_hints sur les annonces en mémoire (5 au moins).
+      const prices = db.listings.filter((l) => l.itemType === itemType && l.status !== 'removed').map((l) => l.price).sort((a, b) => a - b);
+      if (prices.length < 5) return null;
+      const q = (p: number) => {
+        const i = (prices.length - 1) * p; const lo = Math.floor(i); const hi = Math.ceil(i);
+        return Math.round(prices[lo] + (prices[hi] - prices[lo]) * (i - lo));
+      };
+      return { low: q(0.25), median: q(0.5), high: q(0.75) };
+    },
+
     async updatePrice(listingId, price) {
       await delay();
       const l = mine(db, listingId);

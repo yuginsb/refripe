@@ -108,7 +108,7 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'photos', q: 'Quelles photos mettre ?',
-    a: "Au moins 2 photos nettes, à la lumière du jour, sur un fond simple : l'article entier, l'étiquette et les défauts s'il y en a. Les photos sont vérifiées automatiquement : nudité ou violence mettent l'annonce en vérification.",
+    a: "Au moins 1 photo nette (3 ou plus se vendent plus vite), à la lumière du jour, sur un fond simple : l'article entier, l'étiquette et les défauts s'il y en a. Les photos sont vérifiées automatiquement : nudité ou violence mettent l'annonce en vérification.",
     keys: ['photo', 'photos', 'image', 'images', 'combien de photos'],
   },
   {

@@ -16,6 +16,7 @@ import { PhotoStep } from './PhotoStep';
 import { CAN_USE_CAMERA, pickFromLibrary, takePhoto } from './photos';
 import { PriceStep } from './PriceStep';
 import { coherentDraft, DEFAULT_CONFIG, defaultMinOffer, draftSizeType, MIN_PRICE, suggestTitle } from './rules';
+import { applyPrefs, loadSellPrefs, prefsFromDraft, saveSellPrefs, type SellPrefs } from './sellPrefs';
 import { mergeSuggestion } from './suggest';
 import { photoForSuggestion } from './suggestPhoto';
 import { onNewSaleRequest, requestNewSale } from './newSale';
@@ -52,6 +53,12 @@ function missingFor(s: SellState, minPhotos: number, maxPhotos: number): string 
   return null;
 }
 
+/** Nouveau brouillon, prérempli avec les choix retenus de la dernière annonce publiée. */
+function freshState(prefs: Partial<SellPrefs> | null): SellState {
+  const s = initialSellState();
+  return { ...s, draft: applyPrefs(s.draft, prefs) };
+}
+
 export function SellFlow() {
   const { c } = useTheme();
   const router = useRouter();
@@ -59,6 +66,8 @@ export function SellFlow() {
   const config = session.config ?? DEFAULT_CONFIG;
   const profile = session.profile;
   const [state, setState] = useState<SellState>(initialSellState);
+  // Choix retenus (pour qui, remise, livraison, offres) : lus au démarrage, mis à jour à chaque publication.
+  const prefsRef = useRef<Partial<SellPrefs> | null>(null);
   const [restored, setRestored] = useState(false);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,9 +77,11 @@ export function SellFlow() {
 
   useEffect(() => {
     let alive = true;
-    loadDraft().then((s) => {
+    Promise.all([loadDraft(), loadSellPrefs()]).then(([s, prefs]) => {
       if (!alive) return;
+      prefsRef.current = prefs;
       if (s && !isBlank(s)) { setState(s); setRestored(true); }
+      else setState(freshState(prefs));
       setReady(true);
     });
     return () => { alive = false; };
@@ -175,7 +186,7 @@ export function SellFlow() {
     await clearDraft();
     newDraft();
     setRestored(false); setPublished(null); setError(null);
-    setState(initialSellState());
+    setState(freshState(prefsRef.current));
   };
 
   const go = (step: SellState['step']) => { update((s) => ({ ...s, step })); };
@@ -184,6 +195,8 @@ export function SellFlow() {
     setPublishing(true); setError(null);
     try {
       const listing = await repo.publish(state.draft);
+      prefsRef.current = prefsFromDraft(state.draft);
+      await saveSellPrefs(state.draft);
       await clearDraft();
       setPublished(listing);
     } catch (e) {
@@ -197,7 +210,7 @@ export function SellFlow() {
   // Pressing « Vendre » again from the confirmation starts a new listing.
   const startAnother = useCallback(() => {
     draftGen.current += 1; setSuggesting(false);
-    setPublished(null); setRestored(false); setState(initialSellState());
+    setPublished(null); setRestored(false); setState(freshState(prefsRef.current));
   }, []);
   const navigation = useNavigation();
   useEffect(() => onNewSaleRequest(() => { if (published) startAnother(); }), [published, startAnother]);

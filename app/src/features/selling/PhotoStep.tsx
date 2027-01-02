@@ -8,6 +8,10 @@ import { Icon, Text } from '@/ui';
 
 import { GUIDED_SLOTS, type PhotoSlot } from './draftStore';
 import { CAN_USE_CAMERA } from './photos';
+import { photoCount } from './rules';
+
+/** En dessous, conseil non bloquant d'ajouter des photos. */
+const TIP_PHOTOS = 3;
 
 export function PhotoStep({
   photos, slots, min, max, busy, onAdd, onRemove, onFirst, suggesting = false,
@@ -27,8 +31,11 @@ export function PhotoStep({
       <View style={{ gap: 4 }}>
         <Text variant="title">Vos photos</Text>
         <Text variant="callout" tone="dim">
-          {photos.length < min ? `${min} photos minimum. ` : `${photos.length}/${max} photos. `}Lumière du jour, fond uni
+          {photos.length < min ? `${photoCount(min)} minimum. ` : `${photos.length}/${max} photos. `}Lumière du jour, fond uni
         </Text>
+        {photos.length < TIP_PHOTOS ? (
+          <Text variant="footnote" tone="dim" testID="sell.photoTip">Astuce : les annonces avec 3 photos ou plus se vendent plus vite.</Text>
+        ) : null}
       </View>
 
       <View style={styles.grid}>

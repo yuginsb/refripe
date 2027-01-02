@@ -21,7 +21,7 @@ export function supabaseSelling(): SellingRepo {
       // Photo limits come from app_settings (server-editable); the server trigger enforces them too.
       const cfg = await rpc<Row>('app_config').catch(() => null);
       const v = validateDraft(draft, {
-        minPhotos: Number(cfg?.min_photos ?? 2), maxPhotos: Number(cfg?.max_photos ?? 8),
+        minPhotos: Number(cfg?.min_photos ?? 1), maxPhotos: Number(cfg?.max_photos ?? 8),
       });
       // Storage RLS: first folder = auth.uid() in lowercase (as Postgres prints UUIDs).
       const listingId = Crypto.randomUUID().toLowerCase();
@@ -80,6 +80,16 @@ export function supabaseSelling(): SellingRepo {
         const res = await Promise.race([call, timeout]);
         if (!res || res.error) return null;
         return parseSuggestion((res.data as { suggestion?: unknown } | null)?.suggestion);
+      } catch {
+        return null;
+      }
+    },
+
+    async priceHints(itemType) {
+      try {
+        const r = await rpc<{ n?: number; low?: number; median?: number; high?: number } | null>('listing_price_hints', { p_item_type: itemType });
+        if (!r || r.low == null || r.median == null || r.high == null) return null;
+        return { low: Number(r.low), median: Number(r.median), high: Number(r.high) };
       } catch {
         return null;
       }
